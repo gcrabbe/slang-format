@@ -76,8 +76,8 @@ Sections, in order:
   - **Scalar Options** (`unsigned`, `string`) have a description. Use `Example
     configuration:` with a YAML block and `Example output:` with an `sv` block
     when behavior is non-obvious. No `Possible values:` heading.
-  - Code examples are taken from the SystemVerilog LRM (IEEE Std 1800-2023), not
-    invented ad hoc.
+  - Code examples unambiguously illustrate the option behavior. They are taken
+    from the SystemVerilog LRM (IEEE Std 1800-2023) whenever possible.
   - Struct fields that an option does not use are not documented for that
     option.
   - Struct fields are documented in ASCIIbetical order, except `Enabled` or
