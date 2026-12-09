@@ -136,6 +136,30 @@ TEST(AlignConsecutivePackedDimensions, AlignColonPadLeft) {
     // clang-format on
 }
 
+TEST(AlignConsecutivePackedDimensions, AlignColonPadLeftIdempotent) {
+    auto style = getDefaultStyle();
+    style.AlignConsecutiveDeclarations = {};
+    style.AlignConsecutivePackedDimensions = {};
+    style.AlignConsecutivePackedDimensions.Enabled = true;
+    style.AlignConsecutivePackedDimensions.AlignColon = true;
+    style.AlignConsecutivePackedDimensions.PadLeft = true;
+    style.RangeSpacing = RangeSpacingStyle::MatchSource;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          logic [ 7: 0] a;
+          logic [15:12] b;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          logic [ 7: 0] a;
+          logic [15:12] b;
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(AlignConsecutivePackedDimensions, AlignColonPadRight) {
     auto style = getDefaultStyle();
     style.AlignConsecutiveDeclarations = {};
