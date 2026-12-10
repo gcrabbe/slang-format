@@ -431,7 +431,7 @@ LineInfo classifyLine(std::string_view line, bool formatOff) {
     }
 
     if (content == ") (" || content == ");" || content == ")" || content == "#(") {
-        return {.kind = Kind::PortListBoundary, .indent = indentEnd};
+        return {.kind = Kind::PortListBoundary, .indent = indentEnd, .endsLists = content == ");"};
     }
 
     if (formatOff) {
@@ -614,6 +614,10 @@ void applyLineMetadata(std::string_view line, LineInfo& info, const LineMetadata
         }
         info.kind = meta.kind;
         info.metadataKind = true;
+    }
+
+    if (info.kind == Kind::PortListBoundary) {
+        info.endsLists = line.substr(info.indent).starts_with(");");
     }
 
     if (info.kind == Kind::PortConnection) {
