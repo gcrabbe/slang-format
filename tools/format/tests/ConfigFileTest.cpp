@@ -226,6 +226,11 @@ TEST(LoadConfig, AppliesBasedOnStyle) {
     EXPECT_EQ(loadConfig("/a/b/c", loader), expected);
 }
 
+TEST(LoadConfig, LoadsEmptyFile) {
+    const auto loader = makeFileLoader({{"/a/b/c/.slang-format", ""}});
+    EXPECT_EQ(loadConfig("/a/b/c", loader), getDefaultStyle());
+}
+
 TEST(LoadConfig, LoadsFromCurrentDir) {
     const auto loader = makeFileLoader({{"/a/b/c/.slang-format", "{}"}});
 
@@ -267,6 +272,12 @@ TEST(LoadConfig, WalksHierarchy) {
     expected.ContinuationIndentWidth = 2;
     expected.ParameterPortListIndentWidth = 2;
     EXPECT_EQ(loadConfig("/a/b/c", loader), expected);
+}
+
+TEST(ParseConfig, AcceptsEmptyDocument) {
+    auto style = getDefaultStyle();
+    parseConfig(YAML::Load(""), style);
+    EXPECT_EQ(style, getDefaultStyle());
 }
 
 TEST(ParseConfig, AcceptsEmptyMap) {

@@ -455,6 +455,11 @@ std::string dumpConfig(const Style& style) {
 }
 
 void parseConfig(const YAML::Node& node, Style& style) {
+    // An empty document (e.g. a file truncated by `--dump-config > .slang-format`) has no options.
+    if (node.IsNull()) {
+        return;
+    }
+
     if (!node.IsMap()) {
         throw std::runtime_error("configuration must be a YAML mapping");
     }
