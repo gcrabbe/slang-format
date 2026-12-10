@@ -26,6 +26,8 @@ struct LineInfo {
     unsigned depth = 0;         ///< AST nesting depth at the line's emission point.
     unsigned maxExcess = 0;     ///< Maximum source-vs-output spacing excess on this line.
     bool metadataKind = false;  ///< True when kind was set from tree-walk metadata.
+    bool endsLists =
+        false; ///< True for a port list boundary that closes the last list of a header or instance.
 };
 
 /// Returns the position after any run of spaces starting at @p pos.

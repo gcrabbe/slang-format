@@ -156,8 +156,9 @@ Nested style options:
 
 - `bool AcrossEmptyLines` If `true`, empty lines do not break alignment groups.
 
-- `bool AcrossParameterPortList` If `true`, port list boundaries do not break
-  alignment groups.
+- `bool AcrossParameterPortList` If `true`, the boundary between the parameter
+  list and the port list of a module header or instance does not break
+  alignment groups. The end of the port list always breaks alignment groups.
 
 - `bool InferFromSource` If `true`, the formatter examines original source
   spacing to infer intended alignment. Groups where alignment falls within

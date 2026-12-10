@@ -124,8 +124,8 @@ TEST(AlignConsecutiveAssignments, AcrossParameterPortList) {
           input a,
           input logic [7:0] b
         );
-          logic c                 = 1;
-          logic [15:0] d          = 2;
+          logic c        = 1;
+          logic [15:0] d = 2;
         endmodule
     )"));
     // clang-format on
@@ -722,6 +722,45 @@ TEST(AlignConsecutiveAssignments, WithDeclarationAlignment) {
           logic        a = 1;
           logic [7:0]  b = 2;
           logic [15:0] c = 3;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(AlignConsecutivePortConnections, AcrossParameterPortList) {
+    auto style = getDefaultStyle();
+    style.AlignConsecutivePortConnections = {};
+    style.AlignConsecutivePortConnections.Enabled = true;
+    style.AlignConsecutivePortConnections.AcrossParameterPortList = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module top;
+        bar #(
+        .W(8),
+        .DEPTH_LONG(16)
+        ) u_bar (
+        .clk(clk),
+        .d(d)
+        );
+        baz u_baz (
+        .clock(clk),
+        .q(q)
+        );
+        endmodule
+    )"), style), dedent(R"(
+        module top;
+          bar #(
+              .W         (8),
+              .DEPTH_LONG(16)
+          ) u_bar (
+              .clk       (clk),
+              .d         (d)
+          );
+          baz u_baz (
+              .clock(clk),
+              .q    (q)
+          );
         endmodule
     )"));
     // clang-format on

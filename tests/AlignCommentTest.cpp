@@ -85,7 +85,7 @@ TEST(AlignTrailingComments, AcrossParameterPortList) {
         ) (
           input a          // port a
         );
-          assign x = 1;    // body
+          assign x = 1;  // body
         endmodule
     )"));
     // clang-format on

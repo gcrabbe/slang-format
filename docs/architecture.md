@@ -249,6 +249,11 @@ and alignment decisions to per-alignment-type callbacks passed as
 timing controls, assignments (which also cover dist items), port connections,
 and trailing comments. Assignment and port connection alignment groups are
 scoped by AST depth to prevent cross-alignment across block boundaries.
+`AcrossParameterPortList` only lets groups cross the boundary between the
+parameter list and the port list of a module header or instance; the boundary
+that closes the last list always breaks groups. The module header and the module
+items are separate domains, with their own indentation and syntax, so aligning
+across them could suggest a relationship that does not exist.
 
 #### Alignment Inference
 

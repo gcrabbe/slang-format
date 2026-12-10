@@ -1,9 +1,9 @@
 // Copyright 2026 Steven Stallion
 // SPDX-License-Identifier: MIT
 
-#include "AlignGroup.h"
 #include "Align.h"
 #include "AlignClassifier.h"
+#include "AlignGroup.h"
 #include "AlignInference.h"
 #include "slang/format/Style.h"
 
@@ -66,7 +66,7 @@ bool shouldBreakGroup(const LineInfo& info, const AlignState& state,
     }
 
     if (info.kind == Kind::PortListBoundary && config.portListAware) {
-        return state.inGroup && !acrossIndent;
+        return state.inGroup && (info.endsLists || !acrossIndent);
     }
 
     if (config.depthScoped) {
