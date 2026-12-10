@@ -89,10 +89,10 @@ TEST(AlignConsecutiveDeclarations, AcrossParameterPortList) {
           parameter logic [7:0] M = 8
         ) (
           input                 a,
-          input logic [7:0]     b
+          input     logic [7:0] b
         );
-          logic                 c;
-          logic [15:0]          d;
+          logic        c;
+          logic [15:0] d;
         endmodule
     )"));
     // clang-format on
