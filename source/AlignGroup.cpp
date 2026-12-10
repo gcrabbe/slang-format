@@ -36,7 +36,7 @@ bool shouldBreakGroup(const LineInfo& info, const AlignState& state,
                       const AlignConsecutiveStyle& alignStyle, const GroupBreakConfig& config) {
     const auto acrossEmpty = alignStyle.AcrossEmptyLines;
     const auto acrossComments = alignStyle.AcrossComments;
-    const auto acrossIndent = alignStyle.AcrossParameterPortList;
+    const auto acrossLists = alignStyle.AcrossParameterPortList;
 
     if (info.kind == Kind::Continuation && config.continuationPassThrough) {
         return false;
@@ -49,12 +49,7 @@ bool shouldBreakGroup(const LineInfo& info, const AlignState& state,
             return false;
         }
 
-        if (config.indentAlwaysBreaks) {
-            return state.inGroup && state.groupIndent && *state.groupIndent != info.indent;
-        }
-
-        return state.inGroup && !acrossIndent && state.groupIndent &&
-               *state.groupIndent != info.indent;
+        return state.inGroup && state.groupIndent && *state.groupIndent != info.indent;
     }
 
     if (info.kind == Kind::Empty) {
@@ -66,7 +61,7 @@ bool shouldBreakGroup(const LineInfo& info, const AlignState& state,
     }
 
     if (info.kind == Kind::PortListBoundary && config.portListAware) {
-        return state.inGroup && (info.endsLists || !acrossIndent);
+        return state.inGroup && (info.endsLists || !acrossLists);
     }
 
     if (config.depthScoped) {

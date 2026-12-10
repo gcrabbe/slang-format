@@ -418,6 +418,16 @@ size_t findPortConnectionParen(std::string_view line) {
     return parenPos;
 }
 
+/// Returns true if the code of @p line, before any trailing comment, ends with the `);` that closes
+/// the last list of a header or instance.
+bool endsWithListClose(std::string_view line) {
+    auto code = line.substr(0, line.find("//"));
+    while (code.ends_with(' ')) {
+        code.remove_suffix(1);
+    }
+    return code.ends_with(");");
+}
+
 LineInfo classifyLine(std::string_view line, bool formatOff) {
     if (line.empty() || line.find_first_not_of(' ') == std::string_view::npos) {
         return {.kind = Kind::Empty};
@@ -431,7 +441,9 @@ LineInfo classifyLine(std::string_view line, bool formatOff) {
     }
 
     if (content == ") (" || content == ");" || content == ")" || content == "#(") {
-        return {.kind = Kind::PortListBoundary, .indent = indentEnd, .endsLists = content == ");"};
+        return {.kind = Kind::PortListBoundary,
+                .indent = indentEnd,
+                .endsLists = endsWithListClose(content)};
     }
 
     if (formatOff) {
@@ -617,7 +629,7 @@ void applyLineMetadata(std::string_view line, LineInfo& info, const LineMetadata
     }
 
     if (info.kind == Kind::PortListBoundary) {
-        info.endsLists = line.substr(info.indent).starts_with(");");
+        info.endsLists = endsWithListClose(line);
     }
 
     if (info.kind == Kind::PortConnection) {
