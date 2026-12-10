@@ -55,7 +55,6 @@ std::string applyAlignment(const std::string& output, const Style& style,
     static constexpr GroupBreakConfig portConnectionConfig{.memberKinds = portConnectionKinds,
                                                            .depthScoped = true};
     static constexpr GroupBreakConfig timingConfig{.memberKinds = timingKinds,
-                                                   .indentAlwaysBreaks = true,
                                                    .portListAware = false};
     static constexpr GroupBreakConfig trailingConfig{.memberKinds = trailingKinds,
                                                      .continuationPassThrough = false};

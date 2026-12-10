@@ -32,7 +32,6 @@ struct GroupBreakConfig {
     std::span<const LineMetadata::Kind> memberKinds;
     bool continuationPassThrough = true;
     bool depthScoped = false;
-    bool indentAlwaysBreaks = false;
     bool portListAware = true;
 };
 

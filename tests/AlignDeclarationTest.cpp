@@ -98,6 +98,33 @@ TEST(AlignConsecutiveDeclarations, AcrossParameterPortList) {
     // clang-format on
 }
 
+TEST(AlignConsecutiveDeclarations, AcrossParameterPortListStopsAtListClose) {
+    auto style = getDefaultStyle();
+    style.AlignConsecutiveDeclarations = {};
+    style.AlignConsecutiveDeclarations.Enabled = true;
+    style.AlignConsecutiveDeclarations.AcrossParameterPortList = true;
+    style.AlignConsecutivePackedDimensions = {};
+    style.ParameterPortListIndentWidth = 4;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo (input clk,
+        input logic [7:0] aa,
+        input logic [7:0] b);
+        logic c;
+        logic [15:0] d;
+        endmodule
+    )"), style), dedent(R"(
+        module foo (input clk,
+            input logic [7:0] aa,
+            input logic [7:0] b);
+          logic        c;
+          logic [15:0] d;
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(AlignConsecutiveDeclarations, Aligns) {
     auto style = getDefaultStyle();
     style.AlignConsecutiveDeclarations = {};
