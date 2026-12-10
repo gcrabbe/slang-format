@@ -233,11 +233,7 @@ TEST(LoadConfig, LoadsEmptyFile) {
 
 TEST(LoadConfig, LoadsFromCurrentDir) {
     const auto loader = makeFileLoader({{"/a/b/c/.slang-format", "{}"}});
-
-    auto expected = getDefaultStyle();
-    expected.ContinuationIndentWidth = 2;
-    expected.ParameterPortListIndentWidth = 2;
-    EXPECT_EQ(loadConfig("/a/b/c", loader), expected);
+    EXPECT_EQ(loadConfig("/a/b/c", loader), getDefaultStyle());
 }
 
 TEST(LoadConfig, RejectsUnknownBasedOnStyle) {
@@ -267,11 +263,7 @@ TEST(LoadConfig, StopsAtFirstMatch) {
 
 TEST(LoadConfig, WalksHierarchy) {
     const auto loader = makeFileLoader({{"/a/.slang-format", "{}"}});
-
-    auto expected = getDefaultStyle();
-    expected.ContinuationIndentWidth = 2;
-    expected.ParameterPortListIndentWidth = 2;
-    EXPECT_EQ(loadConfig("/a/b/c", loader), expected);
+    EXPECT_EQ(loadConfig("/a/b/c", loader), getDefaultStyle());
 }
 
 TEST(ParseConfig, AcceptsEmptyDocument) {
@@ -419,11 +411,7 @@ TEST(ParseConfig, BasedOnStyle) {
     auto style = getDefaultStyle();
     style.IndentWidth = 4;
     parseConfig(YAML::Load("BasedOnStyle: Default"), style);
-
-    auto expected = getDefaultStyle();
-    expected.ContinuationIndentWidth = 2;
-    expected.ParameterPortListIndentWidth = 2;
-    EXPECT_EQ(style, expected);
+    EXPECT_EQ(style, getDefaultStyle());
 }
 
 TEST(ParseConfig, BasedOnStyleAppliesBeforeOtherKeys) {
@@ -581,6 +569,13 @@ TEST(ParseConfig, ContinuationIndentWidth) {
     auto style = getDefaultStyle();
     parseConfig(YAML::Load("ContinuationIndentWidth: 6"), style);
     EXPECT_EQ(style.ContinuationIndentWidth, 6U);
+}
+
+TEST(ParseConfig, ContinuationIndentWidthDefaultsToBaseStyle) {
+    auto style = getDefaultStyle();
+    parseConfig(YAML::Load("MaxEmptyLinesToKeep: 3"), style);
+    EXPECT_EQ(style.ContinuationIndentWidth, 4U);
+    EXPECT_EQ(style.ParameterPortListIndentWidth, 4U);
 }
 
 TEST(ParseConfig, ContinuationIndentWidthDefaultsToIndentWidth) {

@@ -511,12 +511,27 @@ void parseConfig(const YAML::Node& node, Style& style) {
     parseEnum(node, "EventSeparator", style.EventSeparator, AllEventSeparatorStyles,
               EventSeparatorStyle::Preserve);
     parseBool(node, "IndentCaseItem", style.IndentCaseItem);
-    // ContinuationIndentWidth and ParameterPortListIndentWidth default to preceding widths.
-    parseUnsigned(node, "IndentWidth", style.IndentWidth);
-    style.ContinuationIndentWidth = style.IndentWidth;
-    parseUnsigned(node, "ContinuationIndentWidth", style.ContinuationIndentWidth);
-    style.ParameterPortListIndentWidth = style.ContinuationIndentWidth;
+
+    // ContinuationIndentWidth and ParameterPortListIndentWidth default to preceding widths only
+    // when those are set by this configuration; otherwise the base style values are kept.
+    auto widthChanged = false;
+    if (node["IndentWidth"]) {
+        parseUnsigned(node, "IndentWidth", style.IndentWidth);
+        style.ContinuationIndentWidth = style.IndentWidth;
+        widthChanged = true;
+    }
+
+    if (node["ContinuationIndentWidth"]) {
+        parseUnsigned(node, "ContinuationIndentWidth", style.ContinuationIndentWidth);
+        widthChanged = true;
+    }
+
+    if (widthChanged) {
+        style.ParameterPortListIndentWidth = style.ContinuationIndentWidth;
+    }
+
     parseUnsigned(node, "ParameterPortListIndentWidth", style.ParameterPortListIndentWidth);
+
     parseInsertBeginEnd(node, "InsertBeginEnd", style.InsertBeginEnd);
     parseInsertParens(node, "InsertParens", style.InsertParens);
     parseEnum(node, "LineEnding", style.LineEnding, AllLineEndingStyles, LineEndingStyle::DeriveLF);

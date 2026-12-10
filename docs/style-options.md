@@ -720,7 +720,9 @@ endmodule
 Type: `unsigned`
 
 Number of spaces added for continuation lines relative to the enclosing
-statement. If not set, defaults to `IndentWidth`.
+statement. If not set, defaults to [IndentWidth](#indentwidth) when that option
+is set; otherwise, the value from the [BasedOnStyle](#basedonstyle) style is
+used.
 
 ### EventSeparator
 
@@ -936,7 +938,10 @@ Type: `unsigned`
 
 Number of spaces used to indent items in a module port declaration. When the
 module has a parameter port list, this value governs both the parameter list and
-the following port list. If not set, defaults to `ContinuationIndentWidth`.
+the following port list. If not set, defaults to
+[ContinuationIndentWidth](#continuationindentwidth) when that option is set or
+derived from [IndentWidth](#indentwidth); otherwise, the value from the
+[BasedOnStyle](#basedonstyle) style is used.
 
 Example configuration:
 
