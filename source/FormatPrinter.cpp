@@ -275,11 +275,15 @@ void FormatPrinter::emitToken(Token tok) {
         return;
     }
 
+    // Leading trivia (e.g. a line break before an operator) must not drop the operator flag, which
+    // controls the space after the operator.
+    const auto isOperator = beforeOperator;
     auto trivia = tok.trivia();
     for (size_t i = triviaSkip; i < trivia.size(); i++) {
         emitTrivia(trivia[i]);
     }
     triviaSkip = 0;
+    beforeOperator = isOperator && formatEnabled;
 
     if (!atLineStart) {
         emitDeferredSpaces();
@@ -314,7 +318,7 @@ void FormatPrinter::emitToken(Token tok) {
         normalizeBeforeClose(tok.kind);
     }
 
-    if (formatEnabled && !atLineStart && beforeOperator) {
+    if (formatEnabled && !wasLineStart && beforeOperator) {
         stripTrailingSpaces();
         if (shouldSpaceAroundOperator()) {
             output += ' ';

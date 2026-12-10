@@ -1202,6 +1202,48 @@ TEST(SpaceAroundOperators, Inserts) {
     // clang-format on
 }
 
+TEST(SpaceAroundOperators, InsertsAfterBreak) {
+    auto style = getDefaultStyle();
+    style.SpaceAroundOperators = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          assign x = a
+            +b;
+          assign y = a ? b
+            :c;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          assign x = a
+              + b;
+          assign y = a ? b
+              : c;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceAroundOperators, InsertsAfterComment) {
+    auto style = getDefaultStyle();
+    style.SpaceAroundOperators = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          assign x = a // comment
+            +b;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          assign x = a  // comment
+              + b;
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(SpaceAroundOperators, InsertsDeclarator) {
     auto style = getDefaultStyle();
     style.SpaceAroundOperators = true;
@@ -1260,6 +1302,25 @@ TEST(SpaceAroundOperators, Removes) {
     )"), style), dedent(R"(
         module foo;
           assign y=a?b:c;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceAroundOperators, RemovesAfterBreak) {
+    auto style = getDefaultStyle();
+    style.SpaceAroundOperators = false;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          assign x = a
+            + b;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          assign x=a
+              +b;
         endmodule
     )"));
     // clang-format on
