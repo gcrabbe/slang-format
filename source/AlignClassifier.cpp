@@ -161,7 +161,37 @@ size_t findUserTypeDimPos(std::string_view line, size_t pos) {
     return dimPos < line.size() && line[dimPos] == '[' ? dimPos : npos;
 }
 
+/// Returns true if @p word is `var` or a net type keyword, which may precede a data type.
+bool isKindKeyword(std::string_view word) {
+    static constexpr std::array KindKeywords{
+        std::string_view{"supply0"}, std::string_view{"supply1"}, std::string_view{"tri"},
+        std::string_view{"tri0"},    std::string_view{"tri1"},    std::string_view{"triand"},
+        std::string_view{"trior"},   std::string_view{"trireg"},  std::string_view{"uwire"},
+        std::string_view{"var"},     std::string_view{"wand"},    std::string_view{"wire"},
+        std::string_view{"wor"},
+    };
+    return std::ranges::any_of(KindKeywords, [&](auto kw) { return kw == word; });
+}
+
+/// Returns the position of the data type that follows a `var` or net type keyword at @p pos (e.g.
+/// `logic` in `var logic`), or @p pos if there is none.
+size_t skipKindKeyword(std::string_view line, size_t pos) {
+    auto word = extractWord(line, pos);
+    if (!isKindKeyword(word)) {
+        return pos;
+    }
+
+    auto next = skipSpaces(line, pos + word.size());
+    auto nextWord = extractWord(line, next);
+    if (isTypeKeyword(nextWord) || nextWord == "signed" || nextWord == "unsigned" ||
+        skipUserTypeName(line, next) != npos) {
+        return next;
+    }
+    return pos;
+}
+
 size_t skipDirectionType(std::string_view line, size_t pos) {
+    pos = skipKindKeyword(line, pos);
     auto nextWord = extractWord(line, pos);
     if (isTypeKeyword(nextWord)) {
         return skipTypeQualifiers(line, pos + nextWord.size());
@@ -300,6 +330,7 @@ bool isStatementKeyword(std::string_view word) {
 
 size_t findDimPos(std::string_view line, size_t pos, std::string_view firstWord) {
     if (isDirectionKeyword(firstWord) || isParameterKeyword(firstWord)) {
+        pos = skipKindKeyword(line, pos);
         auto nextWord = extractWord(line, pos);
         if (isTypeKeyword(nextWord)) {
             auto afterType = skipSignedness(line, pos + nextWord.size());
@@ -425,9 +456,11 @@ LineInfo classifyLine(std::string_view line, bool formatOff) {
         dimPos = findDimPos(line, pos, firstWord);
         pos = skipDirectionType(line, pos);
     }
-    else if (isTypeKeyword(firstWord)) {
-        dimPos = findDimPos(line, indentEnd, firstWord);
-        pos = skipTypeQualifiers(line, pos + firstWord.size());
+    else if (auto typeStart = skipKindKeyword(line, indentEnd);
+             isTypeKeyword(extractWord(line, typeStart))) {
+        auto typeWord = extractWord(line, typeStart);
+        dimPos = findDimPos(line, typeStart, typeWord);
+        pos = skipTypeQualifiers(line, typeStart + typeWord.size());
     }
     else {
         auto identStart = indentEnd;
@@ -555,7 +588,8 @@ size_t findDistOperator(std::string_view line) {
 }
 
 void reclassifyAsDeclaration(std::string_view line, LineInfo& info) {
-    auto typeEnd = skipUserTypeName(line, info.indent);
+    auto typeStart = skipKindKeyword(line, info.indent);
+    auto typeEnd = skipUserTypeName(line, typeStart);
     if (typeEnd == npos) {
         return;
     }
@@ -564,7 +598,7 @@ void reclassifyAsDeclaration(std::string_view line, LineInfo& info) {
     if (identPos < line.size() && isIdentifierStart(line[identPos])) {
         info.typeWidth = identPos - info.indent;
         info.identPos = identPos;
-        info.dimPos = findUserTypeDimPos(line, info.indent);
+        info.dimPos = findUserTypeDimPos(line, typeStart);
         info.equalsPos = findEquals(line, identPos);
     }
 }
