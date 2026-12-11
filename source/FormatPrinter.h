@@ -236,6 +236,18 @@ private:
     /// Emits preprocessor directive trivia.
     void emitDirectiveTrivia(const slang::parsing::Trivia& t);
 
+    /// Emits the tokens or syntax that the parser skipped in @p t exactly as written in the source.
+    void emitSkippedTrivia(const slang::parsing::Trivia& t);
+
+    /// Emits @p node and its trivia exactly as written in the source; see emitVerbatim(Token,
+    /// bool&) for @p reindent.
+    void emitVerbatim(const slang::syntax::SyntaxNode& node, bool& reindent);
+
+    /// Emits @p tok and its trivia exactly as written in the source. While @p reindent is true,
+    /// leading whitespace and line breaks are replaced by the current indentation, after which @p
+    /// reindent is cleared.
+    void emitVerbatim(slang::parsing::Token tok, bool& reindent);
+
     /// Returns true if the formatter is inside a dimension context.
     [[nodiscard]] bool inDimension() const;
 

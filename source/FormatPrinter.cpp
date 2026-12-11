@@ -421,12 +421,75 @@ void FormatPrinter::emitTrivia(const Trivia& t) {
         return;
     }
 
-    if (t.kind == TriviaKind::Directive) {
-        emitDirectiveTrivia(t);
-        return;
+    switch (t.kind) {
+        case TriviaKind::Directive:
+            emitDirectiveTrivia(t);
+            break;
+        case TriviaKind::SkippedSyntax:
+        case TriviaKind::SkippedTokens:
+            emitSkippedTrivia(t);
+            break;
+        default:
+            output += raw;
+            break;
+    }
+}
+
+void FormatPrinter::emitSkippedTrivia(const Trivia& t) {
+    // Skipped source is emitted like a format-off region so that none of it is lost. When the
+    // printer has already started a new line, the source line break and indentation before the
+    // skipped source are replaced by the printer's indentation so that repeated runs are stable.
+    const auto saved = formatEnabled;
+    auto reindent = formatEnabled && atLineStart;
+    if (formatEnabled) {
+        // Spaces the printer added for the preceding token are replaced by the source whitespace.
+        stripTrailingSpaces();
     }
 
-    output += raw;
+    formatEnabled = false;
+    if (t.kind == TriviaKind::SkippedTokens) {
+        for (const auto tok : t.getSkippedTokens()) {
+            emitVerbatim(tok, reindent);
+        }
+    }
+    else if (const auto* node = t.syntax(); node != nullptr) {
+        emitVerbatim(*node, reindent);
+    }
+    formatEnabled = saved;
+}
+
+void FormatPrinter::emitVerbatim(const SyntaxNode& node, bool& reindent) {
+    for (size_t i = 0; i < node.getChildCount(); i++) {
+        if (const auto* child = node.childNode(i); child != nullptr) {
+            emitVerbatim(*child, reindent);
+        }
+        else if (const auto tok = node.childToken(i)) {
+            emitVerbatim(tok, reindent);
+        }
+    }
+}
+
+void FormatPrinter::emitVerbatim(Token tok, bool& reindent) {
+    const auto indent = [&] {
+        if (reindent) {
+            emitIndent();
+            reindent = false;
+        }
+    };
+
+    for (const auto& trivia : tok.trivia()) {
+        if (reindent &&
+            (trivia.kind == TriviaKind::Whitespace || trivia.kind == TriviaKind::EndOfLine)) {
+            continue;
+        }
+
+        indent();
+        emitTrivia(trivia);
+    }
+
+    indent();
+    output += tok.rawText();
+    atLineStart = false;
 }
 
 void FormatPrinter::ensureSingleSpace() {

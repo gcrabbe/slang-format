@@ -709,6 +709,67 @@ TEST(RemoveEmptyLines, FormatOffVerible) {
     // clang-format on
 }
 
+TEST(SkippedTokens, KeepsTokensAtLineStart) {
+    const auto style = getDefaultStyle();
+
+    const auto expected = dedent(R"(
+        module foo;
+          always_comb begin
+            x = 1
+            );
+          end
+        endmodule
+    )");
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          always_comb begin
+            x = 1 ) ;
+          end
+        endmodule
+    )"), style), expected);
+    // clang-format on
+
+    EXPECT_EQ(reformat(expected, style), expected);
+}
+
+TEST(SkippedTokens, KeepsTokensInFormatOff) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          // slang-format off
+          assign  x =  1 ) ;
+          // slang-format on
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          // slang-format off
+          assign  x =  1 ) ;
+          // slang-format on
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SkippedTokens, KeepsTokensInLine) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo (input .a(x), output logic .b   (y));
+          logic x, y;
+        endmodule
+    )"), style), dedent(R"(
+        module foo (input .a(x), output logic .b   (y));
+          logic x, y;
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(SpaceAfterBrackets, Collapses) {
     auto style = getDefaultStyle();
     style.SpaceAfterBrackets.PackedDimensions = true;
