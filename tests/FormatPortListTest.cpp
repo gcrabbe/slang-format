@@ -292,6 +292,23 @@ TEST(ExplicitAnsiPort, KeepsSpaceAfterDirection) {
     // clang-format on
 }
 
+TEST(ExplicitAnsiPort, SpaceBeforeParens) {
+    auto style = getDefaultStyle();
+    style.SpaceBeforeParens.ExplicitPorts = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo (input .a(x), output .b(y));
+          logic x, y;
+        endmodule
+    )"), style), dedent(R"(
+        module foo (input .a (x), output .b (y));
+          logic x, y;
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(ModportItem, NoSpaceBeforeParen) {
     const auto style = getDefaultStyle();
 
@@ -332,6 +349,85 @@ TEST(ModportItem, PortLists) {
           );
           modport slv(input req, output gnt);
         endinterface
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceBeforeParensExplicitPorts, Collapses) {
+    auto style = getDefaultStyle();
+    style.SpaceBeforeParens.ExplicitPorts = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo (.a   (x), .b(y));
+          input x, y;
+        endmodule
+    )"), style), dedent(R"(
+        module foo (
+            .a (x),
+            .b (y)
+        );
+          input x, y;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceBeforeParensExplicitPorts, FormatOff) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        // slang-format off
+        module foo (.a (x), .b (y));
+          input x, y;
+        endmodule
+        // slang-format on
+    )"), style), dedent(R"(
+        // slang-format off
+        module foo (.a (x), .b (y));
+          input x, y;
+        endmodule
+        // slang-format on
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceBeforeParensExplicitPorts, Inserts) {
+    auto style = getDefaultStyle();
+    style.SpaceBeforeParens.ExplicitPorts = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo (.a(x), .b(y));
+          input x, y;
+        endmodule
+    )"), style), dedent(R"(
+        module foo (
+            .a (x),
+            .b (y)
+        );
+          input x, y;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceBeforeParensExplicitPorts, Removes) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo (.a (x), .b  (y));
+          input x, y;
+        endmodule
+    )"), style), dedent(R"(
+        module foo (
+            .a(x),
+            .b(y)
+        );
+          input x, y;
+        endmodule
     )"));
     // clang-format on
 }
@@ -507,6 +603,110 @@ TEST(SpaceBeforeParensParameterList, Removes) {
         ) (
             input a
         );
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceBeforeParensPortConnections, Collapses) {
+    auto style = getDefaultStyle();
+    style.SpaceBeforeParens.PortConnections = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          bar u (.a   (p), .bb(q));
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          bar u (
+              .a  (p),
+              .bb (q)
+          );
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceBeforeParensPortConnections, FormatOff) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        // slang-format off
+        module foo;
+          bar u (.a (p), .bb (q));
+        endmodule
+        // slang-format on
+    )"), style), dedent(R"(
+        // slang-format off
+        module foo;
+          bar u (.a (p), .bb (q));
+        endmodule
+        // slang-format on
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceBeforeParensPortConnections, IgnoresImplicitConnections) {
+    auto style = getDefaultStyle();
+    style.SpaceBeforeParens.PortConnections = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          bar u (.a(p), .bb(q), .c);
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          bar u (
+              .a  (p),
+              .bb (q),
+              .c
+          );
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceBeforeParensPortConnections, Inserts) {
+    auto style = getDefaultStyle();
+    style.SpaceBeforeParens.PortConnections = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          bar #(.W(8)) u (.a(p), .bb(q));
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          bar #(
+              .W (8)
+          ) u (
+              .a  (p),
+              .bb (q)
+          );
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceBeforeParensPortConnections, Removes) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          bar #(.W (8)) u (.a (p), .bb  (q));
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          bar #(
+              .W(8)
+          ) u (
+              .a (p),
+              .bb(q)
+          );
         endmodule
     )"));
     // clang-format on

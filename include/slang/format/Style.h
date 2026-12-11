@@ -135,8 +135,15 @@ struct SLANG_FORMAT_EXPORT SpaceBeforeParensStyle {
     /// If true, insert a space before parentheses in control statements.
     bool ControlStatements;
 
+    /// If true, insert a space before the parenthesis of an explicit port.
+    bool ExplicitPorts;
+
     /// If true, insert a space before a parameter port list.
     bool ParameterList;
+
+    /// If true, insert a space before the parenthesis of a named port connection or parameter
+    /// assignment.
+    bool PortConnections;
 
     /// If true, insert a space before a port list.
     bool PortList;
