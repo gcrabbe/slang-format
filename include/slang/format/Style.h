@@ -38,11 +38,12 @@ struct SLANG_FORMAT_EXPORT AlignConsecutiveStyle {
     /// If true, align `:` separators in packed dimensions.
     bool AlignColon;
 
-    /// If true, left-pad content within brackets.
-    bool PadLeft;
+    /// If true, pad within packed dimension brackets so that the bracket opposite the justified
+    /// side is aligned; otherwise, pad outside the brackets.
+    bool AlignOppositeBracket;
 
-    /// If true, right-pad content within brackets.
-    bool PadRight;
+    /// If true, right-justify packed dimension content; otherwise, left-justify it.
+    bool PadLeft;
 
     bool operator==(const AlignConsecutiveStyle&) const = default;
 };

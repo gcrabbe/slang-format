@@ -189,11 +189,11 @@ void parseAlignConsecutive(const YAML::Node& parent, std::string_view key,
     parseBool(node, "AcrossEmptyLines", config.AcrossEmptyLines);
     parseBool(node, "AcrossParameterPortList", config.AcrossParameterPortList);
     parseBool(node, "AlignColon", config.AlignColon);
+    parseBool(node, "AlignOppositeBracket", config.AlignOppositeBracket);
     parseBool(node, "InferFromSource", config.InferFromSource);
     parseUnsigned(node, "MaxPadding", config.MaxPadding);
     parseUnsigned(node, "MinPadding", config.MinPadding);
     parseBool(node, "PadLeft", config.PadLeft);
-    parseBool(node, "PadRight", config.PadRight);
 }
 
 void parseInsertBeginEnd(const YAML::Node& parent, std::string_view key,
@@ -269,10 +269,11 @@ void parseSpaceBeforeParens(const YAML::Node& parent, std::string_view key,
 struct AlignConsecutiveFields {
     bool acrossParameterPortList = false;
     bool alignColon = false;
+    bool alignOppositeBracket = false;
     bool inferFromSource = false;
     bool maxPadding = false;
     bool minPadding = false;
-    bool padLeftRight = false;
+    bool padLeft = false;
 };
 
 void emitAlignConsecutive(YAML::Emitter& out, const AlignConsecutiveStyle& config,
@@ -288,6 +289,9 @@ void emitAlignConsecutive(YAML::Emitter& out, const AlignConsecutiveStyle& confi
     if (fields.alignColon) {
         out << YAML::Key << "AlignColon" << YAML::Value << config.AlignColon;
     }
+    if (fields.alignOppositeBracket) {
+        out << YAML::Key << "AlignOppositeBracket" << YAML::Value << config.AlignOppositeBracket;
+    }
     if (fields.inferFromSource) {
         out << YAML::Key << "InferFromSource" << YAML::Value << config.InferFromSource;
     }
@@ -297,9 +301,8 @@ void emitAlignConsecutive(YAML::Emitter& out, const AlignConsecutiveStyle& confi
     if (fields.minPadding) {
         out << YAML::Key << "MinPadding" << YAML::Value << config.MinPadding;
     }
-    if (fields.padLeftRight) {
+    if (fields.padLeft) {
         out << YAML::Key << "PadLeft" << YAML::Value << config.PadLeft;
-        out << YAML::Key << "PadRight" << YAML::Value << config.PadRight;
     }
     out << YAML::EndMap;
 }
@@ -365,8 +368,9 @@ std::string dumpConfig(const Style& style) {
     constexpr AlignConsecutiveFields portListFields{.acrossParameterPortList = true};
     constexpr AlignConsecutiveFields allFields{.acrossParameterPortList = true,
                                                .alignColon = true,
+                                               .alignOppositeBracket = true,
                                                .inferFromSource = true,
-                                               .padLeftRight = true};
+                                               .padLeft = true};
 
     YAML::Emitter out;
     out << YAML::BeginDoc;

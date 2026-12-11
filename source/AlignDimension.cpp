@@ -1,9 +1,9 @@
 // Copyright 2026 Steven Stallion
 // SPDX-License-Identifier: MIT
 
-#include "AlignDimension.h"
 #include "Align.h"
 #include "AlignClassifier.h"
+#include "AlignDimension.h"
 #include "AlignGroup.h"
 #include "AlignInference.h"
 #include "slang/format/Style.h"
@@ -35,6 +35,7 @@ struct DimContent {
 };
 
 struct DimWidths {
+    size_t maxColonWidth = 0;
     size_t maxFullWidth = 0;
     size_t maxLeftWidth = 0;
     size_t maxRightWidth = 0;
@@ -110,8 +111,10 @@ std::vector<DimContent> parseDimContents(std::string_view line, size_t pos) {
     return dims;
 }
 
-void emitDimContent(std::string& result, const DimContent& dim, const DimWidths& widths,
-                    const AlignConsecutiveStyle& alignStyle, RangeSpacingStyle rangeSpacing) {
+/// Appends the content of @p dim to @p body and returns the padding left over for the bracket that
+/// the content does not touch.
+size_t emitDimContent(std::string& body, const DimContent& dim, const DimWidths& widths,
+                      const AlignConsecutiveStyle& alignStyle, RangeSpacingStyle rangeSpacing) {
     auto emitColon = [&](std::string& out) {
         switch (rangeSpacing) {
             case RangeSpacingStyle::Always:
@@ -132,71 +135,59 @@ void emitDimContent(std::string& result, const DimContent& dim, const DimWidths&
         }
     };
 
+    auto width = widths.maxFullWidth;
     if (alignStyle.AlignColon && dim.hasColon) {
-        result.append(widths.maxLeftWidth - dim.left.size(), ' ');
-        result.append(dim.left);
-        emitColon(result);
+        width = std::max(width, widths.maxLeftWidth + widths.maxColonWidth + widths.maxRightWidth);
+        body.append(dim.left);
+        if (!alignStyle.PadLeft) {
+            body.append(widths.maxLeftWidth - dim.left.size(), ' ');
+        }
 
+        emitColon(body);
         if (alignStyle.PadLeft) {
-            result.append(widths.maxRightWidth - dim.right.size(), ' ');
-            result.append(dim.right);
+            body.append(widths.maxRightWidth - dim.right.size(), ' ');
         }
-        else if (alignStyle.PadRight) {
-            result.append(dim.right);
-            result.append(widths.maxRightWidth - dim.right.size(), ' ');
-        }
-        else {
-            result.append(dim.right);
-        }
+
+        body.append(dim.right);
     }
     else if (dim.hasColon) {
-        auto emitFull = [&](std::string& out) {
-            out.append(dim.left);
-            emitColon(out);
-            out.append(dim.right);
-        };
-
-        if (alignStyle.PadLeft) {
-            std::string full;
-            emitFull(full);
-            result.append(widths.maxFullWidth - full.size(), ' ');
-            result.append(full);
-        }
-        else if (alignStyle.PadRight) {
-            auto start = result.size();
-            emitFull(result);
-            result.append(widths.maxFullWidth - (result.size() - start), ' ');
-        }
-        else {
-            emitFull(result);
-        }
-    }
-    else if (alignStyle.PadLeft) {
-        result.append(widths.maxFullWidth - dim.full.size(), ' ');
-        result.append(dim.full);
-    }
-    else if (alignStyle.PadRight) {
-        result.append(dim.full);
-        result.append(widths.maxFullWidth - dim.full.size(), ' ');
+        body.append(dim.left);
+        emitColon(body);
+        body.append(dim.right);
     }
     else {
-        result.append(dim.full);
+        body.append(dim.full);
     }
+    return width - body.size();
 }
 
 void emitRewrittenDims(std::string& result, std::string_view line,
                        const std::vector<DimContent>& dims,
                        const std::vector<DimWidths>& slotWidths,
                        const AlignConsecutiveStyle& alignStyle, RangeSpacingStyle rangeSpacing) {
+    const auto inside = alignStyle.AlignOppositeBracket;
     size_t lastClose = npos;
+    size_t trailing = 0;
     for (size_t j = 0; j < dims.size(); j++) {
-        if (j > 0 && dims[j].openPos > lastClose + 1) {
-            result.append(dims[j].openPos - lastClose - 1, ' ');
+        if (j > 0) {
+            result.append(trailing, ' ');
+            if (dims[j].openPos > lastClose + 1) {
+                result += ' ';
+            }
         }
 
+        std::string body;
+        const auto padding = emitDimContent(body, dims[j], slotWidths[j], alignStyle, rangeSpacing);
+        const auto before = alignStyle.PadLeft ? padding : 0;
+        const auto after = padding - before;
+
+        result.append(inside ? 0 : before, ' ');
         result += '[';
-        emitDimContent(result, dims[j], slotWidths[j], alignStyle, rangeSpacing);
+        result.append(inside ? before : 0, ' ');
+        result.append(body);
+        result.append(inside ? after : 0, ' ');
         result += ']';
+        trailing = inside ? 0 : after;
         lastClose = dims[j].closePos;
     }
 
@@ -238,6 +229,8 @@ std::vector<DimWidths> computeSlotWidths(const std::vector<std::vector<DimConten
             slotWidths[j].maxFullWidth = std::max(slotWidths[j].maxFullWidth, fullWidth);
 
             if (dims[j].hasColon) {
+                slotWidths[j].maxColonWidth = std::max(slotWidths[j].maxColonWidth,
+                                                       colonWidth(dims[j], rangeSpacing));
                 slotWidths[j].maxLeftWidth = std::max(slotWidths[j].maxLeftWidth,
                                                       dims[j].left.size());
                 slotWidths[j].maxRightWidth = std::max(slotWidths[j].maxRightWidth,
@@ -276,14 +269,8 @@ void alignGroupDimensions(std::string& result, const std::vector<std::string_vie
         }
     }
 
-    const auto contentAlign = alignStyle.AlignColon || alignStyle.PadLeft || alignStyle.PadRight;
-
-    std::vector<std::vector<DimContent>> allDims;
-    std::vector<DimWidths> slotWidths;
-    if (contentAlign) {
-        allDims = collectDimContents(lines, infos, range);
-        slotWidths = computeSlotWidths(allDims, rangeSpacing);
-    }
+    const auto allDims = collectDimContents(lines, infos, range);
+    const auto slotWidths = computeSlotWidths(allDims, rangeSpacing);
 
     size_t dimIdx = 0;
     for (size_t i = range.start; i < range.end; i++) {
@@ -296,7 +283,7 @@ void alignGroupDimensions(std::string& result, const std::vector<std::string_vie
             result.append(line.substr(0, preDimEnd));
             result.append(maxDimCol - preDimEnd, ' ');
 
-            if (contentAlign && dimIdx < allDims.size() && !allDims[dimIdx].empty()) {
+            if (dimIdx < allDims.size() && !allDims[dimIdx].empty()) {
                 emitRewrittenDims(result, line, allDims[dimIdx], slotWidths, alignStyle,
                                   rangeSpacing);
             }
@@ -308,9 +295,7 @@ void alignGroupDimensions(std::string& result, const std::vector<std::string_vie
         }
         else {
             result.append(lines[i]);
-            if (contentAlign) {
-                dimIdx++;
-            }
+            dimIdx++;
         }
         result += '\n';
     }

@@ -106,8 +106,77 @@ TEST(AlignConsecutivePackedDimensions, AlignColon) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          logic [ 7:0] a;
+          logic [7 :0] a;
           logic [15:12] b;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(AlignConsecutivePackedDimensions, AlignColonAlignOppositeBracket) {
+    auto style = getDefaultStyle();
+    style.AlignConsecutiveDeclarations = {};
+    style.AlignConsecutivePackedDimensions = {};
+    style.AlignConsecutivePackedDimensions.Enabled = true;
+    style.AlignConsecutivePackedDimensions.AlignColon = true;
+    style.AlignConsecutivePackedDimensions.AlignOppositeBracket = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          logic [7:0] a;
+          logic [15:12] b;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          logic [7 :0 ] a;
+          logic [15:12] b;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(AlignConsecutivePackedDimensions, AlignColonAlignOppositeBracketPadLeft) {
+    auto style = getDefaultStyle();
+    style.AlignConsecutiveDeclarations = {};
+    style.AlignConsecutivePackedDimensions = {};
+    style.AlignConsecutivePackedDimensions.Enabled = true;
+    style.AlignConsecutivePackedDimensions.AlignColon = true;
+    style.AlignConsecutivePackedDimensions.AlignOppositeBracket = true;
+    style.AlignConsecutivePackedDimensions.PadLeft = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          bit [63:0][63:0] a;
+          bit [127:64][127:64] b;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          bit [ 63: 0] [ 63: 0] a;
+          bit [127:64] [127:64] b;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(AlignConsecutivePackedDimensions, AlignColonMultipleDimensions) {
+    auto style = getDefaultStyle();
+    style.AlignConsecutiveDeclarations = {};
+    style.AlignConsecutivePackedDimensions = {};
+    style.AlignConsecutivePackedDimensions.Enabled = true;
+    style.AlignConsecutivePackedDimensions.AlignColon = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          bit [63:0][63:0] a;
+          bit [127:64][127:64] b;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          bit [63 :0]  [63 :0] a;
+          bit [127:64] [127:64] b;
         endmodule
     )"));
     // clang-format on
@@ -119,6 +188,7 @@ TEST(AlignConsecutivePackedDimensions, AlignColonPadLeft) {
     style.AlignConsecutivePackedDimensions = {};
     style.AlignConsecutivePackedDimensions.Enabled = true;
     style.AlignConsecutivePackedDimensions.AlignColon = true;
+    style.AlignConsecutivePackedDimensions.AlignOppositeBracket = true;
     style.AlignConsecutivePackedDimensions.PadLeft = true;
 
     // clang-format off
@@ -142,6 +212,7 @@ TEST(AlignConsecutivePackedDimensions, AlignColonPadLeftIdempotent) {
     style.AlignConsecutivePackedDimensions = {};
     style.AlignConsecutivePackedDimensions.Enabled = true;
     style.AlignConsecutivePackedDimensions.AlignColon = true;
+    style.AlignConsecutivePackedDimensions.AlignOppositeBracket = true;
     style.AlignConsecutivePackedDimensions.PadLeft = true;
     style.RangeSpacing = RangeSpacingStyle::MatchSource;
 
@@ -160,24 +231,95 @@ TEST(AlignConsecutivePackedDimensions, AlignColonPadLeftIdempotent) {
     // clang-format on
 }
 
-TEST(AlignConsecutivePackedDimensions, AlignColonPadRight) {
+TEST(AlignConsecutivePackedDimensions, AlignColonPadLeftMultipleDimensions) {
     auto style = getDefaultStyle();
     style.AlignConsecutiveDeclarations = {};
     style.AlignConsecutivePackedDimensions = {};
     style.AlignConsecutivePackedDimensions.Enabled = true;
     style.AlignConsecutivePackedDimensions.AlignColon = true;
-    style.AlignConsecutivePackedDimensions.PadRight = true;
+    style.AlignConsecutivePackedDimensions.PadLeft = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          bit [63:0][63:0] a;
+          bit [127:64][127:64] b;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          bit  [63: 0]  [63: 0] a;
+          bit [127:64] [127:64] b;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(AlignConsecutivePackedDimensions, AlignColonWithoutColon) {
+    auto style = getDefaultStyle();
+    style.AlignConsecutiveDeclarations = {};
+    style.AlignConsecutivePackedDimensions = {};
+    style.AlignConsecutivePackedDimensions.Enabled = true;
+    style.AlignConsecutivePackedDimensions.AlignColon = true;
+    style.AlignConsecutivePackedDimensions.AlignOppositeBracket = true;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
         module foo;
           logic [7:0] a;
-          logic [15:12] b;
+          logic [WIDTH] b;
+          logic [15:12] c;
         endmodule
     )"), style), dedent(R"(
         module foo;
-          logic [ 7:0 ] a;
-          logic [15:12] b;
+          logic [7 :0 ] a;
+          logic [WIDTH] b;
+          logic [15:12] c;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(AlignConsecutivePackedDimensions, AlignOppositeBracket) {
+    auto style = getDefaultStyle();
+    style.AlignConsecutiveDeclarations = {};
+    style.AlignConsecutivePackedDimensions = {};
+    style.AlignConsecutivePackedDimensions.Enabled = true;
+    style.AlignConsecutivePackedDimensions.AlignOppositeBracket = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          logic [7:0] a;
+          logic [15:0] b;
+          logic [127:0] c;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          logic [7:0  ] a;
+          logic [15:0 ] b;
+          logic [127:0] c;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(AlignConsecutivePackedDimensions, AlignOppositeBracketMultipleDimensions) {
+    auto style = getDefaultStyle();
+    style.AlignConsecutiveDeclarations = {};
+    style.AlignConsecutivePackedDimensions = {};
+    style.AlignConsecutivePackedDimensions.Enabled = true;
+    style.AlignConsecutivePackedDimensions.AlignOppositeBracket = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          bit [63:0][63:0] a;
+          bit [127:64][127:64] b;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          bit [63:0  ] [63:0  ] a;
+          bit [127:64] [127:64] b;
         endmodule
     )"));
     // clang-format on
@@ -380,6 +522,7 @@ TEST(AlignConsecutivePackedDimensions, MultipleDimensions) {
     style.AlignConsecutiveDeclarations = {};
     style.AlignConsecutivePackedDimensions = {};
     style.AlignConsecutivePackedDimensions.Enabled = true;
+    style.AlignConsecutivePackedDimensions.AlignOppositeBracket = true;
     style.AlignConsecutivePackedDimensions.PadLeft = true;
 
     // clang-format off
@@ -397,7 +540,75 @@ TEST(AlignConsecutivePackedDimensions, MultipleDimensions) {
     // clang-format on
 }
 
+TEST(AlignConsecutivePackedDimensions, MultipleDimensionsOutside) {
+    auto style = getDefaultStyle();
+    style.AlignConsecutiveDeclarations = {};
+    style.AlignConsecutivePackedDimensions = {};
+    style.AlignConsecutivePackedDimensions.Enabled = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          bit [63:0][63:0] a;
+          bit [127:64][127:64] b;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          bit [63:0]   [63:0] a;
+          bit [127:64] [127:64] b;
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(AlignConsecutivePackedDimensions, PadLeft) {
+    auto style = getDefaultStyle();
+    style.AlignConsecutiveDeclarations = {};
+    style.AlignConsecutivePackedDimensions = {};
+    style.AlignConsecutivePackedDimensions.Enabled = true;
+    style.AlignConsecutivePackedDimensions.AlignOppositeBracket = true;
+    style.AlignConsecutivePackedDimensions.PadLeft = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          logic [7:0] a;
+          logic [15:0] b;
+          logic [127:0] c;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          logic [  7:0] a;
+          logic [ 15:0] b;
+          logic [127:0] c;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(AlignConsecutivePackedDimensions, PadLeftMultipleDimensionsOutside) {
+    auto style = getDefaultStyle();
+    style.AlignConsecutiveDeclarations = {};
+    style.AlignConsecutivePackedDimensions = {};
+    style.AlignConsecutivePackedDimensions.Enabled = true;
+    style.AlignConsecutivePackedDimensions.PadLeft = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          bit [63:0][63:0] a;
+          bit [127:64][127:64] b;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          bit   [63:0]   [63:0] a;
+          bit [127:64] [127:64] b;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(AlignConsecutivePackedDimensions, PadLeftOutside) {
     auto style = getDefaultStyle();
     style.AlignConsecutiveDeclarations = {};
     style.AlignConsecutivePackedDimensions = {};
@@ -413,8 +624,8 @@ TEST(AlignConsecutivePackedDimensions, PadLeft) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          logic [  7:0] a;
-          logic [ 15:0] b;
+          logic   [7:0] a;
+          logic  [15:0] b;
           logic [127:0] c;
         endmodule
     )"));
@@ -442,35 +653,13 @@ TEST(AlignConsecutivePackedDimensions, PadLeftRequiresEnabled) {
     // clang-format on
 }
 
-TEST(AlignConsecutivePackedDimensions, PadLeftTakesPrecedence) {
-    auto style = getDefaultStyle();
-    style.AlignConsecutiveDeclarations = {};
-    style.AlignConsecutivePackedDimensions = {};
-    style.AlignConsecutivePackedDimensions.Enabled = true;
-    style.AlignConsecutivePackedDimensions.PadLeft = true;
-    style.AlignConsecutivePackedDimensions.PadRight = true;
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-          logic [7:0] a;
-          logic [15:0] b;
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          logic [ 7:0] a;
-          logic [15:0] b;
-        endmodule
-    )"));
-    // clang-format on
-}
-
 TEST(AlignConsecutivePackedDimensions, PadLeftWithDeclarationAlignment) {
     auto style = getDefaultStyle();
     style.AlignConsecutiveDeclarations = {};
     style.AlignConsecutiveDeclarations.Enabled = true;
     style.AlignConsecutivePackedDimensions = {};
     style.AlignConsecutivePackedDimensions.Enabled = true;
+    style.AlignConsecutivePackedDimensions.AlignOppositeBracket = true;
     style.AlignConsecutivePackedDimensions.PadLeft = true;
 
     // clang-format off
@@ -483,30 +672,6 @@ TEST(AlignConsecutivePackedDimensions, PadLeftWithDeclarationAlignment) {
         module foo;
           logic [ 7:0] a;
           logic [15:0] b;
-        endmodule
-    )"));
-    // clang-format on
-}
-
-TEST(AlignConsecutivePackedDimensions, PadRight) {
-    auto style = getDefaultStyle();
-    style.AlignConsecutiveDeclarations = {};
-    style.AlignConsecutivePackedDimensions = {};
-    style.AlignConsecutivePackedDimensions.Enabled = true;
-    style.AlignConsecutivePackedDimensions.PadRight = true;
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-          logic [7:0] a;
-          logic [15:0] b;
-          logic [127:0] c;
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          logic [7:0  ] a;
-          logic [15:0 ] b;
-          logic [127:0] c;
         endmodule
     )"));
     // clang-format on
@@ -536,6 +701,7 @@ TEST(AlignConsecutivePackedDimensions, SingleNumberDimensions) {
     style.AlignConsecutiveDeclarations = {};
     style.AlignConsecutivePackedDimensions = {};
     style.AlignConsecutivePackedDimensions.Enabled = true;
+    style.AlignConsecutivePackedDimensions.AlignOppositeBracket = true;
     style.AlignConsecutivePackedDimensions.PadLeft = true;
 
     // clang-format off
