@@ -1463,6 +1463,26 @@ TEST(SpaceBeforeBrackets, IgnoresExpressions) {
     // clang-format on
 }
 
+TEST(SpaceBeforeBrackets, IgnoresNestedSelects) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          logic [W[0]:0] a;
+          logic [7:0] b[N[1]];
+          t [W[0]:0] c;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          logic [W[0]:0] a;
+          logic [7:0] b[N[1]];
+          t [W[0]:0] c;
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(SpaceBeforeBrackets, Inserts) {
     auto style = getDefaultStyle();
     style.AlignConsecutiveDeclarations = {};
@@ -1541,6 +1561,28 @@ TEST(SpaceBeforeBrackets, UnpackedDimensions) {
     )"), style), dedent(R"(
         module foo;
           logic[7:0] data [0:255];
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceBeforeBrackets, UserDefinedType) {
+    auto style = getDefaultStyle();
+    style.AlignConsecutiveDeclarations = {};
+    style.AlignConsecutivePackedDimensions = {};
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          t[3:0]a;
+          pkg::t[3:0][1:0]b;
+          t[7:0]c[3:0];
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          t [3:0] a;
+          pkg::t [3:0] [1:0] b;
+          t [7:0] c[3:0];
         endmodule
     )"));
     // clang-format on

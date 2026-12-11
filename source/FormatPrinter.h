@@ -79,6 +79,7 @@ public:
     void handle(const slang::syntax::DistWeightSyntax& dw);
     void handle(const slang::syntax::DoWhileStatementSyntax& loop);
     void handle(const slang::syntax::ElabSystemTaskSyntax& task);
+    void handle(const slang::syntax::ElementSelectSyntax& select);
     void handle(const slang::syntax::EnumTypeSyntax& e);
     void handle(const slang::syntax::EqualsTypeClauseSyntax& clause);
     void handle(const slang::syntax::EqualsValueClauseSyntax& clause);
@@ -108,6 +109,7 @@ public:
     void handle(const slang::syntax::NamedLabelSyntax& label);
     void handle(const slang::syntax::NamedParamAssignmentSyntax& param);
     void handle(const slang::syntax::NamedPortConnectionSyntax& conn);
+    void handle(const slang::syntax::NamedTypeSyntax& type);
     void handle(const slang::syntax::NetAliasSyntax& alias);
     void handle(const slang::syntax::NetDeclarationSyntax& decl);
     void handle(const slang::syntax::NetTypeDeclarationSyntax& decl);
@@ -148,6 +150,14 @@ public:
     void handle(const slang::syntax::UserDefinedNetDeclarationSyntax& decl);
     void handle(const slang::syntax::ValueRangeExpressionSyntax& vr);
     void handle(const slang::syntax::VariableDimensionSyntax& dim);
+
+    /// Visits the dimension @p node with the packed or unpacked spacing rules selected by @p
+    /// unpacked.
+    void visitDimension(const slang::syntax::SyntaxNode& node, bool unpacked);
+
+    /// Visits the name of a user-defined type, treating its selects (e.g. `t [3:0]`) as packed
+    /// dimensions.
+    void visitTypeName(const slang::syntax::NameSyntax& name);
     void handle(const slang::syntax::WildcardPortListSyntax& p);
 
 private:
