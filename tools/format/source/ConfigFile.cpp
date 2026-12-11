@@ -387,7 +387,9 @@ void parseSpaceBeforeParens(Mapping& parent, std::string_view key, SpaceBeforePa
 
     auto& node = *mapping;
     parseBool(node, "ControlStatements", config.ControlStatements);
+    parseBool(node, "ExplicitPorts", config.ExplicitPorts);
     parseBool(node, "ParameterList", config.ParameterList);
+    parseBool(node, "PortConnections", config.PortConnections);
     parseBool(node, "PortList", config.PortList);
 
     node.checkKeys();
@@ -489,7 +491,9 @@ void emitSpaceBeforeBrackets(YAML::Emitter& out, const SpaceBeforeBracketsStyle&
 void emitSpaceBeforeParens(YAML::Emitter& out, const SpaceBeforeParensStyle& config) {
     out << YAML::BeginMap;
     out << YAML::Key << "ControlStatements" << YAML::Value << config.ControlStatements;
+    out << YAML::Key << "ExplicitPorts" << YAML::Value << config.ExplicitPorts;
     out << YAML::Key << "ParameterList" << YAML::Value << config.ParameterList;
+    out << YAML::Key << "PortConnections" << YAML::Value << config.PortConnections;
     out << YAML::Key << "PortList" << YAML::Value << config.PortList;
     out << YAML::EndMap;
 }
