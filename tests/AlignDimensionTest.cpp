@@ -576,6 +576,34 @@ TEST(AlignConsecutivePackedDimensions, SkipsBareTypes) {
     // clang-format on
 }
 
+TEST(AlignConsecutivePackedDimensions, UserDefinedTypes) {
+    auto style = getDefaultStyle();
+    style.AlignConsecutiveDeclarations = {};
+    style.AlignConsecutivePackedDimensions = {};
+    style.AlignConsecutivePackedDimensions.Enabled = true;
+    style.ParameterPortListIndentWidth = 2;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo(
+          input t [3:0] a,
+          input logic [15:0] b
+        );
+          pkg::t [7:0] c;
+          logic [15:0] d;
+        endmodule
+    )"), style), dedent(R"(
+        module foo (
+          input t     [3:0] a,
+          input logic [15:0] b
+        );
+          pkg::t [7:0] c;
+          logic  [15:0] d;
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(AlignConsecutivePackedDimensions, WithDeclarationAlignment) {
     auto style = getDefaultStyle();
     style.AlignConsecutiveDeclarations = {};

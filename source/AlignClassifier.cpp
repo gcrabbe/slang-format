@@ -120,6 +120,47 @@ size_t skipTimingControl(std::string_view line, size_t pos) {
     return pos;
 }
 
+bool isIdentifierStart(char c) {
+    return std::isalpha(static_cast<unsigned char>(c)) != 0 || c == '_';
+}
+
+/// Returns the position after the possibly scoped name of a user-defined type at @p pos (e.g. `t`
+/// or `pkg::t`), or npos if the name is not followed by a packed dimension or a declared name, in
+/// which case it is the declared name itself.
+size_t skipUserTypeName(std::string_view line, size_t pos) {
+    auto end = pos;
+    while (true) {
+        auto word = extractWord(line, end);
+        if (word.empty() || !isIdentifierStart(word.front())) {
+            return npos;
+        }
+
+        end += word.size();
+        if (line.substr(end, 2) != "::") {
+            break;
+        }
+        end += 2;
+    }
+
+    auto next = skipSpaces(line, end);
+    if (next < line.size() && (line[next] == '[' || isIdentifierStart(line[next]))) {
+        return end;
+    }
+    return npos;
+}
+
+/// Returns the position of the first packed dimension that follows the user-defined type name at @p
+/// pos, or npos if there is none.
+size_t findUserTypeDimPos(std::string_view line, size_t pos) {
+    auto typeEnd = skipUserTypeName(line, pos);
+    if (typeEnd == npos) {
+        return npos;
+    }
+
+    auto dimPos = skipSpaces(line, typeEnd);
+    return dimPos < line.size() && line[dimPos] == '[' ? dimPos : npos;
+}
+
 size_t skipDirectionType(std::string_view line, size_t pos) {
     auto nextWord = extractWord(line, pos);
     if (isTypeKeyword(nextWord)) {
@@ -132,6 +173,10 @@ size_t skipDirectionType(std::string_view line, size_t pos) {
 
     if (pos < line.size() && line[pos] == '[') {
         return skipDimensions(line, pos);
+    }
+
+    if (auto typeEnd = skipUserTypeName(line, pos); typeEnd != npos) {
+        return skipDimensions(line, typeEnd);
     }
     return pos;
 }
@@ -271,6 +316,9 @@ size_t findDimPos(std::string_view line, size_t pos, std::string_view firstWord)
         }
         else if (pos < line.size() && line[pos] == '[') {
             return pos;
+        }
+        else {
+            return findUserTypeDimPos(line, pos);
         }
     }
     else if (isTypeKeyword(firstWord)) {
@@ -507,17 +555,17 @@ size_t findDistOperator(std::string_view line) {
 }
 
 void reclassifyAsDeclaration(std::string_view line, LineInfo& info) {
-    auto fw = extractWord(line, info.indent);
-    if (fw.empty()) {
+    auto typeEnd = skipUserTypeName(line, info.indent);
+    if (typeEnd == npos) {
         return;
     }
 
-    auto afterType = skipSpaces(line, info.indent + fw.size());
-    if (afterType < line.size() &&
-        (std::isalpha(static_cast<unsigned char>(line[afterType])) != 0 ||
-         line[afterType] == '_')) {
-        info.typeWidth = afterType - info.indent;
-        info.identPos = afterType;
+    auto identPos = skipSpaces(line, skipDimensions(line, typeEnd));
+    if (identPos < line.size() && isIdentifierStart(line[identPos])) {
+        info.typeWidth = identPos - info.indent;
+        info.identPos = identPos;
+        info.dimPos = findUserTypeDimPos(line, info.indent);
+        info.equalsPos = findEquals(line, identPos);
     }
 }
 
