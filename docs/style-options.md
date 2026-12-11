@@ -1246,7 +1246,7 @@ Nested style options:
   spaces are normalized to a single space. Newlines are not affected.
 
   ```sv
-  // ParameterList: true
+  // PortList: true
   module test#(N = 1) (input [N-1:0] in, output [N-1:0] out);
     ...
   endmodule
