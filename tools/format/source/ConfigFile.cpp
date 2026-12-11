@@ -348,7 +348,6 @@ void parseSpaceAfterBrackets(Mapping& parent, std::string_view key,
 
     auto& node = *mapping;
     parseBool(node, "PackedDimensions", config.PackedDimensions);
-    parseBool(node, "UnpackedDimensions", config.UnpackedDimensions);
 
     node.checkKeys();
 }
@@ -390,6 +389,20 @@ void parseSpaceBeforeParens(Mapping& parent, std::string_view key, SpaceBeforePa
     parseBool(node, "ControlStatements", config.ControlStatements);
     parseBool(node, "ParameterList", config.ParameterList);
     parseBool(node, "PortList", config.PortList);
+
+    node.checkKeys();
+}
+
+void parseSpaceBetweenBrackets(Mapping& parent, std::string_view key,
+                               SpaceBetweenBracketsStyle& config) {
+    auto mapping = findMapping(parent, key);
+    if (!mapping) {
+        return;
+    }
+
+    auto& node = *mapping;
+    parseBool(node, "PackedDimensions", config.PackedDimensions);
+    parseBool(node, "UnpackedDimensions", config.UnpackedDimensions);
 
     node.checkKeys();
 }
@@ -456,7 +469,6 @@ void emitInsertParens(YAML::Emitter& out, const InsertParensStyle& config) {
 void emitSpaceAfterBrackets(YAML::Emitter& out, const SpaceAfterBracketsStyle& config) {
     out << YAML::BeginMap;
     out << YAML::Key << "PackedDimensions" << YAML::Value << config.PackedDimensions;
-    out << YAML::Key << "UnpackedDimensions" << YAML::Value << config.UnpackedDimensions;
     out << YAML::EndMap;
 }
 
@@ -479,6 +491,13 @@ void emitSpaceBeforeParens(YAML::Emitter& out, const SpaceBeforeParensStyle& con
     out << YAML::Key << "ControlStatements" << YAML::Value << config.ControlStatements;
     out << YAML::Key << "ParameterList" << YAML::Value << config.ParameterList;
     out << YAML::Key << "PortList" << YAML::Value << config.PortList;
+    out << YAML::EndMap;
+}
+
+void emitSpaceBetweenBrackets(YAML::Emitter& out, const SpaceBetweenBracketsStyle& config) {
+    out << YAML::BeginMap;
+    out << YAML::Key << "PackedDimensions" << YAML::Value << config.PackedDimensions;
+    out << YAML::Key << "UnpackedDimensions" << YAML::Value << config.UnpackedDimensions;
     out << YAML::EndMap;
 }
 
@@ -579,6 +598,8 @@ std::string dumpConfig(const Style& style) {
     out << YAML::Key << "SpaceBeforeCaseColon" << YAML::Value << style.SpaceBeforeCaseColon;
     out << YAML::Key << "SpaceBeforeParens" << YAML::Value;
     emitSpaceBeforeParens(out, style.SpaceBeforeParens);
+    out << YAML::Key << "SpaceBetweenBrackets" << YAML::Value;
+    emitSpaceBetweenBrackets(out, style.SpaceBetweenBrackets);
     out << YAML::Key << "SpacesBeforeTrailingComments" << YAML::Value
         << style.SpacesBeforeTrailingComments;
     out << YAML::Key << "SpacesInBraces" << YAML::Value << style.SpacesInBraces;
@@ -694,6 +715,7 @@ void parseConfig(const YAML::Node& document, Style& style) {
     parseSpaceBeforeBrackets(node, "SpaceBeforeBrackets", style.SpaceBeforeBrackets);
     parseBool(node, "SpaceBeforeCaseColon", style.SpaceBeforeCaseColon);
     parseSpaceBeforeParens(node, "SpaceBeforeParens", style.SpaceBeforeParens);
+    parseSpaceBetweenBrackets(node, "SpaceBetweenBrackets", style.SpaceBetweenBrackets);
     parseUnsigned(node, "SpacesBeforeTrailingComments", style.SpacesBeforeTrailingComments);
     parseBool(node, "SpacesInBraces", style.SpacesInBraces);
     parseBool(node, "SpacesInBrackets", style.SpacesInBrackets);

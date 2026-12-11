@@ -213,7 +213,6 @@ TEST(DumpConfig, DefaultStyle) {
         SpaceAfterAlways: true
         SpaceAfterBrackets:
           PackedDimensions: true
-          UnpackedDimensions: false
         SpaceAfterCaseColon: true
         SpaceAfterComma: true
         SpaceAfterParens:
@@ -229,6 +228,9 @@ TEST(DumpConfig, DefaultStyle) {
           ControlStatements: true
           ParameterList: true
           PortList: true
+        SpaceBetweenBrackets:
+          PackedDimensions: true
+          UnpackedDimensions: false
         SpacesBeforeTrailingComments: 2
         SpacesInBraces: false
         SpacesInBrackets: false
@@ -295,7 +297,6 @@ TEST(DumpConfig, RoundTrip) {
     original.RemoveEmptyLinesAtStartOfFile = false;
     original.SpaceAfterAlways = false;
     original.SpaceAfterBrackets.PackedDimensions = false;
-    original.SpaceAfterBrackets.UnpackedDimensions = true;
     original.SpaceAfterCaseColon = false;
     original.SpaceAfterComma = true;
     original.SpaceAfterParens.ControlStatements = false;
@@ -308,6 +309,8 @@ TEST(DumpConfig, RoundTrip) {
     original.SpaceBeforeParens.ControlStatements = false;
     original.SpaceBeforeParens.ParameterList = false;
     original.SpaceBeforeParens.PortList = false;
+    original.SpaceBetweenBrackets.PackedDimensions = false;
+    original.SpaceBetweenBrackets.UnpackedDimensions = true;
     original.SpacesBeforeTrailingComments = 3;
     original.SpacesInBraces = true;
     original.SpacesInBrackets = true;
@@ -889,13 +892,11 @@ TEST(ParseConfig, SpaceAfterBrackets) {
     const auto node = YAML::Load(dedent(R"(
         SpaceAfterBrackets:
           PackedDimensions: false
-          UnpackedDimensions: true
     )"));
     // clang-format on
 
     parseConfig(node, style);
     EXPECT_FALSE(style.SpaceAfterBrackets.PackedDimensions);
-    EXPECT_TRUE(style.SpaceAfterBrackets.UnpackedDimensions);
 }
 
 TEST(ParseConfig, SpaceAfterCaseColon) {
@@ -976,6 +977,22 @@ TEST(ParseConfig, SpaceBeforeParens) {
     EXPECT_FALSE(style.SpaceBeforeParens.ControlStatements);
     EXPECT_FALSE(style.SpaceBeforeParens.ParameterList);
     EXPECT_FALSE(style.SpaceBeforeParens.PortList);
+}
+
+TEST(ParseConfig, SpaceBetweenBrackets) {
+    auto style = getDefaultStyle();
+
+    // clang-format off
+    const auto node = YAML::Load(dedent(R"(
+        SpaceBetweenBrackets:
+          PackedDimensions: false
+          UnpackedDimensions: true
+    )"));
+    // clang-format on
+
+    parseConfig(node, style);
+    EXPECT_FALSE(style.SpaceBetweenBrackets.PackedDimensions);
+    EXPECT_TRUE(style.SpaceBetweenBrackets.UnpackedDimensions);
 }
 
 TEST(ParseConfig, SpacesBeforeTrailingComments) {
