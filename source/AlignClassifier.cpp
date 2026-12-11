@@ -1,8 +1,8 @@
 // Copyright 2026 Steven Stallion
 // SPDX-License-Identifier: MIT
 
-#include "AlignClassifier.h"
 #include "Align.h"
+#include "AlignClassifier.h"
 #include "AlignInference.h"
 
 #include <algorithm>
@@ -562,9 +562,11 @@ size_t trimTrailingSpaces(std::string_view line, size_t pos) {
 
 size_t findTrailingComment(std::string_view line) {
     auto inString = false;
+    auto comment = std::string_view::npos;
     for (size_t i = 0; i < line.size(); i++) {
         if (line[i] == '"' && (i == 0 || line[i - 1] != '\\')) {
             inString = !inString;
+            comment = std::string_view::npos;
             continue;
         }
 
@@ -572,13 +574,26 @@ size_t findTrailingComment(std::string_view line) {
             continue;
         }
 
-        if (line[i] == '/' && i + 1 < line.size()) {
-            if (line[i + 1] == '/' || line[i + 1] == '*') {
+        if (line[i] == '/' && i + 1 < line.size() && line[i + 1] == '/') {
+            return i;
+        }
+
+        if (line[i] == '/' && i + 1 < line.size() && line[i + 1] == '*') {
+            const auto end = line.find("*/", i + 2);
+            if (end == std::string_view::npos) {
                 return i;
             }
+
+            comment = i;
+            i = end + 1;
+            continue;
+        }
+
+        if (line[i] != ' ') {
+            comment = std::string_view::npos;
         }
     }
-    return std::string_view::npos;
+    return comment;
 }
 
 std::vector<LineInfo> classifyLines(const std::vector<std::string_view>& lines,

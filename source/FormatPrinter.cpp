@@ -4,6 +4,7 @@
 #include "FormatPrinter.h"
 #include "TokenHelper.h"
 
+#include <string>
 #include <string_view>
 #include <utility>
 
@@ -21,6 +22,10 @@ using namespace slang::parsing;
 using namespace slang::syntax;
 
 namespace {
+
+bool isOpenDelimiter(char ch) {
+    return ch == '(' || ch == '[' || ch == '{';
+}
 
 bool matchesPragma(std::string_view text, std::string_view pragma) {
     auto trim = [](std::string_view s) {
@@ -235,6 +240,7 @@ size_t FormatPrinter::emitLeadingTrailingComment(Token tok) {
 }
 
 void FormatPrinter::emitRawText(std::string_view raw) {
+    resolvePendingBlockComment(false);
     output += raw;
     for (auto ch : raw) {
         if (ch == '\n') {
@@ -284,6 +290,8 @@ void FormatPrinter::emitToken(Token tok) {
     }
     triviaSkip = 0;
     beforeOperator = isOperator && formatEnabled;
+
+    resolvePendingBlockComment(tok.kind == TokenKind::EndOfFile);
 
     if (!atLineStart) {
         emitDeferredSpaces();
@@ -365,6 +373,7 @@ void FormatPrinter::emitTrivia(const Trivia& t) {
         }
         else {
             emptyLineCount = 0;
+            resolvePendingBlockComment(true);
             stripTrailingSpaces();
             output += '\n';
             finalizeLine();
@@ -397,7 +406,7 @@ void FormatPrinter::emitTrivia(const Trivia& t) {
             currentLineMeta.kind = LineMetadata::Kind::Comment;
         }
         else {
-            padBeforeTrailingComment();
+            spaceBeforeComment(t.kind);
         }
 
         // Indent while still in the current format state (before toggling).
@@ -443,6 +452,7 @@ void FormatPrinter::finalizeLine() {
 }
 
 void FormatPrinter::forceNewline() {
+    resolvePendingBlockComment(true);
     while (!output.empty() && output.back() == ' ') {
         output.pop_back();
     }
@@ -536,17 +546,47 @@ bool FormatPrinter::outputHasBlankLine() const {
            output[output.size() - 2] == '\n';
 }
 
-void FormatPrinter::padBeforeTrailingComment() {
-    if (!formatEnabled) {
-        return;
-    }
+void FormatPrinter::padBeforeTrailingComment(size_t pos) {
     size_t existingSpaces = 0;
-    for (auto it = output.rbegin(); it != output.rend() && *it == ' '; ++it) {
+    while (existingSpaces < pos && output[pos - existingSpaces - 1] == ' ') {
         existingSpaces++;
     }
     if (existingSpaces < style.SpacesBeforeTrailingComments) {
-        output.append(style.SpacesBeforeTrailingComments - existingSpaces, ' ');
+        output.insert(pos, style.SpacesBeforeTrailingComments - existingSpaces, ' ');
     }
+}
+
+void FormatPrinter::resolvePendingBlockComment(bool lineEnds) {
+    const auto pos = std::exchange(pendingBlockComment, std::string::npos);
+    if (pos == std::string::npos) {
+        return;
+    }
+
+    if (lineEnds) {
+        padBeforeTrailingComment(pos);
+    }
+    else if (formatEnabled && !atLineStart && output.back() != ' ') {
+        output += ' ';
+    }
+}
+
+void FormatPrinter::spaceBeforeComment(TriviaKind kind) {
+    if (!formatEnabled) {
+        return;
+    }
+
+    if (kind == TriviaKind::LineComment) {
+        pendingBlockComment = std::string::npos;
+        padBeforeTrailingComment(output.size());
+        return;
+    }
+
+    // A block comment is trailing only if the line ends after it; until then, it is separated by a
+    // single space.
+    if (!output.empty() && output.back() != ' ' && !isOpenDelimiter(output.back())) {
+        output += ' ';
+    }
+    pendingBlockComment = output.size();
 }
 
 FormatPrinter::Result FormatPrinter::print(const SyntaxTree& tree) {

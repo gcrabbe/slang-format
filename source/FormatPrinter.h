@@ -166,6 +166,8 @@ private:
     unsigned emptyLineCount = 0;
     size_t triviaSkip = 0;
     bool beforeOperator = false;
+    size_t pendingBlockComment =
+        std::string::npos; ///< Output position of a block comment that may end the line.
     bool suppressSeparator = false;
     unsigned bracketDepth = 0;
     bool inPackedDimension = false;
@@ -287,8 +289,15 @@ private:
     /// Emits deferred spaces from after-token flags.
     void emitDeferredSpaces();
 
-    /// Pads output with spaces before a trailing comment.
-    void padBeforeTrailingComment();
+    /// Pads output with spaces before the trailing comment that starts at @p pos.
+    void padBeforeTrailingComment(size_t pos);
+
+    /// Resolves the pending block comment: pads it as a trailing comment if @p lineEnds, or
+    /// separates it from the token that follows it on the same line otherwise.
+    void resolvePendingBlockComment(bool lineEnds);
+
+    /// Emits the spacing before a comment that follows code on the same line.
+    void spaceBeforeComment(slang::parsing::TriviaKind kind);
 
     /// Emits a separator between tokens when necessary.
     void emitSeparator(slang::parsing::Token tok);

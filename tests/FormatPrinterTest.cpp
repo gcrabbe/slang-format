@@ -1501,6 +1501,22 @@ TEST(SpacesBeforeTrailingComments, BlockComment) {
     // clang-format on
 }
 
+TEST(SpacesBeforeTrailingComments, BlockCommentBeforeLineComment) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        assign x = 1; /* block */ // line
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          assign x = 1; /* block */  // line
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(SpacesBeforeTrailingComments, Custom) {
     auto style = getDefaultStyle();
     style.SpacesBeforeTrailingComments = 4;
@@ -1550,6 +1566,26 @@ TEST(SpacesBeforeTrailingComments, FormatOff) {
           // slang-format off
         assign x = 1; // comment
         // slang-format on
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SpacesBeforeTrailingComments, IgnoresInlineBlockComment) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        assign x = a /* c */ & b;
+        logic /* c */ y;
+        assign z = (/* c */ a);
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          assign x = a /* c */ & b;
+          logic /* c */ y;
+          assign z = (/* c */ a);
         endmodule
     )"));
     // clang-format on

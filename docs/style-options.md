@@ -393,8 +393,9 @@ Type: [AlignConsecutiveStyle](@ref slang::format::AlignConsecutiveStyle)
 
 Controls alignment of trailing comments in consecutive lines. When enabled,
 trailing comments (`//` and `/* */`) on adjacent lines are aligned by padding
-with spaces. Only comments that appear after code on the same line are
-considered; standalone comment lines are not affected.
+with spaces. Only comments that follow code and end the line are considered;
+standalone comment lines and `/* */` comments followed by code on the same line
+are not affected.
 
 Example configuration:
 
@@ -1256,8 +1257,8 @@ Nested style options:
 Type: `unsigned`
 
 Number of spaces before a trailing end-of-line comment. Both `//` and `/* */`
-comments that follow code on the same line are affected. Standalone comment
-lines are not affected.
+comments that follow code and end the line are affected. Standalone comment
+lines and `/* */` comments followed by code on the same line are not affected.
 
 ### SpacesInBraces
 
