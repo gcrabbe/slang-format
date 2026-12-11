@@ -119,7 +119,9 @@ TEST(DumpConfig, DefaultStyle) {
         SpaceBeforeCaseColon: false
         SpaceBeforeParens:
           ControlStatements: true
+          ExplicitPorts: false
           ParameterList: true
+          PortConnections: false
           PortList: true
         SpaceBetweenBrackets:
           PackedDimensions: true
@@ -197,7 +199,9 @@ TEST(DumpConfig, RoundTrip) {
     original.SpaceBeforeBrackets.UnpackedDimensions = true;
     original.SpaceBeforeCaseColon = true;
     original.SpaceBeforeParens.ControlStatements = false;
+    original.SpaceBeforeParens.ExplicitPorts = true;
     original.SpaceBeforeParens.ParameterList = false;
+    original.SpaceBeforeParens.PortConnections = true;
     original.SpaceBeforeParens.PortList = false;
     original.SpaceBetweenBrackets.PackedDimensions = false;
     original.SpaceBetweenBrackets.UnpackedDimensions = true;
@@ -840,14 +844,18 @@ TEST(ParseConfig, SpaceBeforeParens) {
     const auto node = YAML::Load(dedent(R"(
         SpaceBeforeParens:
           ControlStatements: false
+          ExplicitPorts: true
           ParameterList: false
+          PortConnections: true
           PortList: false
     )"));
     // clang-format on
 
     parseConfig(node, style);
     EXPECT_FALSE(style.SpaceBeforeParens.ControlStatements);
+    EXPECT_TRUE(style.SpaceBeforeParens.ExplicitPorts);
     EXPECT_FALSE(style.SpaceBeforeParens.ParameterList);
+    EXPECT_TRUE(style.SpaceBeforeParens.PortConnections);
     EXPECT_FALSE(style.SpaceBeforeParens.PortList);
 }
 

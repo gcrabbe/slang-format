@@ -84,6 +84,7 @@ public:
     void handle(const slang::syntax::EqualsTypeClauseSyntax& clause);
     void handle(const slang::syntax::EqualsValueClauseSyntax& clause);
     void handle(const slang::syntax::ExplicitAnsiPortSyntax& port);
+    void handle(const slang::syntax::ExplicitNonAnsiPortSyntax& port);
     void handle(const slang::syntax::ForLoopStatementSyntax& loop);
     void handle(const slang::syntax::ForeachLoopStatementSyntax& loop);
     void handle(const slang::syntax::ForeverStatementSyntax& loop);
@@ -312,6 +313,10 @@ private:
 
     /// Emits @p closeParen as a port list boundary line.
     void emitPortListClose(slang::parsing::Token closeParen);
+
+    /// Emits the opening parenthesis of a named port or parameter, with a space before @p openParen
+    /// if @p wantSpace is true.
+    void emitNamedPortParen(slang::parsing::Token openParen, bool wantSpace);
 
     /// Returns the indentation width for the current line.
     [[nodiscard]] size_t indentWidth() const;

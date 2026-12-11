@@ -1238,7 +1238,9 @@ Example configuration:
 ```yaml
 SpaceBeforeParens:
   ControlStatements: true
+  ExplicitPorts: true
   ParameterList: true
+  PortConnections: true
   PortList: true
 ```
 
@@ -1255,6 +1257,15 @@ Nested style options:
   else deassign q;
   ```
 
+- `bool ExplicitPorts` If `true`, insert a single space between the name of an
+  explicit port and its opening parenthesis; multiple spaces are normalized to a
+  single space. Newlines are not affected.
+
+  ```sv
+  // ExplicitPorts: true
+  module same_port (.a (i), .b (i));
+  ```
+
 - `bool ParameterList` If `true`, insert a single space before a parameter list;
   multiple spaces are normalized to a single space. Newlines are not affected.
 
@@ -1263,6 +1274,15 @@ Nested style options:
   module test #(N = 1)(input [N-1:0] in, output [N-1:0] out);
     ...
   endmodule
+  ```
+
+- `bool PortConnections` If `true`, insert a single space between the name of a
+  named port connection or parameter assignment and its opening parenthesis;
+  multiple spaces are normalized to a single space. Newlines are not affected.
+
+  ```sv
+  // PortConnections: true
+  accum accum (.dataout (dataout[7:0]), .datain (alu_out), .clk (clk));
   ```
 
 - `bool PortList` If `true`, insert a single space before a port list; multiple

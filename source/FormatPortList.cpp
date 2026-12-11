@@ -29,23 +29,6 @@ void FormatPrinter::handle(const AnsiPortListSyntax& p) {
     emitPortListClose(p.closeParen);
 }
 
-void FormatPrinter::handle(const ExplicitAnsiPortSyntax& port) {
-    visitDefault(port.attributes);
-    emitToken(port.direction);
-    if (port.direction) {
-        normalizeSpaceBefore(port.dot, true, false);
-    }
-
-    emitToken(port.dot);
-    emitToken(port.name);
-    emitToken(port.openParen);
-    if (port.expr != nullptr) {
-        port.expr->visit(*this);
-    }
-
-    emitToken(port.closeParen);
-}
-
 void FormatPrinter::handle(const FunctionPortListSyntax& pl) {
     if (!formatEnabled || pl.ports.empty()) {
         visitDefault(pl);
@@ -112,6 +95,38 @@ void FormatPrinter::handle(const HierarchicalInstanceSyntax& inst) {
     emitPortListClose(inst.closeParen);
 }
 
+void FormatPrinter::emitNamedPortParen(Token openParen, bool wantSpace) {
+    if (openParen && !openParen.isMissing()) {
+        normalizeSpaceBefore(openParen, wantSpace, true);
+    }
+    emitToken(openParen);
+}
+
+void FormatPrinter::handle(const ExplicitAnsiPortSyntax& port) {
+    visitDefault(port.attributes);
+    emitToken(port.direction);
+    if (port.direction) {
+        normalizeSpaceBefore(port.dot, true, false);
+    }
+    emitToken(port.dot);
+    emitToken(port.name);
+    emitNamedPortParen(port.openParen, style.SpaceBeforeParens.ExplicitPorts);
+    if (port.expr != nullptr) {
+        port.expr->visit(*this);
+    }
+    emitToken(port.closeParen);
+}
+
+void FormatPrinter::handle(const ExplicitNonAnsiPortSyntax& port) {
+    emitToken(port.dot);
+    emitToken(port.name);
+    emitNamedPortParen(port.openParen, style.SpaceBeforeParens.ExplicitPorts);
+    if (port.expr != nullptr) {
+        port.expr->visit(*this);
+    }
+    emitToken(port.closeParen);
+}
+
 void FormatPrinter::handle(const ModportItemSyntax& m) {
     emitToken(m.name);
     if (formatEnabled && !output.empty()) {
@@ -132,12 +147,25 @@ void FormatPrinter::handle(const ModportItemSyntax& m) {
 
 void FormatPrinter::handle(const NamedParamAssignmentSyntax& param) {
     nextLineKind = LineMetadata::Kind::PortConnection;
-    visitDefault(param);
+    emitToken(param.dot);
+    emitToken(param.name);
+    emitNamedPortParen(param.openParen, style.SpaceBeforeParens.PortConnections);
+    if (param.expr != nullptr) {
+        param.expr->visit(*this);
+    }
+    emitToken(param.closeParen);
 }
 
 void FormatPrinter::handle(const NamedPortConnectionSyntax& conn) {
     nextLineKind = LineMetadata::Kind::PortConnection;
-    visitDefault(conn);
+    visitDefault(conn.attributes);
+    emitToken(conn.dot);
+    emitToken(conn.name);
+    emitNamedPortParen(conn.openParen, style.SpaceBeforeParens.PortConnections);
+    if (conn.expr != nullptr) {
+        conn.expr->visit(*this);
+    }
+    emitToken(conn.closeParen);
 }
 
 void FormatPrinter::handle(const NonAnsiPortListSyntax& p) {
