@@ -274,10 +274,13 @@ nested style options.
 Type: [AlignConsecutiveStyle](@ref slang::format::AlignConsecutiveStyle)
 
 Controls alignment of packed dimensions in consecutive declarations. When
-enabled, the opening bracket `[` of packed dimensions in adjacent declarations
-are aligned by padding the type specifier with trailing spaces. Only
-declarations that have packed dimensions participate in alignment groups;
-declarations without packed dimensions are skipped.
+enabled, the packed dimensions of adjacent declarations are aligned by padding
+the type specifier with trailing spaces, and the content of each dimension is
+padded so that it lines up with the same dimension in adjacent declarations.
+Only declarations that have packed dimensions participate in alignment groups;
+declarations without packed dimensions are skipped. Padding after the last
+dimension is left to
+[AlignConsecutiveDeclarations](#alignconsecutivedeclarations).
 
 Example configuration:
 
@@ -290,45 +293,54 @@ AlignConsecutivePackedDimensions:
   InferFromSource: false
   MaxPadding: 0
   MinPadding: 0
-  AlignColon: true
-  PadLeft: true
-  PadRight: false
+  AlignBrackets: false
+  AlignColon: false
+  PadLeft: false
 ```
 
 Example output:
 
 ```sv
-logic        [7:0] regA; // aligned
-logic signed [7:0] regS;
+logic        [63:0]   [63:0]   regA; // aligned
+logic signed [127:64] [127:64] regS;
 ```
 
 Nested style options:
 
-- `bool AlignColon` If `true`, right-justify the left-side value of packed
-  dimension ranges to align `:` separators across a group.
+- `bool AlignBrackets` If `true`, pad inside instead of outside the brackets so
+  that all brackets are aligned across a group.
+
+  ```sv
+  // AlignBrackets: true
+  logic        [63:0  ] [63:0  ] regA; // aligned
+  logic signed [127:64] [127:64] regS;
+  ```
+
+  ```sv
+  // AlignBrackets: false
+  // AlignConsecutiveDeclarations.Enabled: false
+  logic        [63:0]   [63:0] regA; // aligned
+  logic signed [127:64] [127:64] regS;
+  ```
+
+- `bool AlignColon` If `true`, pad the values of packed dimension ranges to
+  align `:` separators across a group. Both values are justified in the
+  direction selected by `PadLeft`.
 
   ```sv
   // AlignColon: true
-  bit [ 7:0] VPI; // aligned
-  bit [11:0] VCI;
+  // PadLeft: false
+  logic        [63 :0]  [63 :0]  regA; // aligned
+  logic signed [127:64] [127:64] regS;
   ```
 
-- `bool PadLeft` If `true`, left-pad content within brackets to right-justify
-  values. Takes precedence over `PadRight` when both are set.
+- `bool PadLeft` If `true`, right-justify the content of packed dimensions;
+  otherwise, left-justify it.
 
   ```sv
   // PadLeft: true
-  bit [ 7:0] VPI;
-  bit [11:0] VCI;
-  ```
-
-- `bool PadRight` If `true`, right-pad content within brackets to left-justify
-  values. `PadLeft` takes precedence when both are `true`.
-
-  ```sv
-  // PadRight: true
-  bit [7:0 ] VPI;
-  bit [11:0] VCI;
+  logic          [63:0]   [63:0] regA; // aligned
+  logic signed [127:64] [127:64] regS;
   ```
 
 See [AlignConsecutiveAssignments](#alignconsecutiveassignments) for shared

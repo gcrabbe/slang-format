@@ -146,10 +146,10 @@ TEST(DumpConfig, DefaultStyle) {
           AcrossComments: false
           AcrossEmptyLines: false
           AcrossParameterPortList: false
+          AlignBrackets: true
           AlignColon: false
           InferFromSource: true
           PadLeft: true
-          PadRight: false
         AlignConsecutivePortConnections:
           Enabled: true
           AcrossComments: false
@@ -244,10 +244,10 @@ TEST(DumpConfig, RoundTrip) {
     original.AlignAfterOpenParen = ParenAlignmentStyle::BlockIndent;
     original.AlignConsecutiveDeclarations.AcrossEmptyLines = true;
     original.AlignConsecutiveDeclarations.Enabled = true;
+    original.AlignConsecutivePackedDimensions.AlignBrackets = false;
     original.AlignConsecutivePackedDimensions.AlignColon = true;
     original.AlignConsecutivePackedDimensions.InferFromSource = true;
     original.AlignConsecutivePackedDimensions.PadLeft = true;
-    original.AlignConsecutivePackedDimensions.PadRight = true;
     original.AlignConsecutivePortConnections.Enabled = true;
     original.AlignConsecutivePortConnections.MaxPadding = 3;
     original.AlignConsecutivePortConnections.MinPadding = 1;
@@ -413,12 +413,12 @@ TEST(ParseConfig, AlignConsecutiveAssignments) {
           AcrossComments: true
           AcrossEmptyLines: true
           AcrossParameterPortList: true
+          AlignBrackets: true
           AlignColon: true
           InferFromSource: false
           MaxPadding: 4
           MinPadding: 3
           PadLeft: true
-          PadRight: true
     )"));
     // clang-format on
 
@@ -427,12 +427,12 @@ TEST(ParseConfig, AlignConsecutiveAssignments) {
     EXPECT_TRUE(style.AlignConsecutiveAssignments.AcrossComments);
     EXPECT_TRUE(style.AlignConsecutiveAssignments.AcrossEmptyLines);
     EXPECT_TRUE(style.AlignConsecutiveAssignments.AcrossParameterPortList);
+    EXPECT_TRUE(style.AlignConsecutiveAssignments.AlignBrackets);
     EXPECT_TRUE(style.AlignConsecutiveAssignments.AlignColon);
     EXPECT_FALSE(style.AlignConsecutiveAssignments.InferFromSource);
     EXPECT_EQ(style.AlignConsecutiveAssignments.MaxPadding, 4U);
     EXPECT_EQ(style.AlignConsecutiveAssignments.MinPadding, 3U);
     EXPECT_TRUE(style.AlignConsecutiveAssignments.PadLeft);
-    EXPECT_TRUE(style.AlignConsecutiveAssignments.PadRight);
 }
 
 TEST(ParseConfig, AlignConsecutiveDeclarations) {

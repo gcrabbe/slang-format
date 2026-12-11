@@ -35,14 +35,15 @@ struct SLANG_FORMAT_EXPORT AlignConsecutiveStyle {
     /// Minimum number of spaces any line may be padded; 0 means disabled.
     unsigned MinPadding;
 
+    /// If true, pad inside packed dimension brackets so that all brackets are aligned; otherwise,
+    /// pad outside them.
+    bool AlignBrackets;
+
     /// If true, align `:` separators in packed dimensions.
     bool AlignColon;
 
-    /// If true, left-pad content within brackets.
+    /// If true, right-justify packed dimension content; otherwise, left-justify it.
     bool PadLeft;
-
-    /// If true, right-pad content within brackets.
-    bool PadRight;
 
     bool operator==(const AlignConsecutiveStyle&) const = default;
 };
