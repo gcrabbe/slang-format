@@ -19,12 +19,11 @@ namespace slang::format {
 bool shouldBreakDimGroup(const LineInfo& info, const AlignState& state,
                          const AlignConsecutiveStyle& alignStyle, const GroupBreakConfig& config);
 
-/// Aligns packed dimensions for a group, applying InferFromSource policy to decide between
-/// alignment and flush-left.
+/// Aligns packed dimensions for a group under @p style, applying InferFromSource policy to decide
+/// between alignment and flush-left.
 void alignGroupPackedDimensions(std::string& result, const std::vector<std::string_view>& lines,
                                 const std::vector<LineInfo>& infos, GroupRange range,
-                                const InferContext& ctx, const AlignConsecutiveStyle& alignStyle,
-                                RangeSpacingStyle rangeSpacing);
+                                const InferContext& ctx, const Style& style);
 
 /// Normalizes range spacing in the formatted output according to the alignment context.
 std::string normalizeRangeSpacing(const std::string& output, const AlignContext& ctx,
