@@ -73,8 +73,7 @@ std::string applyAlignment(const std::string& output, const Style& style,
     auto dimAlignFn = [&style](std::string& r, const std::vector<std::string_view>& l,
                                const std::vector<LineInfo>& inf, GroupRange rng,
                                const InferContext& ictx) {
-        alignGroupPackedDimensions(r, l, inf, rng, ictx, style.AlignConsecutivePackedDimensions,
-                                   style.RangeSpacing);
+        alignGroupPackedDimensions(r, l, inf, rng, ictx, style);
     };
     auto result = applyAlignConsecutive(normalized, style.AlignConsecutivePackedDimensions,
                                         dimConfig, shouldBreakDimGroup, dimAlignFn, ctx);

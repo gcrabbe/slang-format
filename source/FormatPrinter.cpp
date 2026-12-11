@@ -102,10 +102,13 @@ void FormatPrinter::emitDeferredSpaces() {
     if (after.semicolon && style.SpaceAfterSemicolon) {
         output += ' ';
     }
-    if (afterPackedDimCloseBracket && style.SpaceAfterBrackets.PackedDimensions) {
+    const auto packedSpace = betweenDimensions ? style.SpaceBetweenBrackets.PackedDimensions
+                                               : style.SpaceAfterBrackets.PackedDimensions;
+    if (afterPackedDimCloseBracket && packedSpace) {
         output += ' ';
     }
-    if (afterUnpackedDimCloseBracket && style.SpaceAfterBrackets.UnpackedDimensions) {
+    if (afterUnpackedDimCloseBracket && betweenDimensions &&
+        style.SpaceBetweenBrackets.UnpackedDimensions) {
         output += ' ';
     }
     if (after.openBrace && style.SpacesInBraces) {
@@ -597,17 +600,23 @@ void FormatPrinter::normalizeBeforeClose(TokenKind kind) {
 }
 
 void FormatPrinter::normalizeBeforeOpen(TokenKind kind) {
-    if (!formatEnabled || atLineStart) {
+    if (kind != TokenKind::OpenBracket) {
         return;
     }
 
-    if (kind == TokenKind::OpenBracket && !output.empty() && output.back() != ' ') {
-        // The spacing after an opening delimiter is controlled by the options of that delimiter.
-        if ((inPackedDimension && style.SpaceBeforeBrackets.PackedDimensions &&
-             !isOpenDelimiter(output.back())) ||
-            (inUnpackedDimension && style.SpaceBeforeBrackets.UnpackedDimensions)) {
-            output += ' ';
-        }
+    const auto isBetween = std::exchange(betweenDimensions, false);
+    if (!formatEnabled || atLineStart || output.empty() || output.back() == ' ') {
+        return;
+    }
+
+    const auto& before = style.SpaceBeforeBrackets;
+    const auto& between = style.SpaceBetweenBrackets;
+    // The spacing after an opening delimiter is controlled by the options of that delimiter.
+    const auto packed = isBetween ? between.PackedDimensions
+                                  : before.PackedDimensions && !isOpenDelimiter(output.back());
+    const auto unpacked = isBetween ? between.UnpackedDimensions : before.UnpackedDimensions;
+    if ((inPackedDimension && packed) || (inUnpackedDimension && unpacked)) {
+        output += ' ';
     }
 }
 

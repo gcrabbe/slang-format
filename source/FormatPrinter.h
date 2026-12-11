@@ -185,6 +185,8 @@ private:
     bool inUnpackedDimension = false;
     bool afterPackedDimCloseBracket = false;
     bool afterUnpackedDimCloseBracket = false;
+    bool betweenDimensions = false; ///< True until the opening bracket of a dimension that directly
+                                    ///< follows another dimension is emitted.
 
     /// Groups the per-token flags that are set after each token emission and consumed before the
     /// next.

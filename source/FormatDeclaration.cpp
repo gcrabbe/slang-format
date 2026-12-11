@@ -441,6 +441,7 @@ void FormatPrinter::visitDimension(const SyntaxNode& node, bool unpacked) {
     auto saved = std::pair{inPackedDimension, inUnpackedDimension};
     inPackedDimension = !unpacked;
     inUnpackedDimension = unpacked;
+    betweenDimensions = lastTokenKind == TokenKind::CloseBracket;
     visitDefault(node);
     std::tie(inPackedDimension, inUnpackedDimension) = saved;
 }

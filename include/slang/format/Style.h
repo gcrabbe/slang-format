@@ -102,11 +102,8 @@ struct SLANG_FORMAT_EXPORT InsertParensStyle {
 
 /// Controls whitespace after a closing bracket in declarations.
 struct SLANG_FORMAT_EXPORT SpaceAfterBracketsStyle {
-    /// If true, insert a space after packed dimension brackets.
+    /// If true, insert a space after the last packed dimension bracket.
     bool PackedDimensions;
-
-    /// If true, insert a space after unpacked dimension brackets.
-    bool UnpackedDimensions;
 
     bool operator==(const SpaceAfterBracketsStyle&) const = default;
 };
@@ -120,6 +117,17 @@ struct SLANG_FORMAT_EXPORT SpaceBeforeBracketsStyle {
     bool UnpackedDimensions;
 
     bool operator==(const SpaceBeforeBracketsStyle&) const = default;
+};
+
+/// Controls whitespace between consecutive brackets in declarations.
+struct SLANG_FORMAT_EXPORT SpaceBetweenBracketsStyle {
+    /// If true, insert a space between consecutive packed dimensions.
+    bool PackedDimensions;
+
+    /// If true, insert a space between consecutive unpacked dimensions.
+    bool UnpackedDimensions;
+
+    bool operator==(const SpaceBetweenBracketsStyle&) const = default;
 };
 
 /// Controls whitespace before an opening parenthesis.
@@ -295,6 +303,9 @@ struct SLANG_FORMAT_EXPORT Style {
 
     /// Controls whitespace before opening parentheses.
     SpaceBeforeParensStyle SpaceBeforeParens;
+
+    /// Controls whitespace between consecutive square brackets in declarations.
+    SpaceBetweenBracketsStyle SpaceBetweenBrackets;
 
     /// Number of spaces before a trailing comment.
     unsigned SpacesBeforeTrailingComments;

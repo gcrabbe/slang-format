@@ -1047,34 +1047,27 @@ always @(posedge clk)
 
 Type: [SpaceAfterBracketsStyle](@ref slang::format::SpaceAfterBracketsStyle)
 
-Controls whitespace after a closing square bracket in declarations. Brackets in
-expressions are not affected. This option can be combined with
-[SpaceBeforeBrackets](#spacebeforebrackets) to control whitespace on both sides.
+Controls whitespace after the closing square bracket of the last dimension in
+declarations. Brackets in expressions are not affected. This option can be
+combined with [SpaceBeforeBrackets](#spacebeforebrackets) and
+[SpaceBetweenBrackets](#spacebetweenbrackets) to control whitespace around all
+brackets.
 
 Example configuration:
 
 ```yaml
 SpaceAfterBrackets:
   PackedDimensions: true
-  UnpackedDimensions: true
 ```
 
 Nested style options:
 
-- `bool PackedDimensions` If `true`, insert a single space after `]` in packed
-  dimensions; multiple spaces are normalized to a single space.
+- `bool PackedDimensions` If `true`, insert a single space after the last `]`
+  of packed dimensions; multiple spaces are normalized to a single space.
 
   ```sv
   // PackedDimensions: true
-  bit[7:0] [31:0] v7[1:5][1:10], v8[0:255];
-  ```
-
-- `bool UnpackedDimensions` If `true`, insert a single space after `]` in
-  unpacked dimensions; multiple spaces are normalized to a single space.
-
-  ```sv
-  // UnpackedDimensions: true
-  bit[7:0][31:0]v7[1:5] [1:10], v8[0:255];
+  bit[7:0][31:0] v7[1:5][1:10], v8[0:255];
   ```
 
 ### SpaceAfterCaseColon
@@ -1183,9 +1176,11 @@ result = flaga ? 'x : 0;
 
 Type: [SpaceBeforeBracketsStyle](@ref slang::format::SpaceBeforeBracketsStyle)
 
-Controls whitespace before an opening square bracket in declarations. Brackets
-in expressions are not affected. This option can be combined with
-[SpaceAfterBrackets](#spaceafterbrackets) to control whitespace on both sides.
+Controls whitespace before the opening square bracket of the first dimension in
+declarations. Brackets in expressions are not affected. This option can be
+combined with [SpaceAfterBrackets](#spaceafterbrackets) and
+[SpaceBetweenBrackets](#spacebetweenbrackets) to control whitespace around all
+brackets.
 
 Example configuration:
 
@@ -1197,20 +1192,20 @@ SpaceBeforeBrackets:
 
 Nested style options:
 
-- `bool PackedDimensions` If `true`, insert a single space before `[` in packed
-  dimensions; multiple spaces are normalized to a single space.
+- `bool PackedDimensions` If `true`, insert a single space before the first `[`
+  of packed dimensions; multiple spaces are normalized to a single space.
 
   ```sv
   // PackedDimensions: true
-  bit [7:0] [31:0] v7[1:5][1:10], v8 [0:255];
+  bit [7:0][31:0]v7[1:5][1:10], v8[0:255];
   ```
 
-- `bool UnpackedDimensions` If `true`, insert a single space before `[` in
-  unpacked dimensions; multiple spaces are normalized to a single space.
+- `bool UnpackedDimensions` If `true`, insert a single space before the first
+  `[` of unpacked dimensions; multiple spaces are normalized to a single space.
 
   ```sv
   // UnpackedDimensions: true
-  bit[7:0][31:0]v7 [1:5] [1:10], v8[0:255];
+  bit[7:0][31:0]v7 [1:5][1:10], v8 [0:255];
   ```
 
 ### SpaceBeforeCaseColon
@@ -1278,6 +1273,43 @@ Nested style options:
   module test#(N = 1) (input [N-1:0] in, output [N-1:0] out);
     ...
   endmodule
+  ```
+
+### SpaceBetweenBrackets
+
+Type: [SpaceBetweenBracketsStyle](@ref slang::format::SpaceBetweenBracketsStyle)
+
+Controls whitespace between consecutive dimensions in declarations. Brackets in
+expressions are not affected. This option can be combined with
+[SpaceAfterBrackets](#spaceafterbrackets) and
+[SpaceBeforeBrackets](#spacebeforebrackets) to control whitespace around all
+brackets.
+
+Example configuration:
+
+```yaml
+SpaceBetweenBrackets:
+  PackedDimensions: true
+  UnpackedDimensions: true
+```
+
+Nested style options:
+
+- `bool PackedDimensions` If `true`, insert a single space between consecutive
+  packed dimensions; multiple spaces are normalized to a single space.
+
+  ```sv
+  // PackedDimensions: true
+  bit[7:0] [31:0]v7[1:5][1:10], v8[0:255];
+  ```
+
+- `bool UnpackedDimensions` If `true`, insert a single space between
+  consecutive unpacked dimensions; multiple spaces are normalized to a single
+  space.
+
+  ```sv
+  // UnpackedDimensions: true
+  bit[7:0][31:0]v7[1:5] [1:10], v8[0:255];
   ```
 
 ### SpacesBeforeTrailingComments

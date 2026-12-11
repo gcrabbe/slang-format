@@ -872,24 +872,6 @@ TEST(SpaceAfterBrackets, Removes) {
     // clang-format on
 }
 
-TEST(SpaceAfterBrackets, UnpackedDimensions) {
-    auto style = getDefaultStyle();
-    style.SpaceAfterBrackets.PackedDimensions = false;
-    style.SpaceAfterBrackets.UnpackedDimensions = true;
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-          logic [7:0]data[0:255][0:127];
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          logic [7:0]data[0:255] [0:127];
-        endmodule
-    )"));
-    // clang-format on
-}
-
 TEST(SpaceAfterComma, Collapses) {
     auto style = getDefaultStyle();
     style.SpaceAfterComma = true;
@@ -1601,6 +1583,130 @@ TEST(SpaceBeforeBrackets, UserDefinedType) {
           t [3:0] a;
           pkg::t [3:0] [1:0] b;
           t [7:0] c[3:0];
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceBetweenBrackets, Collapses) {
+    auto style = getDefaultStyle();
+    style.SpaceBetweenBrackets.PackedDimensions = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          logic [7:0]   [3:0] data;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          logic [7:0] [3:0] data;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceBetweenBrackets, FormatOff) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          // slang-format off
+          logic [7:0][3:0] data;
+          // slang-format on
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          // slang-format off
+          logic [7:0][3:0] data;
+          // slang-format on
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceBetweenBrackets, Inserts) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          logic [7:0][3:0] data;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          logic [7:0] [3:0] data;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceBetweenBrackets, OverridesSpaceAfterBrackets) {
+    auto style = getDefaultStyle();
+    style.SpaceAfterBrackets.PackedDimensions = true;
+    style.SpaceBetweenBrackets.PackedDimensions = false;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          logic [7:0] [3:0] data;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          logic [7:0][3:0] data;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceBetweenBrackets, OverridesSpaceBeforeBrackets) {
+    auto style = getDefaultStyle();
+    style.SpaceAfterBrackets.PackedDimensions = false;
+    style.SpaceBeforeBrackets.PackedDimensions = false;
+    style.SpaceBetweenBrackets.PackedDimensions = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          logic [7:0][3:0] data;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          logic[7:0] [3:0]data;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceBetweenBrackets, Removes) {
+    auto style = getDefaultStyle();
+    style.SpaceBetweenBrackets.PackedDimensions = false;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          logic [7:0]  [3:0] data;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          logic [7:0][3:0] data;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceBetweenBrackets, UnpackedDimensions) {
+    auto style = getDefaultStyle();
+    style.SpaceBetweenBrackets.UnpackedDimensions = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          logic [7:0] data[0:255][0:127];
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          logic [7:0] data[0:255] [0:127];
         endmodule
     )"));
     // clang-format on

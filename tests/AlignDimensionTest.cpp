@@ -822,6 +822,32 @@ TEST(AlignConsecutivePackedDimensions, WithDeclarationAlignment) {
     // clang-format on
 }
 
+TEST(AlignConsecutivePackedDimensions, WithoutSpaceBetweenBrackets) {
+    auto style = getDefaultStyle();
+    style.AlignConsecutiveDeclarations = {};
+    style.AlignConsecutivePackedDimensions = {};
+    style.AlignConsecutivePackedDimensions.Enabled = true;
+    style.SpaceBetweenBrackets.PackedDimensions = false;
+
+    const auto expected = dedent(R"(
+        module foo;
+          bit [63:0]  [63:0] a;
+          bit [127:64][127:64] b;
+        endmodule
+    )");
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          bit [63:0][63:0] a;
+          bit [127:64][127:64] b;
+        endmodule
+    )"), style), expected);
+    // clang-format on
+
+    EXPECT_EQ(reformat(expected, style), expected);
+}
+
 TEST(RangeSpacing, MatchSourceNormalizesMultiSpaceRange) {
     auto style = getDefaultStyle();
     style.RangeSpacing = RangeSpacingStyle::MatchSource;

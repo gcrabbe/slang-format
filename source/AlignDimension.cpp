@@ -30,7 +30,6 @@ struct DimContent {
     bool hasColon;
     bool hasColonSpaces; ///< True if the colon has spaces on both sides; a space on one side only
                          ///< is padding from alignment.
-    size_t openPos;
     size_t closePos;
 };
 
@@ -41,7 +40,7 @@ struct DimWidths {
     size_t maxRightWidth = 0;
 };
 
-DimContent makeDimContent(std::string_view full, size_t openPos, size_t closePos) {
+DimContent makeDimContent(std::string_view full, size_t closePos) {
     auto colonPos = full.find(':');
     if (colonPos == npos) {
         return {.full = full,
@@ -49,7 +48,6 @@ DimContent makeDimContent(std::string_view full, size_t openPos, size_t closePos
                 .right = {},
                 .hasColon = false,
                 .hasColonSpaces = false,
-                .openPos = openPos,
                 .closePos = closePos};
     }
 
@@ -70,7 +68,6 @@ DimContent makeDimContent(std::string_view full, size_t openPos, size_t closePos
             .right = right,
             .hasColon = true,
             .hasColonSpaces = hasSpaces,
-            .openPos = openPos,
             .closePos = closePos};
 }
 
@@ -82,7 +79,6 @@ std::vector<DimContent> parseDimContents(std::string_view line, size_t pos) {
             break;
         }
 
-        auto openPos = pos;
         pos++;
         auto depth = 1;
         auto contentStart = pos;
@@ -106,7 +102,7 @@ std::vector<DimContent> parseDimContents(std::string_view line, size_t pos) {
         }
 
         auto full = line.substr(contentStart, contentEnd - contentStart);
-        dims.push_back(makeDimContent(full, openPos, closePos));
+        dims.push_back(makeDimContent(full, closePos));
     }
     return dims;
 }
@@ -163,21 +159,21 @@ size_t emitDimContent(std::string& body, const DimContent& dim, const DimWidths&
 
 void emitRewrittenDims(std::string& result, std::string_view line,
                        const std::vector<DimContent>& dims,
-                       const std::vector<DimWidths>& slotWidths,
-                       const AlignConsecutiveStyle& alignStyle, RangeSpacingStyle rangeSpacing) {
+                       const std::vector<DimWidths>& slotWidths, const Style& style) {
+    const auto& alignStyle = style.AlignConsecutivePackedDimensions;
     const auto inside = alignStyle.AlignOppositeBracket;
-    size_t lastClose = npos;
     size_t trailing = 0;
     for (size_t j = 0; j < dims.size(); j++) {
         if (j > 0) {
             result.append(trailing, ' ');
-            if (dims[j].openPos > lastClose + 1) {
+            if (style.SpaceBetweenBrackets.PackedDimensions) {
                 result += ' ';
             }
         }
 
         std::string body;
-        const auto padding = emitDimContent(body, dims[j], slotWidths[j], alignStyle, rangeSpacing);
+        const auto padding = emitDimContent(body, dims[j], slotWidths[j], alignStyle,
+                                            style.RangeSpacing);
         const auto before = alignStyle.PadLeft ? padding : 0;
         const auto after = padding - before;
 
@@ -188,7 +184,6 @@ void emitRewrittenDims(std::string& result, std::string_view line,
         result.append(inside ? after : 0, ' ');
         result += ']';
         trailing = inside ? 0 : after;
-        lastClose = dims[j].closePos;
     }
 
     auto origLastClose = dims.back().closePos;
@@ -258,7 +253,7 @@ std::vector<std::vector<DimContent>> collectDimContents(const std::vector<std::s
 
 void alignGroupDimensions(std::string& result, const std::vector<std::string_view>& lines,
                           const std::vector<LineInfo>& infos, GroupRange range,
-                          const AlignConsecutiveStyle& alignStyle, RangeSpacingStyle rangeSpacing) {
+                          const Style& style) {
     size_t maxDimCol = 0;
     for (size_t i = range.start; i < range.end; i++) {
         if (infos[i].kind == Kind::Declaration && infos[i].dimPos != npos) {
@@ -270,7 +265,7 @@ void alignGroupDimensions(std::string& result, const std::vector<std::string_vie
     }
 
     const auto allDims = collectDimContents(lines, infos, range);
-    const auto slotWidths = computeSlotWidths(allDims, rangeSpacing);
+    const auto slotWidths = computeSlotWidths(allDims, style.RangeSpacing);
 
     size_t dimIdx = 0;
     for (size_t i = range.start; i < range.end; i++) {
@@ -284,8 +279,7 @@ void alignGroupDimensions(std::string& result, const std::vector<std::string_vie
             result.append(maxDimCol - preDimEnd, ' ');
 
             if (dimIdx < allDims.size() && !allDims[dimIdx].empty()) {
-                emitRewrittenDims(result, line, allDims[dimIdx], slotWidths, alignStyle,
-                                  rangeSpacing);
+                emitRewrittenDims(result, line, allDims[dimIdx], slotWidths, style);
             }
             else {
                 result.append(line.substr(dp));
@@ -369,8 +363,7 @@ bool shouldBreakDimGroup(const LineInfo& info, const AlignState& state,
 
 void alignGroupPackedDimensions(std::string& result, const std::vector<std::string_view>& lines,
                                 const std::vector<LineInfo>& infos, GroupRange range,
-                                const InferContext& ctx, const AlignConsecutiveStyle& alignStyle,
-                                RangeSpacingStyle rangeSpacing) {
+                                const InferContext& ctx, const Style& style) {
     size_t maxDimCol = 0;
     size_t minDimCol = npos;
     for (size_t i = range.start; i < range.end; i++) {
@@ -388,7 +381,7 @@ void alignGroupPackedDimensions(std::string& result, const std::vector<std::stri
         }
         return;
     }
-    alignGroupDimensions(result, lines, infos, range, alignStyle, rangeSpacing);
+    alignGroupDimensions(result, lines, infos, range, style);
 }
 
 std::string normalizeRangeSpacing(const std::string& output, const AlignContext& ctx,
