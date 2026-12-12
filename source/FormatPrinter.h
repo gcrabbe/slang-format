@@ -426,12 +426,18 @@ private:
     /// Visits a case item clause with appropriate indentation.
     void visitCaseItemClause(const slang::syntax::SyntaxNode& clause);
 
-    /// Visits members of a scoped construct.
+    /// Visits members of a scoped construct. If @p onePerLine is set, OneStatementPerLine places
+    /// each member and the end keyword of a non-empty construct on their own lines.
     template<typename ListT>
     void visitMembers(const ListT& members, slang::parsing::Token endTok,
-                      const slang::syntax::NamedBlockClauseSyntax* blockName) {
+                      const slang::syntax::NamedBlockClauseSyntax* blockName,
+                      bool onePerLine = false) {
         depth++;
         for (auto* member : members) {
+            if (onePerLine) {
+                breakBeforeOneStatementPerLine(member->getFirstToken());
+            }
+
             nextIsPrimary = true;
             member->visit(*this);
         }
@@ -440,6 +446,10 @@ private:
         emitEndTokenTrivia(endTok);
 
         depth--;
+        if (onePerLine && !members.empty()) {
+            breakBeforeOneStatementPerLine(endTok);
+        }
+
         nextIsPrimary = true;
         emitToken(endTok);
         if (blockName != nullptr) {

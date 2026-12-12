@@ -49,7 +49,7 @@ void FormatPrinter::handle(const CaseGenerateSyntax& cg) {
     cg.condition->visit(*this);
     emitToken(cg.closeParen);
 
-    visitMembers(cg.items, cg.endCase, nullptr);
+    visitMembers(cg.items, cg.endCase, nullptr, true);
 }
 
 void FormatPrinter::handle(const CheckerDeclarationSyntax& c) {
@@ -146,13 +146,13 @@ void FormatPrinter::handle(const GenerateBlockSyntax& b) {
     if (b.beginName != nullptr) {
         b.beginName->visit(*this);
     }
-    visitMembers(b.members, b.end, b.endName);
+    visitMembers(b.members, b.end, b.endName, true);
 }
 
 void FormatPrinter::handle(const GenerateRegionSyntax& r) {
     visitDefault(r.attributes);
     emitToken(r.keyword);
-    visitMembers(r.members, r.endgenerate, nullptr);
+    visitMembers(r.members, r.endgenerate, nullptr, true);
 }
 
 void FormatPrinter::handle(const HierarchyInstantiationSyntax& inst) {
@@ -554,6 +554,11 @@ bool FormatPrinter::shouldBreakAfterProcedural(BlockBreakStyle brkStyle,
 
     if (ConditionalStatementSyntax::isKind(body.kind) &&
         body.as<ConditionalStatementSyntax>().elseClause != nullptr) {
+        return true;
+    }
+
+    // Case items are placed on their own lines, so the case statement spans multiple lines.
+    if (oneStatementPerLine && body.kind == SyntaxKind::CaseStatement) {
         return true;
     }
 

@@ -509,6 +509,24 @@ TEST(NamedBlockClause, NormalizesSpacing) {
     // clang-format on
 }
 
+TEST(OneStatementPerLine, CaseStatements) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo; always_comb case (sel) 0: y = a; default: y = b; endcase endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb
+            case (sel)
+              0: y = a;
+              default: y = b;
+            endcase
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(OneStatementPerLine, Comments) {
     const auto style = getDefaultStyle();
 
@@ -595,6 +613,87 @@ TEST(OneStatementPerLine, EndKeywords) {
         interface bar;
           logic a;
         endinterface
+    )"));
+    // clang-format on
+}
+
+TEST(OneStatementPerLine, GenerateBlocks) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          generate if (W > 1) begin : g1 assign a = b; assign c = d; end else begin assign a = 0; end endgenerate
+          for (genvar i = 0; i < 4; i++) begin : g2 assign x[i] = y[i]; end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          generate
+            if (W > 1) begin : g1
+              assign a = b;
+              assign c = d;
+            end else begin
+              assign a = 0;
+            end
+          endgenerate
+          for (genvar i = 0; i < 4; i++) begin : g2
+            assign x[i] = y[i];
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(OneStatementPerLine, GenerateCase) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo; case (W) 1: begin assign a = b; end default: begin : g assign a = 0; end endcase endmodule
+    )"), style), dedent(R"(
+        module foo;
+          case (W)
+            1: begin
+              assign a = b;
+            end
+            default:
+            begin : g
+              assign a = 0;
+            end
+          endcase
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(OneStatementPerLine, GenerateCaseKeepsLayout) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          case (W)
+            1: begin
+              assign a = b;
+            end
+            default:
+            begin : g
+              assign a = 0;
+            end
+          endcase
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          case (W)
+            1: begin
+              assign a = b;
+            end
+            default:
+            begin : g
+              assign a = 0;
+            end
+          endcase
+        endmodule
     )"));
     // clang-format on
 }

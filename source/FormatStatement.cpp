@@ -85,7 +85,7 @@ void FormatPrinter::handle(const CaseStatementSyntax& caseStmt) {
 
     emitToken(caseStmt.matchesOrInside);
 
-    visitMembers(caseStmt.items, caseStmt.endcase, nullptr);
+    visitMembers(caseStmt.items, caseStmt.endcase, nullptr, true);
 }
 
 void FormatPrinter::handle(const ConcurrentAssertionStatementSyntax& stmt) {
@@ -173,7 +173,9 @@ void FormatPrinter::handle(const DefaultCaseItemSyntax& item) {
     emitToken(item.colon);
 
     if (item.clause->kind == SyntaxKind::GenerateBlock && formatEnabled) {
-        forceNewline();
+        if (!hasLeadingNewline(item.clause->getFirstToken())) {
+            forceNewline();
+        }
         nextIsPrimary = true;
     }
     else {
