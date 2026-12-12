@@ -534,6 +534,12 @@ bool FormatPrinter::shouldCompactConditionalBody(const SyntaxNode& body) const {
 void FormatPrinter::visitCaseItemClause(const SyntaxNode& clause) {
     const bool nextLine = clause.getFirstToken() && hasLeadingNewline(clause.getFirstToken());
     if (!StatementSyntax::isKind(clause.kind) || clause.kind == SyntaxKind::EmptyStatement) {
+        // A clause on its own line, such as a generate block, starts at the indentation of the case
+        // item.
+        if (nextLine) {
+            nextIsPrimary = true;
+        }
+
         clause.visit(*this);
     }
     else if (!nextLine || style.IndentCaseItem) {

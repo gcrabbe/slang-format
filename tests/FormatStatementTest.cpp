@@ -220,6 +220,32 @@ TEST(BreakBeforeEnd, Inserts) {
     // clang-format on
 }
 
+TEST(CaseItem, GenerateBlockOnNextLine) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          case (W)
+            1:
+            begin : g
+              assign a = b;
+            end
+          endcase
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          case (W)
+            1:
+            begin : g
+              assign a = b;
+            end
+          endcase
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(CompactControlStatements, BlockBodies) {
     auto style = getDefaultStyle();
     style.CompactControlStatements = true;
