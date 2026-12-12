@@ -901,9 +901,10 @@ An empty string disables this feature.
 Type: `bool`
 
 If `true`, separate consecutive statements that appear on the same source line
-with newlines. The members of design units, generate blocks, and generate
-regions, and the items of case statements, are also placed on their own lines,
-as is the end keyword of each of these constructs when it has members.
+with newlines. The members of design units, classes, functions, tasks, generate
+blocks, and generate regions, and the items of case statements, are also placed
+on their own lines, as is the end keyword of each of these constructs, even when
+it is empty.
 
 Example output:
 
@@ -911,6 +912,9 @@ Example output:
 package pkg;
   typedef logic [7:0] byte_t;
 endpackage
+
+class C;
+endclass
 ```
 
 ### PackedDimensionBounds

@@ -134,7 +134,7 @@ void FormatPrinter::handle(const FunctionDeclarationSyntax& f) {
     visitDefault(f.attributes);
     f.prototype->visit(*this);
     emitToken(f.semi);
-    visitMembers(f.items, f.end, f.endBlockName);
+    visitMembers(f.items, f.end, f.endBlockName, true);
 }
 
 void FormatPrinter::handle(const GenerateBlockSyntax& b) {
@@ -256,9 +256,7 @@ void FormatPrinter::handle(const ModuleDeclarationSyntax& module) {
     emitEndTokenTrivia(module.endmodule);
 
     depth--;
-    if (!module.members.empty()) {
-        breakBeforeOneStatementPerLine(module.endmodule);
-    }
+    breakBeforeOneStatementPerLine(module.endmodule);
 
     nextIsPrimary = true;
     emitToken(module.endmodule);

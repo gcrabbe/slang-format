@@ -609,6 +609,22 @@ TEST(OneStatementPerLine, CaseStatements) {
     // clang-format on
 }
 
+TEST(OneStatementPerLine, Classes) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        class foo; int a; function new(); endfunction endclass : foo
+    )"), style), dedent(R"(
+        class foo;
+          int a;
+          function new();
+          endfunction
+        endclass : foo
+    )"));
+    // clang-format on
+}
+
 TEST(OneStatementPerLine, Comments) {
     const auto style = getDefaultStyle();
 
@@ -658,6 +674,25 @@ TEST(OneStatementPerLine, DisabledKeepsEndKeywords) {
     // clang-format on
 }
 
+TEST(OneStatementPerLine, EmptyUnits) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo; endmodule
+        class bar; endclass
+        package baz; endpackage
+    )"), style), dedent(R"(
+        module foo;
+        endmodule
+        class bar;
+        endclass
+        package baz;
+        endpackage
+    )"));
+    // clang-format on
+}
+
 TEST(OneStatementPerLine, Enabled) {
     auto style = getDefaultStyle();
     style.OneStatementPerLine = true;
@@ -695,6 +730,26 @@ TEST(OneStatementPerLine, EndKeywords) {
         interface bar;
           logic a;
         endinterface
+    )"));
+    // clang-format on
+}
+
+TEST(OneStatementPerLine, Functions) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo; function void f(); x = 1; y = 2; endfunction task t(); #1 x = 1; endtask : t endmodule
+    )"), style), dedent(R"(
+        module foo;
+          function void f();
+            x = 1;
+            y = 2;
+          endfunction
+          task t();
+            #1 x = 1;
+          endtask : t
+        endmodule
     )"));
     // clang-format on
 }

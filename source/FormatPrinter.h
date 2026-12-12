@@ -431,7 +431,7 @@ private:
     void visitCaseItemClause(const slang::syntax::SyntaxNode& clause);
 
     /// Visits members of a scoped construct. If @p onePerLine is set, OneStatementPerLine places
-    /// each member and the end keyword of a non-empty construct on their own lines.
+    /// each member and the end keyword on their own lines.
     template<typename ListT>
     void visitMembers(const ListT& members, slang::parsing::Token endTok,
                       const slang::syntax::NamedBlockClauseSyntax* blockName,
@@ -450,7 +450,7 @@ private:
         emitEndTokenTrivia(endTok);
 
         depth--;
-        if (onePerLine && !members.empty()) {
+        if (onePerLine) {
             breakBeforeOneStatementPerLine(endTok);
         }
 
