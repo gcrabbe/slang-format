@@ -41,6 +41,7 @@ struct AlignState {
     bool inGroup = false;
     std::optional<size_t> groupIndent;
     std::optional<unsigned> groupDepth;
+    unsigned emptyLines = 0; ///< Consecutive empty lines before the current line.
 };
 
 /// Shared inputs for all alignment passes over one formatted output.

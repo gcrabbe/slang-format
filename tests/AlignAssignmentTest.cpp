@@ -42,7 +42,7 @@ TEST(AlignConsecutiveAssignments, AcrossEmptyLines) {
     auto style = getDefaultStyle();
     style.AlignConsecutiveAssignments = {};
     style.AlignConsecutiveAssignments.Enabled = true;
-    style.AlignConsecutiveAssignments.AcrossEmptyLines = true;
+    style.AlignConsecutiveAssignments.AcrossEmptyLines = 1;
     style.AlignConsecutiveAssignments.MaxPadding = 0;
     style.AlignConsecutiveDeclarations = {};
 
@@ -70,7 +70,7 @@ TEST(AlignConsecutiveAssignments, AcrossEmptyLinesAndComments) {
     style.AlignConsecutiveAssignments = {};
     style.AlignConsecutiveAssignments.Enabled = true;
     style.AlignConsecutiveAssignments.AcrossComments = true;
-    style.AlignConsecutiveAssignments.AcrossEmptyLines = true;
+    style.AlignConsecutiveAssignments.AcrossEmptyLines = 1;
     style.AlignConsecutiveDeclarations = {};
     style.AlignConsecutivePackedDimensions = {};
 
@@ -160,7 +160,7 @@ TEST(AlignConsecutiveAssignments, BeginEndBreaksGroup) {
     style.AlignConsecutiveAssignments = {};
     style.AlignConsecutiveAssignments.Enabled = true;
     style.AlignConsecutiveAssignments.AcrossComments = true;
-    style.AlignConsecutiveAssignments.AcrossEmptyLines = true;
+    style.AlignConsecutiveAssignments.AcrossEmptyLines = 1;
     style.AlignConsecutiveDeclarations = {};
 
     // clang-format off
@@ -380,7 +380,7 @@ TEST(AlignConsecutiveAssignments, DepthChangeBreaksGroup) {
     style.AlignConsecutiveAssignments = {};
     style.AlignConsecutiveAssignments.Enabled = true;
     style.AlignConsecutiveAssignments.AcrossComments = true;
-    style.AlignConsecutiveAssignments.AcrossEmptyLines = true;
+    style.AlignConsecutiveAssignments.AcrossEmptyLines = 1;
     style.AlignConsecutiveDeclarations = {};
 
     // clang-format off

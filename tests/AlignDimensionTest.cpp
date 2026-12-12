@@ -40,7 +40,7 @@ TEST(AlignConsecutivePackedDimensions, AcrossEmptyLines) {
     style.AlignConsecutiveDeclarations = {};
     style.AlignConsecutivePackedDimensions = {};
     style.AlignConsecutivePackedDimensions.Enabled = true;
-    style.AlignConsecutivePackedDimensions.AcrossEmptyLines = true;
+    style.AlignConsecutivePackedDimensions.AcrossEmptyLines = 1;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(

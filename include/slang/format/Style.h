@@ -20,8 +20,9 @@ struct SLANG_FORMAT_EXPORT AlignConsecutiveStyle {
     /// If true, comments do not break alignment groups.
     bool AcrossComments;
 
-    /// If true, empty lines do not break alignment groups.
-    bool AcrossEmptyLines;
+    /// Maximum number of consecutive empty lines that do not break alignment groups; 0 means any
+    /// empty line breaks them.
+    unsigned AcrossEmptyLines;
 
     /// If true, port list boundaries do not break alignment groups.
     bool AcrossParameterPortList;

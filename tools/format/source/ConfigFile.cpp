@@ -297,7 +297,7 @@ void parseAlignConsecutive(Mapping& parent, std::string_view key, AlignConsecuti
     auto& node = *mapping;
     parseBool(node, "Enabled", config.Enabled);
     parseBool(node, "AcrossComments", config.AcrossComments);
-    parseBool(node, "AcrossEmptyLines", config.AcrossEmptyLines);
+    parseUnsigned(node, "AcrossEmptyLines", config.AcrossEmptyLines);
     parseBool(node, "AcrossParameterPortList", config.AcrossParameterPortList);
     parseBool(node, "AlignBrackets", config.AlignBrackets);
     parseBool(node, "AlignColon", config.AlignColon);
