@@ -82,6 +82,7 @@ public:
     void handle(const slang::syntax::EnumTypeSyntax& e);
     void handle(const slang::syntax::EqualsTypeClauseSyntax& clause);
     void handle(const slang::syntax::EqualsValueClauseSyntax& clause);
+    void handle(const slang::syntax::ExplicitAnsiPortSyntax& port);
     void handle(const slang::syntax::ForLoopStatementSyntax& loop);
     void handle(const slang::syntax::ForeachLoopStatementSyntax& loop);
     void handle(const slang::syntax::ForeverStatementSyntax& loop);
