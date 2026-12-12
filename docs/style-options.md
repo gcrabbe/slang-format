@@ -901,7 +901,16 @@ An empty string disables this feature.
 Type: `bool`
 
 If `true`, separate consecutive statements that appear on the same source line
-with newlines.
+with newlines. The members of design units are also placed on their own lines,
+as is the end keyword of a design unit that has members.
+
+Example output:
+
+```sv
+package pkg;
+  typedef logic [7:0] byte_t;
+endpackage
+```
 
 ### PackedDimensionBounds
 

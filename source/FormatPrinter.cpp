@@ -525,6 +525,23 @@ void FormatPrinter::forceNewline() {
     atLineStart = true;
 }
 
+void FormatPrinter::breakBeforeOneStatementPerLine(Token tok) {
+    if (!style.OneStatementPerLine || !formatEnabled || atLineStart || !tok || tok.isMissing() ||
+        hasLeadingNewline(tok)) {
+        return;
+    }
+
+    // Comments before the token stay on the current line as trailing comments.
+    if (hasLeadingComment(tok)) {
+        for (const auto& t : tok.trivia()) {
+            emitTrivia(t);
+        }
+        triviaSkip = tok.trivia().size();
+    }
+
+    forceNewline();
+}
+
 bool FormatPrinter::inDimension() const {
     return inPackedDimension || inUnpackedDimension;
 }

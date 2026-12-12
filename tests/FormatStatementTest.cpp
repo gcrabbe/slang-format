@@ -509,6 +509,21 @@ TEST(NamedBlockClause, NormalizesSpacing) {
     // clang-format on
 }
 
+TEST(OneStatementPerLine, Comments) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo; wire a; /* b */ wire c; /* d */ endmodule
+    )"), style), dedent(R"(
+        module foo;
+          wire a;  /* b */
+          wire c;  /* d */
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(OneStatementPerLine, Disabled) {
     auto style = getDefaultStyle();
     style.OneStatementPerLine = false;
@@ -526,6 +541,19 @@ TEST(OneStatementPerLine, Disabled) {
             x = 1; y = 2; z = 3;
           end
         endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(OneStatementPerLine, DisabledKeepsEndKeywords) {
+    auto style = getDefaultStyle();
+    style.OneStatementPerLine = false;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        package foo; typedef logic t; endpackage
+    )"), style), dedent(R"(
+        package foo; typedef logic t; endpackage
     )"));
     // clang-format on
 }
@@ -549,6 +577,24 @@ TEST(OneStatementPerLine, Enabled) {
             z = 3;
           end
         endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(OneStatementPerLine, EndKeywords) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        package foo; typedef logic t; endpackage
+        interface bar; logic a; endinterface
+    )"), style), dedent(R"(
+        package foo;
+          typedef logic t;
+        endpackage
+        interface bar;
+          logic a;
+        endinterface
     )"));
     // clang-format on
 }

@@ -240,7 +240,7 @@ void FormatPrinter::handle(const ModuleDeclarationSyntax& module) {
 
         if (style.OneStatementPerLine && formatEnabled && !hasLeadingNewline(firstToken)) {
             if (!compact) {
-                forceNewline();
+                breakBeforeOneStatementPerLine(firstToken);
             }
         }
         else if (compact && formatEnabled && !hasLeadingComment(firstToken)) {
@@ -256,6 +256,10 @@ void FormatPrinter::handle(const ModuleDeclarationSyntax& module) {
     emitEndTokenTrivia(module.endmodule);
 
     depth--;
+    if (!module.members.empty()) {
+        breakBeforeOneStatementPerLine(module.endmodule);
+    }
+
     nextIsPrimary = true;
     emitToken(module.endmodule);
     if (module.blockName != nullptr) {

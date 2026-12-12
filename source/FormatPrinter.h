@@ -231,6 +231,10 @@ private:
     /// Strips trailing spaces from output and emits a newline.
     void forceNewline();
 
+    /// Starts a new line before @p tok if OneStatementPerLine is set and @p tok does not already
+    /// start one.
+    void breakBeforeOneStatementPerLine(slang::parsing::Token tok);
+
     /// Inserts a blank line before @p firstToken unless one already exists.
     void insertBlankLineBefore(slang::parsing::Token firstToken);
 
