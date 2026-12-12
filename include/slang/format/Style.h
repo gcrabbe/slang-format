@@ -110,9 +110,6 @@ struct SLANG_FORMAT_EXPORT SpaceAfterBracketsStyle {
 
 /// Controls whitespace before an opening bracket in declarations.
 struct SLANG_FORMAT_EXPORT SpaceBeforeBracketsStyle {
-    /// If true, insert a space before packed dimension brackets.
-    bool PackedDimensions;
-
     /// If true, insert a space before unpacked dimension brackets.
     bool UnpackedDimensions;
 

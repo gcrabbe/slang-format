@@ -373,7 +373,6 @@ void parseSpaceBeforeBrackets(Mapping& parent, std::string_view key,
     }
 
     auto& node = *mapping;
-    parseBool(node, "PackedDimensions", config.PackedDimensions);
     parseBool(node, "UnpackedDimensions", config.UnpackedDimensions);
 
     node.checkKeys();
@@ -483,7 +482,6 @@ void emitSpaceAfterParens(YAML::Emitter& out, const SpaceAfterParensStyle& confi
 
 void emitSpaceBeforeBrackets(YAML::Emitter& out, const SpaceBeforeBracketsStyle& config) {
     out << YAML::BeginMap;
-    out << YAML::Key << "PackedDimensions" << YAML::Value << config.PackedDimensions;
     out << YAML::Key << "UnpackedDimensions" << YAML::Value << config.UnpackedDimensions;
     out << YAML::EndMap;
 }
