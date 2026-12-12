@@ -7,6 +7,28 @@ and heavily inspired by [clang-format][2]. Verilog-2005 (IEEE 1364-2005) is
 fully supported as a subset of the SystemVerilog language. All major operating
 systems are supported, including Linux, macOS, and Windows.
 
+The SystemVerilog syntax is large, irregular, and full of constructs that are
+legal but rarely advisable. Taming it is the job of style guides, which can
+steer authors away from the worst offenders, make best practices mandatory, and
+limit the language to its most useful subset. A formatter does not get that
+luxury: it must accept anything the language allows and treat it consistently.
+Three goals follow from this, and guide the decisions below:
+
+- Options must generalize. A style option applies to every construct it
+  describes, not only to the common ones. An option that looks good on a subset
+  of cases but cannot be applied consistently to the rest is dropped rather than
+  special-cased, because papering over the syntax hides the consequences of a
+  choice from the user. Atypical constructs should stand out, not blend in.
+- Layout rules are uniform. The same rule produces the same layout wherever it
+  applies, regardless of which construct, data type, or tool convention is
+  involved. Exceptions are added as explicit options, not as silent special
+  cases.
+- Formatting is presentation only. The formatter may replace a construct with
+  one the LRM defines as strictly equivalent (e.g. `or` with `,` in event
+  expressions), but it never changes behavior, and it never forbids a
+  construct. Restricting the language is the job of a linter; the
+  responsibility for the code always remains with the user.
+
 ## Dependencies
 
 - [slang][1] -- SystemVerilog compilation, elaboration, and analysis
@@ -117,6 +139,22 @@ in `ConfigFile.cpp` that maps names to the style header functions. See
 [Style Options](@ref style-options) for the user-facing behavior. The table is
 the single registration point and is intended to back a future `--style` option.
 
+#### Options That Generalize
+
+An option is kept only if it can be applied to every construct it describes.
+For example, `SpaceBeforeBrackets` once controlled the space before packed
+dimensions, which made `logic[7:0]` possible. It was removed because the space
+cannot be omitted consistently: keywords such as `signed` and `packed` require
+it, and keywords such as `wire` and `input` precede packed dimensions without
+being data types, so `logic[7:0]` could not be produced without also producing
+`wire[7:0]` and `input[7:0]`. The first packed dimension is now always preceded
+by a space, and `SpaceBeforeBrackets` only controls unpacked dimensions.
+
+Conversely, when an option applies to a family of constructs, it covers all of
+them: `SpaceBetweenBrackets` controls both packed and unpacked dimensions, and
+`SpaceBeforeParens` covers explicit ports and named port connections alongside
+port and parameter lists.
+
 #### Configuration Dump
 
 The `--dump-config` option serializes the resolved style to standard output.
@@ -205,6 +243,39 @@ item, the block is treated as multiline regardless of source trivia. Conditional
 statements with else clauses are also treated as inherently multiline, because
 the formatting pass unconditionally breaks between the if body and the else
 keyword.
+
+#### Uniform Layout Rules
+
+Layout rules apply to every construct of the same kind, with no implicit
+exceptions:
+
+- `OneStatementPerLine` places the members and end keyword of every scoped
+  construct on their own lines: design units, classes, functions, tasks,
+  generate blocks, generate regions, and case items. Empty bodies are split as
+  well (`module m;` followed by `endmodule`), because keeping them on one line
+  would be a special case that most SystemVerilog code does not follow; it can
+  be added as an option if needed.
+- Case items are formatted the same way regardless of their label. Verible
+  breaks the line between `default:` and a generate block but not after other
+  labels; slang-format does not copy this, so `default: begin` matches
+  `1: begin`.
+- User-defined types are treated like built-in types. slang parses the packed
+  dimensions of a user-defined type (`t [3:0]`) as a select on the type name
+  rather than as a dimension, so the formatter recognizes them explicitly to
+  apply the same spacing and alignment as `logic [3:0]`. Likewise, a data type
+  that follows `var` or a net type (`var logic [7:0]`) is aligned as the type.
+
+Comments never change position relative to the code. When a line break is
+inserted before a token, a comment that precedes the token on the same line is
+kept on the current line as a trailing comment, as Verible does.
+
+#### Malformed Input
+
+When slang skips tokens it cannot parse, the formatter prints them verbatim,
+with formatting disabled around them, rather than dropping or reformatting
+them. Dropping tokens would change the code, and reformatting a construct the
+parser does not understand could hide the error; leaving it untouched keeps it
+visible to the user.
 
 #### Line Breaking
 
