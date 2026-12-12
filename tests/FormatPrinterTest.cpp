@@ -1483,6 +1483,24 @@ TEST(SpaceBeforeBrackets, IgnoresNestedSelects) {
     // clang-format on
 }
 
+TEST(SpaceBeforeBrackets, IgnoresOpenDelimiters) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          function automatic f( [3:0] p, [1:0] q);
+          endfunction
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          function automatic f([3:0] p, [1:0] q);
+          endfunction
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(SpaceBeforeBrackets, Inserts) {
     auto style = getDefaultStyle();
     style.AlignConsecutiveDeclarations = {};

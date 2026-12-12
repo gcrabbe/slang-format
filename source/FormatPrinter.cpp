@@ -580,7 +580,9 @@ void FormatPrinter::normalizeBeforeOpen(TokenKind kind) {
     }
 
     if (kind == TokenKind::OpenBracket && !output.empty() && output.back() != ' ') {
-        if ((inPackedDimension && style.SpaceBeforeBrackets.PackedDimensions) ||
+        // The spacing after an opening delimiter is controlled by the options of that delimiter.
+        if ((inPackedDimension && style.SpaceBeforeBrackets.PackedDimensions &&
+             !isOpenDelimiter(output.back())) ||
             (inUnpackedDimension && style.SpaceBeforeBrackets.UnpackedDimensions)) {
             output += ' ';
         }
