@@ -119,7 +119,7 @@ inline Style getDefaultStyle() {
         .SpaceAfterParens = {.ControlStatements = true, .EventControls = true},
         .SpaceAfterSemicolon = true,
         .SpaceAroundOperators = true,
-        .SpaceBeforeBrackets = {.PackedDimensions = true, .UnpackedDimensions = false},
+        .SpaceBeforeBrackets = {.UnpackedDimensions = false},
         .SpaceBeforeCaseColon = false,
         .SpaceBeforeParens = {.ControlStatements = true,
                               .ExplicitPorts = false,

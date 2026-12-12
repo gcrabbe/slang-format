@@ -1387,8 +1387,7 @@ TEST(SpaceAroundOperators, RemovesDeclarator) {
 }
 
 TEST(SpaceBeforeBrackets, Collapses) {
-    auto style = getDefaultStyle();
-    style.SpaceBeforeBrackets.PackedDimensions = true;
+    const auto style = getDefaultStyle();
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -1523,19 +1522,9 @@ TEST(SpaceBeforeBrackets, PreservesNewlines) {
 
 TEST(SpaceBeforeBrackets, Removes) {
     auto style = getDefaultStyle();
-    style.SpaceBeforeBrackets.PackedDimensions = false;
+    style.SpaceBeforeBrackets.UnpackedDimensions = false;
 
     // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-          logic [7:0] data;
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          logic[7:0] data;
-        endmodule
-    )"));
-
     EXPECT_EQ(reformat(dedent(R"(
         module foo;
           logic data [0:255];
@@ -1550,7 +1539,6 @@ TEST(SpaceBeforeBrackets, Removes) {
 
 TEST(SpaceBeforeBrackets, UnpackedDimensions) {
     auto style = getDefaultStyle();
-    style.SpaceBeforeBrackets.PackedDimensions = false;
     style.SpaceBeforeBrackets.UnpackedDimensions = true;
 
     // clang-format off
@@ -1560,7 +1548,7 @@ TEST(SpaceBeforeBrackets, UnpackedDimensions) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          logic[7:0] data [0:255];
+          logic [7:0] data [0:255];
         endmodule
     )"));
     // clang-format on
@@ -1661,18 +1649,17 @@ TEST(SpaceBetweenBrackets, OverridesSpaceAfterBrackets) {
 
 TEST(SpaceBetweenBrackets, OverridesSpaceBeforeBrackets) {
     auto style = getDefaultStyle();
-    style.SpaceAfterBrackets.PackedDimensions = false;
-    style.SpaceBeforeBrackets.PackedDimensions = false;
-    style.SpaceBetweenBrackets.PackedDimensions = true;
+    style.SpaceBeforeBrackets.UnpackedDimensions = true;
+    style.SpaceBetweenBrackets.UnpackedDimensions = false;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
         module foo;
-          logic [7:0][3:0] data;
+          logic [7:0] data [0:255] [0:127];
         endmodule
     )"), style), dedent(R"(
         module foo;
-          logic[7:0] [3:0]data;
+          logic [7:0] data [0:255][0:127];
         endmodule
     )"));
     // clang-format on

@@ -114,7 +114,6 @@ TEST(DumpConfig, DefaultStyle) {
         SpaceAfterSemicolon: true
         SpaceAroundOperators: true
         SpaceBeforeBrackets:
-          PackedDimensions: true
           UnpackedDimensions: false
         SpaceBeforeCaseColon: false
         SpaceBeforeParens:
@@ -195,7 +194,6 @@ TEST(DumpConfig, RoundTrip) {
     original.SpaceAfterParens.EventControls = false;
     original.SpaceAfterSemicolon = true;
     original.SpaceAroundOperators = false;
-    original.SpaceBeforeBrackets.PackedDimensions = false;
     original.SpaceBeforeBrackets.UnpackedDimensions = true;
     original.SpaceBeforeCaseColon = true;
     original.SpaceBeforeParens.ControlStatements = false;
@@ -821,13 +819,11 @@ TEST(ParseConfig, SpaceBeforeBrackets) {
     // clang-format off
     const auto node = YAML::Load(dedent(R"(
         SpaceBeforeBrackets:
-          PackedDimensions: false
           UnpackedDimensions: true
     )"));
     // clang-format on
 
     parseConfig(node, style);
-    EXPECT_FALSE(style.SpaceBeforeBrackets.PackedDimensions);
     EXPECT_TRUE(style.SpaceBeforeBrackets.UnpackedDimensions);
 }
 

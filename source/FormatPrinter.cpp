@@ -609,12 +609,13 @@ void FormatPrinter::normalizeBeforeOpen(TokenKind kind) {
         return;
     }
 
-    const auto& before = style.SpaceBeforeBrackets;
+    // The first packed dimension is always preceded by a space, except after an opening delimiter,
+    // whose spacing is controlled separately; omitting it breaks keywords such as `signed` or
+    // `packed`.
     const auto& between = style.SpaceBetweenBrackets;
-    // The spacing after an opening delimiter is controlled by the options of that delimiter.
-    const auto packed = isBetween ? between.PackedDimensions
-                                  : before.PackedDimensions && !isOpenDelimiter(output.back());
-    const auto unpacked = isBetween ? between.UnpackedDimensions : before.UnpackedDimensions;
+    const auto packed = isBetween ? between.PackedDimensions : !isOpenDelimiter(output.back());
+    const auto unpacked = isBetween ? between.UnpackedDimensions
+                                    : style.SpaceBeforeBrackets.UnpackedDimensions;
     if ((inPackedDimension && packed) || (inUnpackedDimension && unpacked)) {
         output += ' ';
     }
