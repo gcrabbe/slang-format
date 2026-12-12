@@ -1105,7 +1105,7 @@ Nested style options:
 
   ```sv
   // PackedDimensions: true
-  bit[7:0][31:0] v7[1:5][1:10], v8[0:255];
+  bit [7:0][31:0] v7[1:5][1:10], v8[0:255];
   ```
 
 ### SpaceAfterCaseColon
@@ -1224,26 +1224,17 @@ Example configuration:
 
 ```yaml
 SpaceBeforeBrackets:
-  PackedDimensions: true
   UnpackedDimensions: true
 ```
 
 Nested style options:
-
-- `bool PackedDimensions` If `true`, insert a single space before the first `[`
-  of packed dimensions; multiple spaces are normalized to a single space.
-
-  ```sv
-  // PackedDimensions: true
-  bit [7:0][31:0]v7[1:5][1:10], v8[0:255];
-  ```
 
 - `bool UnpackedDimensions` If `true`, insert a single space before the first
   `[` of unpacked dimensions; multiple spaces are normalized to a single space.
 
   ```sv
   // UnpackedDimensions: true
-  bit[7:0][31:0]v7 [1:5][1:10], v8 [0:255];
+  bit [7:0][31:0]v7 [1:5][1:10], v8 [0:255];
   ```
 
 ### SpaceBeforeCaseColon
@@ -1358,7 +1349,7 @@ Nested style options:
 
   ```sv
   // PackedDimensions: true
-  bit[7:0] [31:0]v7[1:5][1:10], v8[0:255];
+  bit [7:0] [31:0]v7[1:5][1:10], v8[0:255];
   ```
 
 - `bool UnpackedDimensions` If `true`, insert a single space between
@@ -1367,7 +1358,7 @@ Nested style options:
 
   ```sv
   // UnpackedDimensions: true
-  bit[7:0][31:0]v7[1:5] [1:10], v8[0:255];
+  bit [7:0][31:0]v7[1:5] [1:10], v8[0:255];
   ```
 
 ### SpacesBeforeTrailingComments
