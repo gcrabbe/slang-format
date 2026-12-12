@@ -793,8 +793,7 @@ TEST(OneStatementPerLine, GenerateCase) {
             1: begin
               assign a = b;
             end
-            default:
-            begin : g
+            default: begin : g
               assign a = 0;
             end
           endcase

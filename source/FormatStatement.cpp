@@ -168,15 +168,7 @@ void FormatPrinter::handle(const DefaultCaseItemSyntax& item) {
 
     emitToken(item.colon);
 
-    if (item.clause->kind == SyntaxKind::GenerateBlock && formatEnabled) {
-        if (!hasLeadingNewline(item.clause->getFirstToken())) {
-            forceNewline();
-        }
-        nextIsPrimary = true;
-    }
-    else {
-        normalizeSpaceBefore(item.clause->getFirstToken(), style.SpaceAfterCaseColon, false);
-    }
+    normalizeSpaceBefore(item.clause->getFirstToken(), style.SpaceAfterCaseColon, false);
 
     visitCaseItemClause(*item.clause);
 }
