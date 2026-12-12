@@ -35,12 +35,8 @@ void FormatPrinter::handle(const BlockStatementSyntax& block) {
     depth++;
     bool firstItem{true};
     for (auto* item : block.items) {
-        const bool needsBreak = (firstItem && breakAfterBegin) ||
-                                (!firstItem && style.OneStatementPerLine && formatEnabled &&
-                                 !hasLeadingNewline(item->getFirstToken()));
-
-        if (needsBreak) {
-            forceNewline();
+        if ((firstItem && breakAfterBegin) || (!firstItem && style.OneStatementPerLine)) {
+            breakBefore(item->getFirstToken());
         }
 
         firstItem = false;
@@ -53,7 +49,7 @@ void FormatPrinter::handle(const BlockStatementSyntax& block) {
 
     depth--;
     if (breakBeforeEnd) {
-        forceNewline();
+        breakBefore(block.end);
     }
     nextIsPrimary = true;
     emitToken(block.end);

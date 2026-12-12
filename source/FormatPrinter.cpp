@@ -526,8 +526,13 @@ void FormatPrinter::forceNewline() {
 }
 
 void FormatPrinter::breakBeforeOneStatementPerLine(Token tok) {
-    if (!style.OneStatementPerLine || !formatEnabled || atLineStart || !tok || tok.isMissing() ||
-        hasLeadingNewline(tok)) {
+    if (style.OneStatementPerLine) {
+        breakBefore(tok);
+    }
+}
+
+void FormatPrinter::breakBefore(Token tok) {
+    if (!formatEnabled || atLineStart || !tok || tok.isMissing() || hasLeadingNewline(tok)) {
         return;
     }
 

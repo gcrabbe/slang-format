@@ -66,6 +66,24 @@ TEST(BreakAfterAssertionLabel, ImmediateAssertionWithElse) {
     // clang-format on
 }
 
+TEST(BreakAfterBegin, Comments) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          initial begin /* a */ x = 1; end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin  /* a */
+            x = 1;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(BreakAfterBegin, Disabled) {
     auto style = getDefaultStyle();
     style.BreakAfterBegin = false;
@@ -79,6 +97,26 @@ TEST(BreakAfterBegin, Disabled) {
     )"), style), dedent(R"(
         module foo;
           always_comb begin x = 1; end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterBegin, FormatOff) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          // slang-format off
+          initial begin x = 1; y = 2; end
+          // slang-format on
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          // slang-format off
+          initial begin x = 1; y = 2; end
+          // slang-format on
         endmodule
     )"));
     // clang-format on
@@ -140,6 +178,24 @@ TEST(BreakAfterBegin, PreservesNewlines) {
           always_comb begin
             x = 1;
           end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeEnd, Comments) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          always_comb begin : blk x = 1; /* c */ end : blk
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb begin : blk
+            x = 1;  /* c */
+          end : blk
         endmodule
     )"));
     // clang-format on
@@ -709,6 +765,26 @@ TEST(OneStatementPerLine, Members) {
         module foo;
           wire a;
           wire b;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(OneStatementPerLine, StatementComments) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          always_comb begin x = 1; /* b */ y = 2; end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb
+          begin
+            x = 1;  /* b */
+            y = 2;
+          end
         endmodule
     )"));
     // clang-format on

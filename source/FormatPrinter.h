@@ -235,6 +235,10 @@ private:
     /// start one.
     void breakBeforeOneStatementPerLine(slang::parsing::Token tok);
 
+    /// Starts a new line before @p tok unless it already starts one, keeping comments before @p tok
+    /// on the current line as trailing comments.
+    void breakBefore(slang::parsing::Token tok);
+
     /// Inserts a blank line before @p firstToken unless one already exists.
     void insertBlankLineBefore(slang::parsing::Token firstToken);
 

@@ -637,8 +637,8 @@ void FormatPrinter::visitProceduralBody(const StatementSyntax& stmt, BlockBreakS
     }
 
     const bool forceBreak = shouldBreakAfterProcedural(brkStyle, *body, style.OneStatementPerLine);
-    if (forceBreak && !hasLeadingNewline(body->getFirstToken())) {
-        forceNewline();
+    if (forceBreak) {
+        breakBefore(body->getFirstToken());
         nextIsPrimary = true;
     }
 
