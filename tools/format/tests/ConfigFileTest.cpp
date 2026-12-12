@@ -26,7 +26,7 @@ TEST(DumpConfig, DefaultStyle) {
         AlignConsecutiveAssignments:
           Enabled: true
           AcrossComments: false
-          AcrossEmptyLines: false
+          AcrossEmptyLines: 0
           AcrossParameterPortList: false
           InferFromSource: true
           MaxPadding: 2
@@ -34,13 +34,13 @@ TEST(DumpConfig, DefaultStyle) {
         AlignConsecutiveDeclarations:
           Enabled: true
           AcrossComments: false
-          AcrossEmptyLines: false
+          AcrossEmptyLines: 0
           AcrossParameterPortList: false
           InferFromSource: true
         AlignConsecutivePackedDimensions:
           Enabled: true
           AcrossComments: false
-          AcrossEmptyLines: false
+          AcrossEmptyLines: 0
           AcrossParameterPortList: false
           AlignColon: false
           AlignOppositeBracket: true
@@ -49,7 +49,7 @@ TEST(DumpConfig, DefaultStyle) {
         AlignConsecutivePortConnections:
           Enabled: true
           AcrossComments: false
-          AcrossEmptyLines: false
+          AcrossEmptyLines: 0
           AcrossParameterPortList: false
           InferFromSource: true
           MaxPadding: 2
@@ -57,11 +57,11 @@ TEST(DumpConfig, DefaultStyle) {
         AlignConsecutiveTimingControls:
           Enabled: false
           AcrossComments: false
-          AcrossEmptyLines: false
+          AcrossEmptyLines: 0
         AlignTrailingComments:
           Enabled: false
           AcrossComments: false
-          AcrossEmptyLines: false
+          AcrossEmptyLines: 0
           AcrossParameterPortList: false
         AllowShortConstraintBlocksOnASingleLine: true
         AllowShortCoverpointsOnASingleLine: true
@@ -138,7 +138,7 @@ TEST(DumpConfig, DefaultStyle) {
 TEST(DumpConfig, RoundTrip) {
     auto original = getDefaultStyle();
     original.AlignAfterOpenParen = ParenAlignmentStyle::BlockIndent;
-    original.AlignConsecutiveDeclarations.AcrossEmptyLines = true;
+    original.AlignConsecutiveDeclarations.AcrossEmptyLines = 1;
     original.AlignConsecutiveDeclarations.Enabled = true;
     original.AlignConsecutivePackedDimensions.AlignColon = true;
     original.AlignConsecutivePackedDimensions.AlignOppositeBracket = false;
@@ -147,9 +147,9 @@ TEST(DumpConfig, RoundTrip) {
     original.AlignConsecutivePortConnections.Enabled = true;
     original.AlignConsecutivePortConnections.MaxPadding = 3;
     original.AlignConsecutivePortConnections.MinPadding = 1;
-    original.AlignConsecutiveTimingControls.AcrossEmptyLines = true;
+    original.AlignConsecutiveTimingControls.AcrossEmptyLines = 1;
     original.AlignConsecutiveTimingControls.Enabled = true;
-    original.AlignTrailingComments.AcrossEmptyLines = true;
+    original.AlignTrailingComments.AcrossEmptyLines = 1;
     original.AlignTrailingComments.Enabled = true;
     original.AllowShortConstraintBlocksOnASingleLine = false;
     original.AllowShortCoverpointsOnASingleLine = false;
@@ -306,7 +306,7 @@ TEST(ParseConfig, AlignConsecutiveAssignments) {
         AlignConsecutiveAssignments:
           Enabled: false
           AcrossComments: true
-          AcrossEmptyLines: true
+          AcrossEmptyLines: 1
           AcrossParameterPortList: true
           AlignColon: true
           AlignOppositeBracket: true
@@ -320,7 +320,7 @@ TEST(ParseConfig, AlignConsecutiveAssignments) {
     parseConfig(node, style);
     EXPECT_FALSE(style.AlignConsecutiveAssignments.Enabled);
     EXPECT_TRUE(style.AlignConsecutiveAssignments.AcrossComments);
-    EXPECT_TRUE(style.AlignConsecutiveAssignments.AcrossEmptyLines);
+    EXPECT_EQ(style.AlignConsecutiveAssignments.AcrossEmptyLines, 1U);
     EXPECT_TRUE(style.AlignConsecutiveAssignments.AcrossParameterPortList);
     EXPECT_TRUE(style.AlignConsecutiveAssignments.AlignColon);
     EXPECT_TRUE(style.AlignConsecutiveAssignments.AlignOppositeBracket);
@@ -730,6 +730,19 @@ TEST(ParseConfig, RangeSpacing) {
 
     parseConfig(YAML::Load("RangeSpacing: Preserve"), style);
     EXPECT_EQ(style.RangeSpacing, RangeSpacingStyle::Preserve);
+}
+
+TEST(ParseConfig, RejectsBooleanAcrossEmptyLines) {
+    auto style = getDefaultStyle();
+
+    // clang-format off
+    const auto node = YAML::Load(dedent(R"(
+        AlignConsecutiveDeclarations:
+          AcrossEmptyLines: true
+    )"));
+    // clang-format on
+
+    EXPECT_THROW(parseConfig(node, style), std::runtime_error);
 }
 
 TEST(ParseConfig, RejectsScalar) {

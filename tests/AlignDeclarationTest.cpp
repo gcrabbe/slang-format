@@ -41,7 +41,7 @@ TEST(AlignConsecutiveDeclarations, AcrossEmptyLines) {
     auto style = getDefaultStyle();
     style.AlignConsecutiveDeclarations = {};
     style.AlignConsecutiveDeclarations.Enabled = true;
-    style.AlignConsecutiveDeclarations.AcrossEmptyLines = true;
+    style.AlignConsecutiveDeclarations.AcrossEmptyLines = 1;
     style.AlignConsecutivePackedDimensions = {};
 
     // clang-format off
@@ -58,6 +58,39 @@ TEST(AlignConsecutiveDeclarations, AcrossEmptyLines) {
           logic [7:0]  b;
 
           logic [15:0] c;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(AlignConsecutiveDeclarations, AcrossEmptyLinesLimit) {
+    auto style = getDefaultStyle();
+    style.AlignConsecutiveDeclarations = {};
+    style.AlignConsecutiveDeclarations.Enabled = true;
+    style.AlignConsecutiveDeclarations.AcrossEmptyLines = 1;
+    style.AlignConsecutivePackedDimensions = {};
+    style.MaxEmptyLinesToKeep = 2;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+          logic a;
+          logic [7:0] b;
+
+          logic [15:0] c;
+
+
+          logic d;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          logic        a;
+          logic [7:0]  b;
+
+          logic [15:0] c;
+
+
+          logic d;
         endmodule
     )"));
     // clang-format on
@@ -505,7 +538,7 @@ TEST(AlignConsecutiveTimingControls, AcrossEmptyLines) {
     auto style = getDefaultStyle();
     style.AlignConsecutiveTimingControls = {};
     style.AlignConsecutiveTimingControls.Enabled = true;
-    style.AlignConsecutiveTimingControls.AcrossEmptyLines = true;
+    style.AlignConsecutiveTimingControls.AcrossEmptyLines = 1;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(

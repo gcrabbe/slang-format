@@ -133,7 +133,7 @@ Example configuration:
 AlignConsecutiveAssignments:
   Enabled: true
   AcrossComments: true
-  AcrossEmptyLines: true
+  AcrossEmptyLines: 1
   AcrossParameterPortList: true
   InferFromSource: false
   MaxPadding: 0
@@ -154,7 +154,21 @@ Nested style options:
 
 - `bool AcrossComments` If `true`, comments do not break alignment groups.
 
-- `bool AcrossEmptyLines` If `true`, empty lines do not break alignment groups.
+- `unsigned AcrossEmptyLines` The maximum number of consecutive empty lines
+  that do not break alignment groups; `0` means any empty line breaks them.
+  Empty lines are limited by [MaxEmptyLinesToKeep](#maxemptylinestokeep) before
+  alignment, so values above it behave like no limit.
+
+  ```sv
+  // AcrossEmptyLines: 1, MaxEmptyLinesToKeep: 2
+  logic        a;
+  logic [7:0]  b;
+
+  logic [15:0] c;
+
+
+  logic d;
+  ```
 
 - `bool AcrossParameterPortList` If `true`, the boundary between the parameter
   list and the port list of a module header or instance does not break
@@ -231,7 +245,7 @@ Example configuration:
 AlignConsecutiveDeclarations:
   Enabled: true
   AcrossComments: true
-  AcrossEmptyLines: true
+  AcrossEmptyLines: 1
   AcrossParameterPortList: true
   InferFromSource: false
   MaxPadding: 0
@@ -268,7 +282,7 @@ Example configuration:
 AlignConsecutivePackedDimensions:
   Enabled: true
   AcrossComments: true
-  AcrossEmptyLines: true
+  AcrossEmptyLines: 1
   AcrossParameterPortList: true
   InferFromSource: false
   MaxPadding: 0
@@ -345,7 +359,7 @@ Example configuration:
 AlignConsecutivePortConnections:
   Enabled: true
   AcrossComments: true
-  AcrossEmptyLines: true
+  AcrossEmptyLines: 1
   AcrossParameterPortList: true
   InferFromSource: false
   MaxPadding: 0
@@ -381,7 +395,7 @@ Example configuration:
 AlignConsecutiveTimingControls:
   Enabled: true
   AcrossComments: true
-  AcrossEmptyLines: true
+  AcrossEmptyLines: 1
   AcrossParameterPortList: true
   InferFromSource: false
   MaxPadding: 0
@@ -416,7 +430,7 @@ Example configuration:
 ```yaml
 AlignTrailingComments:
   AcrossComments: true
-  AcrossEmptyLines: true
+  AcrossEmptyLines: 1
   AcrossParameterPortList: true
   InferFromSource: false
   MaxPadding: 0

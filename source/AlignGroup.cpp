@@ -53,7 +53,7 @@ bool shouldBreakGroup(const LineInfo& info, const AlignState& state,
     }
 
     if (info.kind == Kind::Empty) {
-        return state.inGroup && !acrossEmpty;
+        return state.inGroup && state.emptyLines >= acrossEmpty;
     }
 
     if (info.kind == Kind::Comment) {
@@ -112,6 +112,7 @@ std::string applyAlignConsecutive(const std::string& output,
     for (size_t i = 0; i < lines.size(); i++) {
         auto& info = infos[i];
         const auto breakGroup = breakPred(info, state, alignStyle, config);
+        state.emptyLines = info.kind == Kind::Empty ? state.emptyLines + 1 : 0;
 
         if (breakGroup && state.inGroup) {
             auto ictx = makeCtx(state.groupStart, i);

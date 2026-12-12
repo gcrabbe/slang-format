@@ -186,7 +186,7 @@ void parseAlignConsecutive(const YAML::Node& parent, std::string_view key,
 
     parseBool(node, "Enabled", config.Enabled);
     parseBool(node, "AcrossComments", config.AcrossComments);
-    parseBool(node, "AcrossEmptyLines", config.AcrossEmptyLines);
+    parseUnsigned(node, "AcrossEmptyLines", config.AcrossEmptyLines);
     parseBool(node, "AcrossParameterPortList", config.AcrossParameterPortList);
     parseBool(node, "AlignColon", config.AlignColon);
     parseBool(node, "AlignOppositeBracket", config.AlignOppositeBracket);

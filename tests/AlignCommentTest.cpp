@@ -40,7 +40,7 @@ TEST(AlignTrailingComments, AcrossEmptyLines) {
     auto style = getDefaultStyle();
     style.AlignTrailingComments = {};
     style.AlignTrailingComments.Enabled = true;
-    style.AlignTrailingComments.AcrossEmptyLines = true;
+    style.AlignTrailingComments.AcrossEmptyLines = 1;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
