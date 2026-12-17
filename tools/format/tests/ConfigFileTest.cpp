@@ -208,6 +208,7 @@ TEST(DumpConfig, DefaultStyle) {
         ParameterPortListIndentWidth: 4
         RangeSpacing: MatchSource
         RemoveEmptyLines: false
+        RemoveEmptyLinesAtEndOfFile: true
         RemoveEmptyLinesAtStartOfFile: true
         SpaceAfterAlways: true
         SpaceAfterBrackets:
@@ -290,6 +291,7 @@ TEST(DumpConfig, RoundTrip) {
     original.ParameterPortListIndentWidth = 4;
     original.RangeSpacing = RangeSpacingStyle::Never;
     original.RemoveEmptyLines = true;
+    original.RemoveEmptyLinesAtEndOfFile = false;
     original.RemoveEmptyLinesAtStartOfFile = false;
     original.SpaceAfterAlways = false;
     original.SpaceAfterBrackets.PackedDimensions = false;
@@ -860,6 +862,12 @@ TEST(ParseConfig, RemoveEmptyLines) {
     auto style = getDefaultStyle();
     parseConfig(YAML::Load("RemoveEmptyLines: true"), style);
     EXPECT_TRUE(style.RemoveEmptyLines);
+}
+
+TEST(ParseConfig, RemoveEmptyLinesAtEndOfFile) {
+    auto style = getDefaultStyle();
+    parseConfig(YAML::Load("RemoveEmptyLinesAtEndOfFile: false"), style);
+    EXPECT_FALSE(style.RemoveEmptyLinesAtEndOfFile);
 }
 
 TEST(ParseConfig, RemoveEmptyLinesAtStartOfFile) {

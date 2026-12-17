@@ -125,6 +125,71 @@ TEST(OneLineFormatOffRegex, SkipsMatchingLine) {
 }
 // clang-format on
 
+TEST(RemoveEmptyLinesAtEndOfFile, Disabled) {
+    auto style = getDefaultStyle();
+    style.RemoveEmptyLinesAtEndOfFile = false;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        endmodule
+
+
+    )"), style), dedent(R"(
+        module foo;
+        endmodule
+
+
+    )"));
+    // clang-format on
+}
+
+TEST(RemoveEmptyLinesAtEndOfFile, EmptyLinesOnly) {
+    auto style = getDefaultStyle();
+    style.RemoveEmptyLinesAtStartOfFile = false;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+
+
+    )"), style), "");
+    // clang-format on
+}
+
+TEST(RemoveEmptyLinesAtEndOfFile, FormatOff) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        // slang-format off
+        module foo;
+        endmodule
+
+
+    )"), style), dedent(R"(
+        // slang-format off
+        module foo;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(RemoveEmptyLinesAtEndOfFile, Removes) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        endmodule
+
+
+    )"), style), dedent(R"(
+        module foo;
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(RemoveEmptyLinesAtStartOfFile, Disabled) {
     auto style = getDefaultStyle();
     style.RemoveEmptyLinesAtStartOfFile = false;

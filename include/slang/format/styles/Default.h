@@ -113,6 +113,7 @@ inline Style getDefaultStyle() {
         .ParameterPortListIndentWidth = 4,
         .RangeSpacing = RangeSpacingStyle::MatchSource,
         .RemoveEmptyLines = false,
+        .RemoveEmptyLinesAtEndOfFile = true,
         .RemoveEmptyLinesAtStartOfFile = true,
         .SpaceAfterAlways = true,
         .SpaceAfterBrackets = {.PackedDimensions = true, .UnpackedDimensions = false},

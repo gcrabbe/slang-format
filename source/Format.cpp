@@ -7,6 +7,7 @@
 #include "slang/format/Format.h"
 #include "slang/format/Style.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <istream>
 #include <iterator>
@@ -130,6 +131,11 @@ std::string reformat(std::string_view text, const Style& style) {
 
     if (style.RemoveEmptyLinesAtStartOfFile) {
         result.erase(0, result.find_first_not_of('\n'));
+    }
+
+    if (style.RemoveEmptyLinesAtEndOfFile) {
+        const auto last = result.find_last_not_of('\n');
+        result.resize(last == std::string::npos ? 0 : std::min(result.size(), last + 2));
     }
 
     if (style.InsertNewlineAtEndOfFile && !result.empty() && result.back() != '\n') {

@@ -66,6 +66,8 @@ the whole file:
 - Trailing whitespace is removed from every line.
 - [InsertNewlineAtEndOfFile](#insertnewlineatendoffile) ends the file with a
   newline.
+- [RemoveEmptyLinesAtEndOfFile](#removeemptylinesatendoffile) removes the empty
+  lines at the end of the file.
 
 `OneLineFormatOffRegex` offers a complementary mechanism: it suppresses
 formatting on lines matching a regular expression, without requiring inline
@@ -1037,6 +1039,16 @@ Type: `bool`
 If `true`, remove consecutive empty lines exceeding
 [MaxEmptyLinesToKeep](#maxemptylinestokeep). Empty lines inside a
 `// slang-format off` region are not affected.
+
+### RemoveEmptyLinesAtEndOfFile
+
+Type: `bool`
+
+If `true`, remove all the empty lines at the end of the file, regardless of
+[MaxEmptyLinesToKeep](#maxemptylinestokeep), including those in a
+`// slang-format off` region. The newline that ends the last line is kept; see
+[InsertNewlineAtEndOfFile](#insertnewlineatendoffile) to add one where it is
+missing.
 
 ### RemoveEmptyLinesAtStartOfFile
 

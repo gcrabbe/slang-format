@@ -557,6 +557,8 @@ std::string dumpConfig(const Style& style) {
         << style.ParameterPortListIndentWidth;
     out << YAML::Key << "RangeSpacing" << YAML::Value << std::string{toString(style.RangeSpacing)};
     out << YAML::Key << "RemoveEmptyLines" << YAML::Value << style.RemoveEmptyLines;
+    out << YAML::Key << "RemoveEmptyLinesAtEndOfFile" << YAML::Value
+        << style.RemoveEmptyLinesAtEndOfFile;
     out << YAML::Key << "RemoveEmptyLinesAtStartOfFile" << YAML::Value
         << style.RemoveEmptyLinesAtStartOfFile;
     out << YAML::Key << "SpaceAfterAlways" << YAML::Value << style.SpaceAfterAlways;
@@ -676,6 +678,7 @@ void parseConfig(const YAML::Node& document, Style& style) {
     parseEnum(node, "PackedDimensionBounds", style.PackedDimensionBounds, AllDimensionBoundsStyles);
     parseEnum(node, "RangeSpacing", style.RangeSpacing, AllRangeSpacingStyles);
     parseBool(node, "RemoveEmptyLines", style.RemoveEmptyLines);
+    parseBool(node, "RemoveEmptyLinesAtEndOfFile", style.RemoveEmptyLinesAtEndOfFile);
     parseBool(node, "RemoveEmptyLinesAtStartOfFile", style.RemoveEmptyLinesAtStartOfFile);
     parseBool(node, "SpaceAfterAlways", style.SpaceAfterAlways);
     parseSpaceAfterBrackets(node, "SpaceAfterBrackets", style.SpaceAfterBrackets);
