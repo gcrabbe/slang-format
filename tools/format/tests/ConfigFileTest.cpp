@@ -194,6 +194,7 @@ TEST(DumpConfig, DefaultStyle) {
           AlwaysStatements: false
           ControlStatements: false
           InitialStatements: false
+        InsertNewlineAtEndOfFile: true
         InsertParens:
           Delays: false
           ExpressionEvents: false
@@ -275,6 +276,7 @@ TEST(DumpConfig, RoundTrip) {
     original.InsertBeginEnd.ControlStatements = false;
     original.InsertBeginEnd.Enabled = true;
     original.InsertBeginEnd.InitialStatements = false;
+    original.InsertNewlineAtEndOfFile = false;
     original.InsertParens.Delays = true;
     original.InsertParens.ExpressionEvents = true;
     original.InsertParens.ImplicitEvents = true;
@@ -733,6 +735,12 @@ TEST(ParseConfig, InsertBeginEnd) {
     EXPECT_TRUE(style.InsertBeginEnd.AlwaysStatements);
     EXPECT_TRUE(style.InsertBeginEnd.ControlStatements);
     EXPECT_TRUE(style.InsertBeginEnd.InitialStatements);
+}
+
+TEST(ParseConfig, InsertNewlineAtEndOfFile) {
+    auto style = getDefaultStyle();
+    parseConfig(YAML::Load("InsertNewlineAtEndOfFile: false"), style);
+    EXPECT_FALSE(style.InsertNewlineAtEndOfFile);
 }
 
 TEST(ParseConfig, InsertParens) {

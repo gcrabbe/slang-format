@@ -238,6 +238,9 @@ struct SLANG_FORMAT_EXPORT Style {
     /// Controls insertion of begin/end statements.
     InsertBeginEndStyle InsertBeginEnd;
 
+    /// If true, ends a non-empty output with a newline.
+    bool InsertNewlineAtEndOfFile;
+
     /// Controls insertion of parentheses.
     InsertParensStyle InsertParens;
 

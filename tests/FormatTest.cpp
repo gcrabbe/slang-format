@@ -11,6 +11,53 @@
 using namespace slang::format;
 using slang::dedent;
 
+TEST(InsertNewlineAtEndOfFile, Disabled) {
+    auto style = getDefaultStyle();
+    style.InsertNewlineAtEndOfFile = false;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        endmodule)"), style), dedent(R"(
+        module foo;
+        endmodule)"));
+    // clang-format on
+}
+
+TEST(InsertNewlineAtEndOfFile, EmptyFile) {
+    const auto style = getDefaultStyle();
+
+    EXPECT_EQ(reformat("", style), "");
+}
+
+TEST(InsertNewlineAtEndOfFile, FormatOff) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        // slang-format off
+        module foo;
+        endmodule)"), style), dedent(R"(
+        // slang-format off
+        module foo;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(InsertNewlineAtEndOfFile, Inserts) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        endmodule)"), style), dedent(R"(
+        module foo;
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(LineEnding, CRLF) {
     auto style = getDefaultStyle();
     style.LineEnding = LineEndingStyle::CRLF;

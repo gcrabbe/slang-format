@@ -64,6 +64,8 @@ disabling formatting suspends layout, not whitespace cleanup, which applies to
 the whole file:
 
 - Trailing whitespace is removed from every line.
+- [InsertNewlineAtEndOfFile](#insertnewlineatendoffile) ends the file with a
+  newline.
 
 `OneLineFormatOffRegex` offers a complementary mechanism: it suppresses
 formatting on lines matching a regular expression, without requiring inline
@@ -828,6 +830,13 @@ Nested style options:
 
 - `bool InitialStatements` If `true`, insert `begin`/`end` keywords around
   `initial` and `final` statements.
+
+### InsertNewlineAtEndOfFile
+
+Type: `bool`
+
+If `true`, end the output with a newline when its last line lacks one. Empty
+output is not affected.
 
 ### InsertParens
 

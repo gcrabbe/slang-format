@@ -100,6 +100,7 @@ inline Style getDefaultStyle() {
                            .ControlStatements = false,
                            .AlwaysStatements = false,
                            .InitialStatements = false},
+        .InsertNewlineAtEndOfFile = true,
         .InsertParens = {.Delays = false,
                          .ExpressionEvents = false,
                          .ImplicitEvents = false,

@@ -544,6 +544,7 @@ std::string dumpConfig(const Style& style) {
     out << YAML::Key << "IndentWidth" << YAML::Value << style.IndentWidth;
     out << YAML::Key << "InsertBeginEnd" << YAML::Value;
     emitInsertBeginEnd(out, style.InsertBeginEnd);
+    out << YAML::Key << "InsertNewlineAtEndOfFile" << YAML::Value << style.InsertNewlineAtEndOfFile;
     out << YAML::Key << "InsertParens" << YAML::Value;
     emitInsertParens(out, style.InsertParens);
     out << YAML::Key << "LineEnding" << YAML::Value << std::string{toString(style.LineEnding)};
@@ -664,6 +665,7 @@ void parseConfig(const YAML::Node& document, Style& style) {
     parseUnsigned(node, "ParameterPortListIndentWidth", style.ParameterPortListIndentWidth);
 
     parseInsertBeginEnd(node, "InsertBeginEnd", style.InsertBeginEnd);
+    parseBool(node, "InsertNewlineAtEndOfFile", style.InsertNewlineAtEndOfFile);
     parseInsertParens(node, "InsertParens", style.InsertParens);
     parseEnum(node, "LineEnding", style.LineEnding, AllLineEndingStyles);
     parseUnsigned(node, "MaxEmptyLinesToKeep", style.MaxEmptyLinesToKeep);
