@@ -1038,6 +1038,13 @@ If `true`, remove consecutive empty lines exceeding
 [MaxEmptyLinesToKeep](#maxemptylinestokeep). Empty lines inside a
 `// slang-format off` region are not affected.
 
+### RemoveEmptyLinesAtStartOfFile
+
+Type: `bool`
+
+If `true`, remove all the empty lines at the start of the file, regardless of
+[MaxEmptyLinesToKeep](#maxemptylinestokeep).
+
 ### SpaceAfterAlways
 
 Type: `bool`

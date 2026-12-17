@@ -124,3 +124,49 @@ TEST(OneLineFormatOffRegex, SkipsMatchingLine) {
     )"));
 }
 // clang-format on
+
+TEST(RemoveEmptyLinesAtStartOfFile, Disabled) {
+    auto style = getDefaultStyle();
+    style.RemoveEmptyLinesAtStartOfFile = false;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+
+
+        module foo;
+        endmodule
+    )"), style), dedent(R"(
+
+
+        module foo;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(RemoveEmptyLinesAtStartOfFile, EmptyLinesOnly) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+
+
+    )"), style), "");
+    // clang-format on
+}
+
+TEST(RemoveEmptyLinesAtStartOfFile, Removes) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+
+
+        module foo;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+        endmodule
+    )"));
+    // clang-format on
+}

@@ -128,6 +128,10 @@ std::string reformat(std::string_view text, const Style& style) {
         result = applyOneLineFormatOff(result, re);
     }
 
+    if (style.RemoveEmptyLinesAtStartOfFile) {
+        result.erase(0, result.find_first_not_of('\n'));
+    }
+
     if (style.InsertNewlineAtEndOfFile && !result.empty() && result.back() != '\n') {
         result += '\n';
     }

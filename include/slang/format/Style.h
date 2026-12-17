@@ -268,6 +268,9 @@ struct SLANG_FORMAT_EXPORT Style {
     /// If true, enables enforcement of @ref Style.MaxEmptyLinesToKeep.
     bool RemoveEmptyLines;
 
+    /// If true, removes the empty lines at the start of the output.
+    bool RemoveEmptyLinesAtStartOfFile;
+
     /// Inserts a whitespace after an always keyword.
     bool SpaceAfterAlways;
 
