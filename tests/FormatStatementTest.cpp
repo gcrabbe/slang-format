@@ -233,6 +233,574 @@ TEST(BreakAfterBegin, PreservesNewlines) {
     // clang-format on
 }
 
+TEST(BreakBeforeBegin, AttachAfterCaseItem) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb
+        case (sel)
+        1'b0:
+        begin
+        y = a;
+        end
+        default:
+        begin
+        y = b;
+        end
+        endcase
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb
+            case (sel)
+              1'b0: begin
+                y = a;
+              end
+              default: begin
+                y = b;
+              end
+            endcase
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, AttachAfterConditional) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb begin
+        if (sel)
+        begin
+        y = a;
+        end
+        else
+        begin
+        y = b;
+        end
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb begin
+            if (sel) begin
+              y = a;
+            end
+            else begin
+              y = b;
+            end
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, AttachAfterLoop) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        for (int i = 0; i < 4; i++)
+        begin
+        a[i] = 0;
+        end
+        while (b)
+        begin
+        b--;
+        end
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            for (int i = 0; i < 4; i++) begin
+              a[i] = 0;
+            end
+            while (b) begin
+              b--;
+            end
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, AttachAfterProcedure) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_ff @(posedge clk)
+        begin
+        q <= d;
+        end
+        initial
+        fork
+        a = 1;
+        join
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_ff @(posedge clk) begin
+            q <= d;
+          end
+          initial fork
+            a = 1;
+          join
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, AttachAfterWait) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial
+        wait (done)
+        begin
+        x = 1;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial
+            wait (done) begin
+              x = 1;
+            end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, AttachAssertionAction) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        assert (a)
+        begin
+        end
+        else
+        begin
+        end
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            assert (a) begin
+            end
+            else begin
+            end
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, AttachGenerateBlock) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        if (P)
+        begin : g1
+        end
+        else
+        begin : g2
+        end
+        for (genvar i = 0; i < 2; i++)
+        begin : g3
+        end
+        case (P)
+        0:
+        begin : g4
+        end
+        endcase
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          if (P) begin : g1
+          end
+          else begin : g2
+          end
+          for (genvar i = 0; i < 2; i++) begin : g3
+          end
+          case (P)
+            0: begin : g4
+            end
+          endcase
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, AttachKeepsComment) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb begin
+        if (a) // comment
+        begin
+        end
+        if (b)
+        /* comment */ begin
+        end
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb begin
+            if (a)  // comment
+            begin
+            end
+            if (b)
+            /* comment */ begin
+            end
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, AttachKeepsDirective) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb
+        `ifdef X
+        begin
+        end
+        `endif
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb
+        `ifdef X
+          begin
+          end
+        `endif
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, AttachKeepsFormatOff) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        // slang-format off
+        always_comb
+        begin
+        end
+        // slang-format on
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          // slang-format off
+        always_comb
+        begin
+        end
+        // slang-format on
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, AttachKeepsMacro) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        `define BODY begin end
+        module foo;
+        always_comb
+        `BODY
+        endmodule
+    )"), style), dedent(R"(
+        `define BODY begin end
+        module foo;
+          always_comb
+          `BODY
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, AttachLabeledBlock) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb
+        if (a)
+        g: begin
+        x = 1;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb
+            if (a) g : begin
+              x = 1;
+            end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, AttachOverridesBreakAfterAlways) {
+    auto style = getDefaultStyle();
+    style.BreakAfterAlways = BlockBreakStyle::Always;
+    style.BreakBeforeBegin = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb begin y = a; end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb begin
+            y = a;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, AttachPastColumnLimit) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Attach;
+    style.ColumnLimit = 30; // NOLINT
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb
+        if (first_condition && second_condition)
+        begin
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb
+            if (first_condition && second_condition) begin
+            end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, AttachRemovesEmptyLines) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb
+
+        begin
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb begin
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, AttachSpaceAfterParens) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Attach;
+    style.SpaceAfterParens.ControlStatements = false;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb
+        if (a)
+        begin
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb
+            if (a)begin
+            end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, Break) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Break;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb begin
+        if (sel) begin
+        y = a;
+        end
+        else begin
+        y = b;
+        end
+        end
+        if (P) begin : g
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb
+          begin
+            if (sel)
+            begin
+              y = a;
+            end
+            else
+            begin
+              y = b;
+            end
+          end
+          if (P)
+          begin : g
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, BreakAfterWait) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Break;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial
+        wait (done) begin
+        x = 1;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial
+            wait (done)
+            begin
+              x = 1;
+            end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, BreakKeepsComment) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Break;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb /* comment */ begin
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb  /* comment */
+          begin
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, BreakLabeledBlock) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeBegin = KeywordBreakStyle::Break;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb
+        if (a) g: begin
+        x = 1;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb
+            if (a)
+            g : begin
+              x = 1;
+            end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeBegin, Preserve) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb
+        begin
+        if (sel) begin
+        y = a;
+        end
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb
+          begin
+            if (sel) begin
+              y = a;
+            end
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(BreakBeforeEnd, Comments) {
     const auto style = getDefaultStyle();
 

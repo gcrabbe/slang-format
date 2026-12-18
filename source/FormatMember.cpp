@@ -621,6 +621,7 @@ bool FormatPrinter::shouldCompactTimeUnits(const MemberSyntax* prev,
 
 void FormatPrinter::visitGenerateBody(const SyntaxNode& body) {
     if (body.kind == SyntaxKind::GenerateBlock) {
+        breakBeforeBlock(body.getFirstToken());
         body.visit(*this);
         return;
     }
@@ -649,7 +650,11 @@ void FormatPrinter::visitProceduralBody(const StatementSyntax& stmt, BlockBreakS
         }
     }
 
-    const bool forceBreak = shouldBreakAfterProcedural(brkStyle, *body, style.OneStatementPerLine);
+    // BreakBeforeBegin, when set, decides alone on the line break before a block.
+    const bool blockPlaced = style.BreakBeforeBegin != KeywordBreakStyle::Preserve &&
+                             BlockStatementSyntax::isKind(body->kind);
+    const bool forceBreak = !blockPlaced &&
+                            shouldBreakAfterProcedural(brkStyle, *body, style.OneStatementPerLine);
     if (forceBreak) {
         breakBefore(body->getFirstToken());
         nextIsPrimary = true;

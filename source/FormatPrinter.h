@@ -19,6 +19,7 @@
 #include <slang/syntax/SyntaxNode.h>
 #include <slang/syntax/SyntaxTree.h>
 #include <slang/syntax/SyntaxVisitor.h>
+#include <slang/text/SourceLocation.h>
 #include <slang/text/SourceManager.h>
 #include <slang/util/BumpAllocator.h>
 
@@ -195,6 +196,15 @@ private:
         std::string::npos; ///< Output position of a block comment that may end the line.
     bool lineStartBlockComment = false; ///< True after a block comment that starts the line.
     bool suppressSeparator = false;
+
+    /// The spacing requested by normalizeSpaceBefore() for a token that started a line, applied if
+    /// the token is joined to the line instead.
+    struct SkippedSpacing {
+        slang::SourceLocation location;
+        bool wantSpace = false;
+        bool suppressNextSeparator = false;
+    };
+    std::optional<SkippedSpacing> skippedSpacing;
     unsigned bracketDepth = 0;
     bool inPackedDimension = false;
     bool inUnpackedDimension = false;
@@ -271,6 +281,14 @@ private:
     /// Starts a new line before @p tok unless it already starts one, keeping comments before @p tok
     /// on the current line as trailing comments.
     void breakBefore(slang::parsing::Token tok);
+
+    /// Joins @p tok to the current line, unless formatting is disabled, @p tok comes from a macro
+    /// expansion, or anything but whitespace and line breaks precedes it.
+    void joinBefore(slang::parsing::Token tok);
+
+    /// Places the line break before a block that follows a header, starting with @p firstToken,
+    /// according to BreakBeforeBegin.
+    void breakBeforeBlock(slang::parsing::Token firstToken);
 
     /// Inserts a blank line before @p firstToken unless one already exists.
     void insertBlankLineBefore(slang::parsing::Token firstToken);
@@ -483,8 +501,9 @@ private:
     /// Visits a statement body with appropriate indentation.
     void visitBody(const slang::syntax::StatementSyntax& body);
 
-    /// Visits the body of a generate construct, indenting a member that is not a generate block one
-    /// level, as visitBody() does for a statement.
+    /// Visits the body of a generate construct, placing the line break before a generate block
+    /// according to BreakBeforeBegin, and indenting any other member one level, as visitBody() does
+    /// for a statement.
     void visitGenerateBody(const slang::syntax::SyntaxNode& body);
 
     /// Visits a procedural block body, unwrapping timing controls.
@@ -499,6 +518,9 @@ private:
     static bool shouldBreakBeforeProcedural(BlockBreakStyle brkStyle,
                                             const slang::syntax::StatementSyntax& stmt,
                                             bool oneStatementPerLine);
+
+    /// Visits the statement of an assertion's action block, placing the line break before a block.
+    void visitActionStatement(const slang::syntax::SyntaxNode& stmt);
 
     /// Visits a case item clause with appropriate indentation.
     void visitCaseItemClause(const slang::syntax::SyntaxNode& clause);

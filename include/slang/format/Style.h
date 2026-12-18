@@ -52,6 +52,9 @@ struct SLANG_FORMAT_EXPORT AlignConsecutiveStyle {
 /// Defines break insertion behavior for procedural blocks.
 enum class BlockBreakStyle { Never, Always, OnlyMultiline };
 
+/// Defines the line break before a keyword that can either end the previous line or start its own.
+enum class KeywordBreakStyle { Attach, Break, Preserve };
+
 /// Defines alignment behavior after an opening parenthesis.
 enum class ParenAlignmentStyle { Align, AlwaysBreak, BlockIndent, DontAlign };
 
@@ -209,6 +212,9 @@ struct SLANG_FORMAT_EXPORT Style {
 
     /// Controls insertion of a newline before always statements.
     BlockBreakStyle BreakBeforeAlways;
+
+    /// Controls the line break before a block that follows a header.
+    KeywordBreakStyle BreakBeforeBegin;
 
     /// If true, insert a newline before end statements.
     bool BreakBeforeEnd;

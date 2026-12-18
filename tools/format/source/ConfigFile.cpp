@@ -82,6 +82,18 @@ constexpr std::string_view toString(BlockBreakStyle style) {
     return "Never";
 }
 
+constexpr std::string_view toString(KeywordBreakStyle style) {
+    switch (style) {
+        case KeywordBreakStyle::Attach:
+            return "Attach";
+        case KeywordBreakStyle::Break:
+            return "Break";
+        case KeywordBreakStyle::Preserve:
+            return "Preserve";
+    }
+    return "Preserve";
+}
+
 constexpr std::string_view toString(EventSeparatorStyle style) {
     switch (style) {
         case EventSeparatorStyle::Comma:
@@ -124,6 +136,8 @@ constexpr std::string_view toString(RangeSpacingStyle style) {
 
 constexpr std::array AllBlockBreakStyles{BlockBreakStyle::Always, BlockBreakStyle::Never,
                                          BlockBreakStyle::OnlyMultiline};
+constexpr std::array AllKeywordBreakStyles{KeywordBreakStyle::Attach, KeywordBreakStyle::Break,
+                                           KeywordBreakStyle::Preserve};
 constexpr std::array AllParenAlignmentStyles{ParenAlignmentStyle::Align,
                                              ParenAlignmentStyle::AlwaysBreak,
                                              ParenAlignmentStyle::BlockIndent,
@@ -538,6 +552,8 @@ std::string dumpConfig(const Style& style) {
         << std::string{toString(style.BreakAfterInitial)};
     out << YAML::Key << "BreakBeforeAlways" << YAML::Value
         << std::string{toString(style.BreakBeforeAlways)};
+    out << YAML::Key << "BreakBeforeBegin" << YAML::Value
+        << std::string{toString(style.BreakBeforeBegin)};
     out << YAML::Key << "BreakBeforeEnd" << YAML::Value << style.BreakBeforeEnd;
     out << YAML::Key << "BreakBeforeFunction" << YAML::Value << style.BreakBeforeFunction;
     out << YAML::Key << "BreakBeforeInitial" << YAML::Value
@@ -641,6 +657,7 @@ void parseConfig(const YAML::Node& document, Style& style) {
     parseBool(node, "BreakAfterBegin", style.BreakAfterBegin);
     parseEnum(node, "BreakAfterInitial", style.BreakAfterInitial, AllBlockBreakStyles);
     parseEnum(node, "BreakBeforeAlways", style.BreakBeforeAlways, AllBlockBreakStyles);
+    parseEnum(node, "BreakBeforeBegin", style.BreakBeforeBegin, AllKeywordBreakStyles);
     parseBool(node, "BreakBeforeEnd", style.BreakBeforeEnd);
     parseBool(node, "BreakBeforeFunction", style.BreakBeforeFunction);
     parseEnum(node, "BreakBeforeInitial", style.BreakBeforeInitial, AllBlockBreakStyles);
