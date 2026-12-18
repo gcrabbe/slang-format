@@ -4,6 +4,7 @@
 #include "FormatPrinter.h"
 #include "TokenHelper.h"
 
+#include <cstddef>
 #include <span>
 #include <string>
 #include <string_view>
@@ -48,6 +49,22 @@ std::string trimLineEnds(std::string_view text) {
         result += ch;
     }
     return result;
+}
+
+/// Returns the index of the trivia of @p tok from which only empty lines remain until the end of
+/// the file, or the number of trivia if @p tok does not end the file.
+size_t trailingLinesStart(Token tok) {
+    const auto trivia = tok.trivia();
+    auto start = trivia.size();
+    if (tok.kind != TokenKind::EndOfFile) {
+        return start;
+    }
+
+    while (start > 0 && (trivia[start - 1].kind == TriviaKind::EndOfLine ||
+                         trivia[start - 1].kind == TriviaKind::Whitespace)) {
+        start--;
+    }
+    return start;
 }
 
 bool isOpenDelimiter(char ch) {
@@ -371,9 +388,13 @@ void FormatPrinter::emitToken(Token tok) {
     // controls the space after the operator.
     const auto isOperator = beforeOperator;
     auto trivia = tok.trivia();
+
+    const auto trailingStart = trailingLinesStart(tok);
     for (size_t i = triviaSkip; i < trivia.size(); i++) {
+        inTrailingLines = i >= trailingStart;
         emitTrivia(trivia[i]);
     }
+    inTrailingLines = false;
     triviaSkip = 0;
     beforeOperator = isOperator && formatEnabled;
 
@@ -802,6 +823,12 @@ bool FormatPrinter::shouldSpaceAroundOperator() const {
 }
 
 bool FormatPrinter::shouldSuppressBlankLine() {
+    // Empty lines at the start and end of the file are left to RemoveEmptyLinesAtStartOfFile and
+    // RemoveEmptyLinesAtEndOfFile.
+    if (inTrailingLines || output.find_first_not_of('\n') == std::string::npos) {
+        return false;
+    }
+
     if (style.RemoveEmptyLines || emptyLineCount > 0) {
         emptyLineCount++;
     }

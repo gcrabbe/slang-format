@@ -912,7 +912,11 @@ Type: `unsigned`
 
 Maximum number of consecutive empty lines to keep. When `RemoveEmptyLines` is
 `true`, empty lines exceeding this limit will be removed. Empty lines inside a
-`// slang-format off` region are not affected.
+`// slang-format off` region are not affected, nor are those at the start or end
+of the file, which
+[RemoveEmptyLinesAtStartOfFile](#removeemptylinesatstartoffile) and
+[RemoveEmptyLinesAtEndOfFile](#removeemptylinesatendoffile) remove entirely or
+keep as written.
 
 ### OneLineFormatOffRegex
 
@@ -1038,7 +1042,11 @@ Type: `bool`
 
 If `true`, remove consecutive empty lines exceeding
 [MaxEmptyLinesToKeep](#maxemptylinestokeep). Empty lines inside a
-`// slang-format off` region are not affected.
+`// slang-format off` region are not affected, nor are those at the start or end
+of the file, which
+[RemoveEmptyLinesAtStartOfFile](#removeemptylinesatstartoffile) and
+[RemoveEmptyLinesAtEndOfFile](#removeemptylinesatendoffile) remove entirely or
+keep as written.
 
 ### RemoveEmptyLinesAtEndOfFile
 

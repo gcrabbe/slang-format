@@ -180,6 +180,7 @@ private:
     bool portItemNextIndent = false;
     bool formatEnabled = true;
     bool inExpansion = false; ///< True from a macro expansion until the next token from the source.
+    bool inTrailingLines = false; ///< True while printing the empty lines that end the file.
     unsigned emptyLineCount = 0;
     size_t triviaSkip = 0;
     bool beforeOperator = false;
@@ -252,7 +253,8 @@ private:
     /// Inserts a blank line before @p firstToken unless one already exists.
     void insertBlankLineBefore(slang::parsing::Token firstToken);
 
-    /// Returns true if a blank line should be suppressed.
+    /// Returns true if a blank line between the first and last content of the file should be
+    /// suppressed.
     bool shouldSuppressBlankLine();
 
     /// Emits a single trivia element.

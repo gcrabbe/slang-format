@@ -873,6 +873,58 @@ TEST(RemoveEmptyLines, FormatOffVerible) {
     // clang-format on
 }
 
+TEST(RemoveEmptyLines, KeepsLeadingLines) {
+    auto style = getDefaultStyle();
+    style.MaxEmptyLinesToKeep = 0;
+    style.RemoveEmptyLines = true;
+    style.RemoveEmptyLinesAtStartOfFile = false;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+
+
+        module foo;
+        assign x = 1;
+
+        assign y = 2;
+        endmodule
+    )"), style), dedent(R"(
+
+
+        module foo;
+          assign x = 1;
+          assign y = 2;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(RemoveEmptyLines, KeepsTrailingLines) {
+    auto style = getDefaultStyle();
+    style.MaxEmptyLinesToKeep = 0;
+    style.RemoveEmptyLines = true;
+    style.RemoveEmptyLinesAtEndOfFile = false;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        assign x = 1;
+
+        assign y = 2;
+        endmodule
+
+
+    )"), style), dedent(R"(
+        module foo;
+          assign x = 1;
+          assign y = 2;
+        endmodule
+
+
+    )"));
+    // clang-format on
+}
+
 TEST(SkippedTokens, KeepsTokensAtLineStart) {
     const auto style = getDefaultStyle();
 

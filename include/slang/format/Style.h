@@ -247,7 +247,8 @@ struct SLANG_FORMAT_EXPORT Style {
     /// Controls line ending characters.
     LineEndingStyle LineEnding;
 
-    /// Maximum number of consecutive empty lines to keep.
+    /// Maximum number of consecutive empty lines to keep between the first and last content of the
+    /// file.
     unsigned MaxEmptyLinesToKeep;
 
     /// Disables formatting for lines matching this pattern.
