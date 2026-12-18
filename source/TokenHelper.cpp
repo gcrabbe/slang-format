@@ -54,6 +54,12 @@ bool hasLeadingComment(Token tok) {
     });
 }
 
+bool hasOnlyBlankTrivia(Token tok) {
+    return std::ranges::all_of(tok.trivia(), [](const auto& t) {
+        return t.kind == TriviaKind::Whitespace || t.kind == TriviaKind::EndOfLine;
+    });
+}
+
 bool hasLeadingTrailingComment(Token tok) {
     if (!tok) {
         return false;

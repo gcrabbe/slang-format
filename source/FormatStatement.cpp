@@ -103,13 +103,13 @@ void FormatPrinter::handle(const ConcurrentAssertionStatementSyntax& stmt) {
     emitToken(stmt.closeParen);
 
     if (stmt.action->statement != nullptr) {
-        stmt.action->statement->visit(*this);
+        visitActionStatement(*stmt.action->statement);
     }
 
     if (stmt.action->elseClause != nullptr) {
         nextIsPrimary = true;
         emitToken(stmt.action->elseClause->elseKeyword);
-        stmt.action->elseClause->clause->visit(*this);
+        visitActionStatement(*stmt.action->elseClause->clause);
     }
 }
 
@@ -312,13 +312,13 @@ void FormatPrinter::handle(const ImmediateAssertionStatementSyntax& stmt) {
     stmt.expr->visit(*this);
 
     if (stmt.action->statement != nullptr) {
-        stmt.action->statement->visit(*this);
+        visitActionStatement(*stmt.action->statement);
     }
 
     if (hasElse) {
         nextIsPrimary = true;
         emitToken(stmt.action->elseClause->elseKeyword);
-        stmt.action->elseClause->clause->visit(*this);
+        visitActionStatement(*stmt.action->elseClause->clause);
     }
 }
 
@@ -537,7 +537,23 @@ bool FormatPrinter::shouldCompactConditionalBody(const SyntaxNode& body) const {
     return output.size() - lineStart + 1 + width <= style.ColumnLimit;
 }
 
+void FormatPrinter::visitActionStatement(const SyntaxNode& stmt) {
+    if (BlockStatementSyntax::isKind(stmt.kind)) {
+        breakBeforeBlock(stmt.getFirstToken());
+    }
+
+    stmt.visit(*this);
+}
+
 void FormatPrinter::visitCaseItemClause(const SyntaxNode& clause) {
+    // A block lines up with the case item, whether it starts a line or not.
+    if (BlockStatementSyntax::isKind(clause.kind) || clause.kind == SyntaxKind::GenerateBlock) {
+        breakBeforeBlock(clause.getFirstToken());
+        nextIsPrimary = true;
+        clause.visit(*this);
+        return;
+    }
+
     const bool nextLine = clause.getFirstToken() && hasLeadingNewline(clause.getFirstToken());
     if (!StatementSyntax::isKind(clause.kind) || clause.kind == SyntaxKind::EmptyStatement) {
         // A clause on its own line, such as a generate block, starts at the indentation of the case

@@ -563,7 +563,9 @@ dff u_dff (.clk(clk), .rst_n(rst_n), .d(data_i), .q(dff_q));
 Type: [BlockBreakStyle](@ref slang::format::BlockBreakStyle)
 
 Controls whether slang-format inserts a newline between an `always`,
-`always_comb`, `always_ff`, or `always_latch` keyword and its statement.
+`always_comb`, `always_ff`, or `always_latch` keyword and its statement. When
+[BreakBeforeBegin](#breakbeforebegin) is not `Preserve`, it controls the line
+break before a statement that is a block instead.
 
 Possible values:
 
@@ -630,7 +632,9 @@ end
 Type: [BlockBreakStyle](@ref slang::format::BlockBreakStyle)
 
 Controls whether a newline is inserted between an `initial` or `final` keyword
-and its statement.
+and its statement. When [BreakBeforeBegin](#breakbeforebegin) is not
+`Preserve`, it controls the line break before a statement that is a block
+instead.
 
 Possible values:
 
@@ -646,6 +650,43 @@ Controls whether a newline is inserted before an `always`, `always_comb`,
 Possible values:
 
 See [BreakAfterAlways](#breakafteralways) for shared possible values.
+
+### BreakBeforeBegin
+
+Type: [KeywordBreakStyle](@ref slang::format::KeywordBreakStyle)
+
+Controls the line break before a block that follows a header: a `begin` or
+`fork` block, labeled or not, after a procedure, a timing control, a
+conditional, loop, or case item, or an assertion action, and a generate block
+after an `if`, `else`, `for`, or case item. A block that is a statement of its
+own is not affected. The line break is kept when a comment or a preprocessor
+directive precedes the block, and a joined line may exceed
+[ColumnLimit](#columnlimit).
+
+Possible values:
+
+- `Attach` Place the block on the line of its header.
+
+  ```sv
+  // BreakBeforeBegin: Attach
+  always_comb begin
+     if (sel) y = a;
+     else y = b;
+  end
+  ```
+
+- `Break` Start the block on a new line, at the indentation of its header.
+
+  ```sv
+  // BreakBeforeBegin: Break
+  always_comb
+  begin
+     if (sel) y = a;
+     else y = b;
+  end
+  ```
+
+- `Preserve` Line breaks before a block are left as-is.
 
 ### BreakBeforeEnd
 

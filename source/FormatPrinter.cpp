@@ -3,8 +3,10 @@
 
 #include "FormatPrinter.h"
 #include "TokenHelper.h"
+#include "slang/format/Style.h"
 
 #include <cstddef>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -660,6 +662,47 @@ void FormatPrinter::breakBefore(Token tok) {
     forceNewline();
 }
 
+void FormatPrinter::joinBefore(Token tok) {
+    if (!formatEnabled || atLineStart || !tok || !hasLeadingNewline(tok) || isExpanded(tok) ||
+        !hasOnlyBlankTrivia(tok)) {
+        return;
+    }
+
+    triviaSkip = tok.trivia().size();
+
+    // The spacing an option requested for the token applies now that it no longer starts a line.
+    const auto skipped = std::exchange(skippedSpacing, std::nullopt);
+    if (!skipped || skipped->location != tok.location()) {
+        ensureSingleSpace();
+        return;
+    }
+
+    if (skipped->wantSpace) {
+        ensureSingleSpace();
+    }
+    else {
+        stripTrailingSpaces();
+    }
+
+    if (skipped->suppressNextSeparator) {
+        suppressSeparator = true;
+    }
+}
+
+void FormatPrinter::breakBeforeBlock(Token firstToken) {
+    switch (style.BreakBeforeBegin) {
+        case KeywordBreakStyle::Attach:
+            joinBefore(firstToken);
+            break;
+        case KeywordBreakStyle::Break:
+            breakBefore(firstToken);
+            nextIsPrimary = true;
+            break;
+        case KeywordBreakStyle::Preserve:
+            break;
+    }
+}
+
 bool FormatPrinter::inDimension() const {
     return inPackedDimension || inUnpackedDimension;
 }
@@ -732,6 +775,12 @@ void FormatPrinter::normalizeBeforeOpen(TokenKind kind) {
 }
 
 void FormatPrinter::normalizeSpaceBefore(Token next, bool wantSpace, bool suppressNextSeparator) {
+    if (formatEnabled && next && hasLeadingNewline(next)) {
+        skippedSpacing = SkippedSpacing{.location = next.location(),
+                                        .wantSpace = wantSpace,
+                                        .suppressNextSeparator = suppressNextSeparator};
+    }
+
     if (!formatEnabled || atLineStart || output.empty() || hasLeadingNewline(next)) {
         return;
     }
@@ -881,6 +930,7 @@ void FormatPrinter::updateAfterTokenFlags(Token tok) {
 
 void FormatPrinter::visitBody(const StatementSyntax& body) {
     if (BlockStatementSyntax::isKind(body.kind)) {
+        breakBeforeBlock(body.getFirstToken());
         nextIsPrimary = true;
         body.visit(*this);
     }

@@ -177,6 +177,7 @@ TEST(DumpConfig, DefaultStyle) {
         BreakAfterBegin: true
         BreakAfterInitial: OnlyMultiline
         BreakBeforeAlways: Never
+        BreakBeforeBegin: Preserve
         BreakBeforeEnd: true
         BreakBeforeFunction: false
         BreakBeforeInitial: Never
@@ -266,6 +267,7 @@ TEST(DumpConfig, RoundTrip) {
     original.BreakAfterBegin = false;
     original.BreakAfterInitial = BlockBreakStyle::Always;
     original.BreakBeforeAlways = BlockBreakStyle::Never;
+    original.BreakBeforeBegin = KeywordBreakStyle::Attach;
     original.BreakBeforeEnd = false;
     original.BreakBeforeFunction = false;
     original.BreakBeforeInitial = BlockBreakStyle::Never;
@@ -623,6 +625,19 @@ TEST(ParseConfig, BreakBeforeAlways) {
 
     parseConfig(YAML::Load("BreakBeforeAlways: OnlyMultiline"), style);
     EXPECT_EQ(style.BreakBeforeAlways, BlockBreakStyle::OnlyMultiline);
+}
+
+TEST(ParseConfig, BreakBeforeBegin) {
+    auto style = getDefaultStyle();
+
+    parseConfig(YAML::Load("BreakBeforeBegin: Attach"), style);
+    EXPECT_EQ(style.BreakBeforeBegin, KeywordBreakStyle::Attach);
+
+    parseConfig(YAML::Load("BreakBeforeBegin: Break"), style);
+    EXPECT_EQ(style.BreakBeforeBegin, KeywordBreakStyle::Break);
+
+    parseConfig(YAML::Load("BreakBeforeBegin: Preserve"), style);
+    EXPECT_EQ(style.BreakBeforeBegin, KeywordBreakStyle::Preserve);
 }
 
 TEST(ParseConfig, BreakBeforeEnd) {
