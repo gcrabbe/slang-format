@@ -85,6 +85,7 @@ inline Style getDefaultStyle() {
         .BreakAfterInitial = BlockBreakStyle::OnlyMultiline,
         .BreakBeforeAlways = BlockBreakStyle::Never,
         .BreakBeforeBegin = KeywordBreakStyle::Preserve,
+        .BreakBeforeElse = KeywordBreakStyle::Preserve,
         .BreakBeforeEnd = true,
         .BreakBeforeFunction = false,
         .BreakBeforeInitial = BlockBreakStyle::Never,

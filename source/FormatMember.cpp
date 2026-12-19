@@ -204,6 +204,7 @@ void FormatPrinter::handle(const IfGenerateSyntax& ig) {
     visitGenerateBody(*ig.block);
 
     if (ig.elseClause != nullptr) {
+        breakBeforeElse(*ig.block, ig.elseClause->elseKeyword);
         nextIsPrimary = true;
         emitToken(ig.elseClause->elseKeyword);
 

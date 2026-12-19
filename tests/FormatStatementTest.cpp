@@ -801,6 +801,366 @@ TEST(BreakBeforeBegin, Preserve) {
     // clang-format on
 }
 
+TEST(BreakBeforeElse, AttachAfterBlock) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeElse = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a) begin
+        x = 1;
+        end
+        else if (b) begin
+        x = 2;
+        end
+        else begin
+        x = 3;
+        end
+        if (c) fork
+        y = 1;
+        join
+        else y = 2;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a) begin
+              x = 1;
+            end else if (b) begin
+              x = 2;
+            end else begin
+              x = 3;
+            end
+            if (c) fork
+              y = 1;
+            join else y = 2;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeElse, AttachAfterLabeledEnd) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeElse = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        if (P) begin : g_a
+        end : g_a
+        else begin : g_b
+        end : g_b
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          if (P) begin : g_a
+          end : g_a else begin : g_b
+          end : g_b
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeElse, AttachAssertionAction) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeElse = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        assert (a) begin
+        end
+        else $error("a");
+        end
+        assert property (p) begin
+        end
+        else $error("p");
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            assert (a) begin
+            end else $error("a");
+          end
+          assert property (p) begin
+          end else $error("p");
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeElse, AttachGenerateBlock) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeElse = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        if (P) begin : g1
+        end
+        else if (Q) begin : g2
+        end
+        else begin : g3
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          if (P) begin : g1
+          end else if (Q) begin : g2
+          end else begin : g3
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeElse, AttachInsertBeginEnd) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeElse = KeywordBreakStyle::Attach;
+    style.InsertBeginEnd.Enabled = true;
+    style.InsertBeginEnd.ControlStatements = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a) x = 1;
+        else x = 2;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a) begin
+              x = 1;
+            end else begin
+              x = 2;
+            end
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeElse, AttachKeepsComment) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeElse = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a) begin
+        end // comment
+        else x = 1;
+        if (b) begin
+        end
+        /* comment */ else x = 2;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a) begin
+            end  // comment
+            else x = 1;
+            if (b) begin
+            end
+            /* comment */ else x = 2;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeElse, AttachKeepsDirective) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeElse = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a) begin
+        end
+        `ifdef X
+        else x = 1;
+        `endif
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a) begin
+            end
+        `ifdef X
+            else x = 1;
+        `endif
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeElse, AttachKeepsFormatOff) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeElse = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        // slang-format off
+        if (P) begin
+        end
+        else begin
+        end
+        // slang-format on
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          // slang-format off
+        if (P) begin
+        end
+        else begin
+        end
+        // slang-format on
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeElse, AttachOnlyAfterBlock) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeElse = KeywordBreakStyle::Attach;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a) x = 1;
+        else x = 2;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a) x = 1;
+            else x = 2;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeElse, Break) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeElse = KeywordBreakStyle::Break;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a) begin
+        x = 1;
+        end else if (b) begin
+        x = 2;
+        end else begin
+        x = 3;
+        end
+        assert (c) begin
+        end else $error("c");
+        end
+        if (P) begin : g1
+        end : g1 else begin : g2
+        end : g2
+        assert property (p) begin
+        end else $error("p");
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a) begin
+              x = 1;
+            end
+            else if (b) begin
+              x = 2;
+            end
+            else begin
+              x = 3;
+            end
+            assert (c) begin
+            end
+            else $error("c");
+          end
+          if (P) begin : g1
+          end : g1
+          else begin : g2
+          end : g2
+          assert property (p) begin
+          end
+          else $error("p");
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeElse, BreakKeepsComment) {
+    auto style = getDefaultStyle();
+    style.BreakBeforeElse = KeywordBreakStyle::Break;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a) begin
+        end /* comment */ else x = 1;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a) begin
+            end  /* comment */
+            else x = 1;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakBeforeElse, Preserve) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a) begin
+        end else x = 1;
+        if (b) begin
+        end
+        else x = 2;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a) begin
+            end else x = 1;
+            if (b) begin
+            end
+            else x = 2;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(BreakBeforeEnd, Comments) {
     const auto style = getDefaultStyle();
 

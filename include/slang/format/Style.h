@@ -216,6 +216,9 @@ struct SLANG_FORMAT_EXPORT Style {
     /// Controls the line break before a block that follows a header.
     KeywordBreakStyle BreakBeforeBegin;
 
+    /// Controls the line break before an else that follows a block.
+    KeywordBreakStyle BreakBeforeElse;
+
     /// If true, insert a newline before end statements.
     bool BreakBeforeEnd;
 

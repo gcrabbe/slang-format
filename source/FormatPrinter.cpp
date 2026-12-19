@@ -769,6 +769,23 @@ void FormatPrinter::breakBeforeBlock(Token firstToken) {
     }
 }
 
+void FormatPrinter::breakBeforeElse(const SyntaxNode& body, Token elseKeyword) {
+    if (!BlockStatementSyntax::isKind(body.kind) && body.kind != SyntaxKind::GenerateBlock) {
+        return;
+    }
+
+    switch (style.BreakBeforeElse) {
+        case KeywordBreakStyle::Attach:
+            joinBefore(elseKeyword);
+            break;
+        case KeywordBreakStyle::Break:
+            breakBefore(elseKeyword);
+            break;
+        case KeywordBreakStyle::Preserve:
+            break;
+    }
+}
+
 bool FormatPrinter::inDimension() const {
     return inPackedDimension || inUnpackedDimension;
 }

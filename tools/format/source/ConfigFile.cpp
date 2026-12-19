@@ -554,6 +554,8 @@ std::string dumpConfig(const Style& style) {
         << std::string{toString(style.BreakBeforeAlways)};
     out << YAML::Key << "BreakBeforeBegin" << YAML::Value
         << std::string{toString(style.BreakBeforeBegin)};
+    out << YAML::Key << "BreakBeforeElse" << YAML::Value
+        << std::string{toString(style.BreakBeforeElse)};
     out << YAML::Key << "BreakBeforeEnd" << YAML::Value << style.BreakBeforeEnd;
     out << YAML::Key << "BreakBeforeFunction" << YAML::Value << style.BreakBeforeFunction;
     out << YAML::Key << "BreakBeforeInitial" << YAML::Value
@@ -658,6 +660,7 @@ void parseConfig(const YAML::Node& document, Style& style) {
     parseEnum(node, "BreakAfterInitial", style.BreakAfterInitial, AllBlockBreakStyles);
     parseEnum(node, "BreakBeforeAlways", style.BreakBeforeAlways, AllBlockBreakStyles);
     parseEnum(node, "BreakBeforeBegin", style.BreakBeforeBegin, AllKeywordBreakStyles);
+    parseEnum(node, "BreakBeforeElse", style.BreakBeforeElse, AllKeywordBreakStyles);
     parseBool(node, "BreakBeforeEnd", style.BreakBeforeEnd);
     parseBool(node, "BreakBeforeFunction", style.BreakBeforeFunction);
     parseEnum(node, "BreakBeforeInitial", style.BreakBeforeInitial, AllBlockBreakStyles);

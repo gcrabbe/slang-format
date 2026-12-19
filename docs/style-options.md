@@ -694,6 +694,39 @@ Possible values:
 
 - `Preserve` Line breaks before a block are left as-is.
 
+### BreakBeforeElse
+
+Type: [KeywordBreakStyle](@ref slang::format::KeywordBreakStyle)
+
+Controls the line break before an `else` that follows a block: the `end`,
+labeled or not, of a `begin` block or a generate block, or the `join` of a
+`fork` block, in a conditional statement, a generate `if`, or an assertion
+action. An `else` that follows any other statement is not affected. The line
+break is kept when a comment or a preprocessor directive precedes the `else`.
+
+Possible values:
+
+- `Attach` Place the `else` on the line of the block's end.
+
+  ```sv
+  // BreakBeforeElse: Attach
+  if (index > 0) begin
+     if (rega > regb) result = rega;
+  end else result = 0;
+  ```
+
+- `Break` Start the `else` on a new line.
+
+  ```sv
+  // BreakBeforeElse: Break
+  if (index > 0) begin
+     if (rega > regb) result = rega;
+  end
+  else result = 0;
+  ```
+
+- `Preserve` Line breaks before an `else` are left as-is.
+
 ### BreakBeforeEnd
 
 Type: `bool`

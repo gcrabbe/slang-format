@@ -113,6 +113,10 @@ void FormatPrinter::handle(const ConcurrentAssertionStatementSyntax& stmt) {
     }
 
     if (stmt.action->elseClause != nullptr) {
+        if (stmt.action->statement != nullptr) {
+            breakBeforeElse(*stmt.action->statement, stmt.action->elseClause->elseKeyword);
+        }
+
         nextIsPrimary = true;
         emitToken(stmt.action->elseClause->elseKeyword);
         visitActionStatement(*stmt.action->elseClause->clause);
@@ -148,6 +152,8 @@ void FormatPrinter::handle(const ConditionalStatementSyntax& stmt) {
         if (!BlockStatementSyntax::isKind(stmt.statement->kind)) {
             breakBeforeOneStatementPerLine(stmt.elseClause->elseKeyword);
         }
+
+        breakBeforeElse(*stmt.statement, stmt.elseClause->elseKeyword);
 
         nextIsPrimary = true;
         emitToken(stmt.elseClause->elseKeyword);
@@ -344,6 +350,10 @@ void FormatPrinter::handle(const ImmediateAssertionStatementSyntax& stmt) {
     }
 
     if (hasElse) {
+        if (stmt.action->statement != nullptr) {
+            breakBeforeElse(*stmt.action->statement, stmt.action->elseClause->elseKeyword);
+        }
+
         nextIsPrimary = true;
         emitToken(stmt.action->elseClause->elseKeyword);
         visitActionStatement(*stmt.action->elseClause->clause);

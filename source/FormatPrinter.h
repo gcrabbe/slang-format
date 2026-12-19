@@ -290,6 +290,10 @@ private:
     /// according to BreakBeforeBegin.
     void breakBeforeBlock(slang::parsing::Token firstToken);
 
+    /// Places the line break before @p elseKeyword according to BreakBeforeElse if it follows the
+    /// block @p body.
+    void breakBeforeElse(const slang::syntax::SyntaxNode& body, slang::parsing::Token elseKeyword);
+
     /// Inserts a blank line before @p firstToken unless one already exists.
     void insertBlankLineBefore(slang::parsing::Token firstToken);
 
