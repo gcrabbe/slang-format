@@ -164,8 +164,6 @@ std::string reformat(std::string_view text, const Style& style) {
     tree = applyBeginEndInsertion(tree, style);
     tree = applyInsertParens(tree, style);
     tree = applyEventSeparator(tree, style);
-    tree = applyPackedDimensionBounds(tree, style);
-    tree = applyUnpackedDimensionBounds(tree, style);
     FormatPrinter printer(style);
 
     auto [result, lineMetadata] = printer.print(*tree);

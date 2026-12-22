@@ -172,19 +172,24 @@ across directory levels; a lower-level file voids any higher-level ones. See
 
 #### Separate Structural and Formatting Passes
 
-Structural AST changes are handled by a pipeline of five rewrite passes that run
-in sequence before formatting. Each pass consumes and produces a syntax tree:
+Structural AST changes are handled by a pipeline of three rewrite passes that
+run in sequence before formatting. Each pass consumes and produces a syntax
+tree:
 
 1. `begin`/`end` insertion -- wraps statements bodies in blocks.
 2. Parenthesis insertion -- inserts parentheses around constructs.
 3. Event separator normalization -- normalizes event expression separators.
-4. Packed dimension bounds normalization -- reorders packed dimension bounds.
-5. Unpacked dimension bounds normalization -- reorders unpacked dimension bounds.
 
-The first three passes iterate to convergence (see below); the last two run a
-single transform. A read-only formatting pass then emits output directly from
-the rewritten tree, handling indentation, break insertion, empty line limiting,
-and pragma handling.
+Each pass iterates to convergence (see below). A read-only formatting pass then
+emits output directly from the rewritten tree, handling indentation, break
+insertion, empty line limiting, and pragma handling.
+
+A rewrite pass only replaces a construct with one that the LRM defines as
+equivalent, since formatting is presentation only. `PackedDimensionBounds` and
+`UnpackedDimensionBounds` once swapped the bounds of dimension ranges to put the
+larger or smaller bound first. They were removed because swapping the bounds of
+a range changes which bit or element each index refers to, and can turn legal
+code into code that does not compile.
 
 This separation keeps each concern in its natural abstraction: the rewrite
 passes operate on tree structure, the formatting pass operates on token
@@ -202,13 +207,10 @@ atomically, and replaced nodes are not re-visited. This means transformations
 that affect nested constructs (e.g. an `if` body nested inside an `always` body)
 cannot complete in a single pass.
 
-Three of the five rewrite passes -- begin/end insertion, parenthesis insertion,
-and event separator normalization -- handle this by iterating: each pass
-transforms the outermost affected nodes, and subsequent iterations handle newly
-exposed inner ones. The loop terminates when a pass produces no changes. Typical
-code converges in 1-2 iterations; worst case is `O(nesting depth)`. The
-remaining two passes (dimension bounds normalization) operate on leaf-level
-syntax and do not require iteration.
+The rewrite passes handle this by iterating: each pass transforms the outermost
+affected nodes, and subsequent iterations handle newly exposed inner ones. The
+loop terminates when a pass produces no changes. Typical code converges in 1-2
+iterations; worst case is `O(nesting depth)`.
 
 ### Formatting
 

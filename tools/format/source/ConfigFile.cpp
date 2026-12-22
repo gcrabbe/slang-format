@@ -82,18 +82,6 @@ constexpr std::string_view toString(BlockBreakStyle style) {
     return "Never";
 }
 
-constexpr std::string_view toString(DimensionBoundsStyle style) {
-    switch (style) {
-        case DimensionBoundsStyle::LSBFirst:
-            return "LSBFirst";
-        case DimensionBoundsStyle::MSBFirst:
-            return "MSBFirst";
-        case DimensionBoundsStyle::Preserve:
-            return "Preserve";
-    }
-    return "Preserve";
-}
-
 constexpr std::string_view toString(EventSeparatorStyle style) {
     switch (style) {
         case EventSeparatorStyle::Comma:
@@ -140,9 +128,6 @@ constexpr std::array AllParenAlignmentStyles{ParenAlignmentStyle::Align,
                                              ParenAlignmentStyle::AlwaysBreak,
                                              ParenAlignmentStyle::BlockIndent,
                                              ParenAlignmentStyle::DontAlign};
-constexpr std::array AllDimensionBoundsStyles{DimensionBoundsStyle::LSBFirst,
-                                              DimensionBoundsStyle::MSBFirst,
-                                              DimensionBoundsStyle::Preserve};
 constexpr std::array AllEventSeparatorStyles{EventSeparatorStyle::Comma, EventSeparatorStyle::Or,
                                              EventSeparatorStyle::Preserve};
 constexpr std::array AllLineEndingStyles{LineEndingStyle::CRLF, LineEndingStyle::DeriveCRLF,
@@ -576,8 +561,6 @@ std::string dumpConfig(const Style& style) {
     out << YAML::Key << "NewlineAtEndOfFile" << YAML::Value << style.NewlineAtEndOfFile;
     out << YAML::Key << "OneLineFormatOffRegex" << YAML::Value << style.OneLineFormatOffRegex;
     out << YAML::Key << "OneStatementPerLine" << YAML::Value << style.OneStatementPerLine;
-    out << YAML::Key << "PackedDimensionBounds" << YAML::Value
-        << std::string{toString(style.PackedDimensionBounds)};
     out << YAML::Key << "ParameterPortListIndentWidth" << YAML::Value
         << style.ParameterPortListIndentWidth;
     out << YAML::Key << "RangeSpacing" << YAML::Value << std::string{toString(style.RangeSpacing)};
@@ -603,8 +586,6 @@ std::string dumpConfig(const Style& style) {
     out << YAML::Key << "SpacesInBraces" << YAML::Value << style.SpacesInBraces;
     out << YAML::Key << "SpacesInBrackets" << YAML::Value << style.SpacesInBrackets;
     out << YAML::Key << "SpacesInParens" << YAML::Value << style.SpacesInParens;
-    out << YAML::Key << "UnpackedDimensionBounds" << YAML::Value
-        << std::string{toString(style.UnpackedDimensionBounds)};
     out << YAML::EndMap;
     out << YAML::EndDoc;
     return out.c_str();
@@ -698,7 +679,6 @@ void parseConfig(const YAML::Node& document, Style& style) {
     parseBool(node, "NewlineAtEndOfFile", style.NewlineAtEndOfFile);
     parseString(node, "OneLineFormatOffRegex", style.OneLineFormatOffRegex);
     parseBool(node, "OneStatementPerLine", style.OneStatementPerLine);
-    parseEnum(node, "PackedDimensionBounds", style.PackedDimensionBounds, AllDimensionBoundsStyles);
     parseEnum(node, "RangeSpacing", style.RangeSpacing, AllRangeSpacingStyles);
     parseBool(node, "RemoveEmptyLines", style.RemoveEmptyLines);
     parseBool(node, "SpaceAfterAlways", style.SpaceAfterAlways);
@@ -716,8 +696,6 @@ void parseConfig(const YAML::Node& document, Style& style) {
     parseBool(node, "SpacesInBraces", style.SpacesInBraces);
     parseBool(node, "SpacesInBrackets", style.SpacesInBrackets);
     parseBool(node, "SpacesInParens", style.SpacesInParens);
-    parseEnum(node, "UnpackedDimensionBounds", style.UnpackedDimensionBounds,
-              AllDimensionBoundsStyles);
 
     node.checkKeys();
 }

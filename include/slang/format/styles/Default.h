@@ -109,7 +109,6 @@ inline Style getDefaultStyle() {
         .NewlineAtEndOfFile = true,
         .OneLineFormatOffRegex = {},
         .OneStatementPerLine = true,
-        .PackedDimensionBounds = DimensionBoundsStyle::Preserve,
         .ParameterPortListIndentWidth = 4,
         .RangeSpacing = RangeSpacingStyle::MatchSource,
         .RemoveEmptyLines = false,
@@ -132,7 +131,6 @@ inline Style getDefaultStyle() {
         .SpacesInBraces = false,
         .SpacesInBrackets = false,
         .SpacesInParens = false,
-        .UnpackedDimensionBounds = DimensionBoundsStyle::Preserve,
     };
 }
 

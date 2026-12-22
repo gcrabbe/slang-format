@@ -204,7 +204,6 @@ TEST(DumpConfig, DefaultStyle) {
         NewlineAtEndOfFile: true
         OneLineFormatOffRegex: ""
         OneStatementPerLine: true
-        PackedDimensionBounds: Preserve
         ParameterPortListIndentWidth: 4
         RangeSpacing: MatchSource
         RemoveEmptyLines: false
@@ -234,7 +233,6 @@ TEST(DumpConfig, DefaultStyle) {
         SpacesInBraces: false
         SpacesInBrackets: false
         SpacesInParens: false
-        UnpackedDimensionBounds: Preserve
         ...
     )"));
     // clang-format on
@@ -288,7 +286,6 @@ TEST(DumpConfig, RoundTrip) {
     original.NewlineAtEndOfFile = false;
     original.OneLineFormatOffRegex = ".*test.*";
     original.OneStatementPerLine = false;
-    original.PackedDimensionBounds = DimensionBoundsStyle::LSBFirst;
     original.ParameterPortListIndentWidth = 4;
     original.RangeSpacing = RangeSpacingStyle::Never;
     original.RemoveEmptyLines = true;
@@ -313,7 +310,6 @@ TEST(DumpConfig, RoundTrip) {
     original.SpacesInBraces = true;
     original.SpacesInBrackets = true;
     original.SpacesInParens = true;
-    original.UnpackedDimensionBounds = DimensionBoundsStyle::MSBFirst;
 
     const auto yaml = dumpConfig(original);
     const auto node = YAML::Load(yaml);
@@ -802,19 +798,6 @@ TEST(ParseConfig, OneStatementPerLine) {
     EXPECT_FALSE(style.OneStatementPerLine);
 }
 
-TEST(ParseConfig, PackedDimensionBounds) {
-    auto style = getDefaultStyle();
-
-    parseConfig(YAML::Load("PackedDimensionBounds: LSBFirst"), style);
-    EXPECT_EQ(style.PackedDimensionBounds, DimensionBoundsStyle::LSBFirst);
-
-    parseConfig(YAML::Load("PackedDimensionBounds: MSBFirst"), style);
-    EXPECT_EQ(style.PackedDimensionBounds, DimensionBoundsStyle::MSBFirst);
-
-    parseConfig(YAML::Load("PackedDimensionBounds: Preserve"), style);
-    EXPECT_EQ(style.PackedDimensionBounds, DimensionBoundsStyle::Preserve);
-}
-
 TEST(ParseConfig, ParameterPortListIndentWidth) {
     auto style = getDefaultStyle();
     parseConfig(YAML::Load("ParameterPortListIndentWidth: 2"), style);
@@ -1018,17 +1001,4 @@ TEST(ParseConfig, SpacesInParens) {
     auto style = getDefaultStyle();
     parseConfig(YAML::Load("SpacesInParens: true"), style);
     EXPECT_TRUE(style.SpacesInParens);
-}
-
-TEST(ParseConfig, UnpackedDimensionBounds) {
-    auto style = getDefaultStyle();
-
-    parseConfig(YAML::Load("UnpackedDimensionBounds: LSBFirst"), style);
-    EXPECT_EQ(style.UnpackedDimensionBounds, DimensionBoundsStyle::LSBFirst);
-
-    parseConfig(YAML::Load("UnpackedDimensionBounds: MSBFirst"), style);
-    EXPECT_EQ(style.UnpackedDimensionBounds, DimensionBoundsStyle::MSBFirst);
-
-    parseConfig(YAML::Load("UnpackedDimensionBounds: Preserve"), style);
-    EXPECT_EQ(style.UnpackedDimensionBounds, DimensionBoundsStyle::Preserve);
 }

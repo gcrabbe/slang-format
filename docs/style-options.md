@@ -982,36 +982,6 @@ class C;
 endclass
 ```
 
-### PackedDimensionBounds
-
-Type: [DimensionBoundsStyle](@ref slang::format::DimensionBoundsStyle)
-
-Controls the ordering of bounds in packed dimension ranges. When set to
-`MSBFirst` or `LSBFirst`, left and right bounds of packed dimension ranges are
-swapped so that the larger or smaller value appears first, respectively. Only
-dimensions where both bounds are integer literals are affected; dimensions with
-non-literal expressions (e.g. parameters, binary expressions) are left unchanged.
-
-Possible values:
-
-- `LSBFirst` The smaller value appears as the left bound.
-
-  ```sv
-  // LSBFirst: true
-  bit [0:7] VPI;
-  bit [0:11] VCI;
-  ```
-
-- `MSBFirst` The larger value appears as the left bound.
-
-  ```sv
-  // MSBFirst: true
-  bit [7:0] VPI;
-  bit [11:0] VCI;
-  ```
-
-- `Preserve` Bounds are left as-is.
-
 ### ParameterPortListIndentWidth
 
 Type: `unsigned`
@@ -1426,34 +1396,6 @@ if ( !clear ) assign q = 0;
 else if ( !preset ) assign q = 1;
 else deassign q;
 ```
-
-### UnpackedDimensionBounds
-
-Type: [DimensionBoundsStyle](@ref slang::format::DimensionBoundsStyle)
-
-Controls the ordering of bounds in unpacked dimension ranges. When set to
-`MSBFirst` or `LSBFirst`, left and right bounds of unpacked dimension ranges are
-swapped so that the larger or smaller value appears first, respectively. Only
-dimensions where both bounds are integer literals are affected; dimensions with
-non-literal expressions (e.g. parameters, binary expressions) are left unchanged.
-
-Possible values:
-
-- `LSBFirst` The smaller value appears as the left bound.
-
-  ```sv
-  // LSBFirst: true
-  logic [7:0] mema [0:255];
-  ```
-
-- `MSBFirst` The larger value appears as the left bound.
-
-  ```sv
-  // MSBFirst: true
-  logic [7:0] mema [255:0];
-  ```
-
-- `Preserve` Bounds are left as-is.
 
 [1]: https://ieeexplore.ieee.org/document/10458102
 [2]: https://chipsalliance.github.io/verible/

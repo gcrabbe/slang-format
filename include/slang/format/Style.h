@@ -55,9 +55,6 @@ enum class BlockBreakStyle { Never, Always, OnlyMultiline };
 /// Defines alignment behavior after an opening parenthesis.
 enum class ParenAlignmentStyle { Align, AlwaysBreak, BlockIndent, DontAlign };
 
-/// Defines the ordering of dimension bounds.
-enum class DimensionBoundsStyle { LSBFirst, MSBFirst, Preserve };
-
 /// Defines the separator style for event expressions.
 enum class EventSeparatorStyle { Comma, Or, Preserve };
 
@@ -271,9 +268,6 @@ struct SLANG_FORMAT_EXPORT Style {
     /// If true, enforce one statement per line.
     bool OneStatementPerLine;
 
-    /// Controls the order of packed dimension bounds.
-    DimensionBoundsStyle PackedDimensionBounds;
-
     /// Number of spaces for parameter port list items in module declarations.
     unsigned ParameterPortListIndentWidth;
 
@@ -327,9 +321,6 @@ struct SLANG_FORMAT_EXPORT Style {
 
     /// Normalizes whitespace inside parentheses.
     bool SpacesInParens;
-
-    /// Controls the order of unpacked dimension bounds.
-    DimensionBoundsStyle UnpackedDimensionBounds;
 
     bool operator==(const Style&) const = default;
 };
