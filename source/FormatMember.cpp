@@ -330,7 +330,7 @@ void FormatPrinter::handle(const ProceduralBlockSyntax& proc) {
     if (isAlwaysBlockKind(proc.kind)) {
         brkStyle = style.BreakAfterAlways;
     }
-    else if (proc.kind == SyntaxKind::InitialBlock) {
+    else if (isInitialBlockKind(proc.kind)) {
         brkStyle = style.BreakAfterInitial;
     }
 

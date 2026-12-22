@@ -293,6 +293,24 @@ TEST(BreakAfterAlways, PreservesNewlines) {
     // clang-format on
 }
 
+TEST(BreakAfterInitial, AlwaysFinal) {
+    auto style = getDefaultStyle();
+    style.BreakAfterInitial = BlockBreakStyle::Always;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        final $display("done");
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          final
+            $display("done");
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(BreakAfterInitial, Never) {
     auto style = getDefaultStyle();
     style.BreakAfterInitial = BlockBreakStyle::Never;
