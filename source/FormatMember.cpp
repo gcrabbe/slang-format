@@ -325,6 +325,9 @@ void FormatPrinter::handle(const ProceduralBlockSyntax& proc) {
     if (isAlwaysBlockKind(proc.kind)) {
         normalizeSpaceBefore(proc.statement->getFirstToken(), style.SpaceAfterAlways, true);
     }
+    else {
+        normalizeSpaceBefore(proc.statement->getFirstToken(), true, true);
+    }
 
     auto brkStyle = BlockBreakStyle::Never;
     if (isAlwaysBlockKind(proc.kind)) {

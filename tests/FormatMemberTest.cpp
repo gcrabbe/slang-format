@@ -1548,6 +1548,24 @@ TEST(IfGenerate, ElseIf) {
     // clang-format on
 }
 
+TEST(InitialBlock, SpaceBeforeEventControl) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial @(posedge clk) x = 1;
+        initial   #1 x = 2;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial @(posedge clk) x = 1;
+          initial #1 x = 2;
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(LoopGenerate, BareMemberOnNextLine) {
     const auto style = getDefaultStyle();
 
