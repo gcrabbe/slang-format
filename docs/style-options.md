@@ -34,7 +34,7 @@ IndentWidth: 4
 ```
 
 @note Code examples presented in this document are taken with permission
-(request pending) from [IEEE Std 1800-2023][2], *IEEE Standard for
+(request pending) from [IEEE Std 1800-2023][1], *IEEE Standard for
 SystemVerilog--Unified Hardware Design, Specification, and Verification Language*.
 
 ## Disabling Formatting
