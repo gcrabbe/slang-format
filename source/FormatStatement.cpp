@@ -93,11 +93,10 @@ void FormatPrinter::handle(const ConcurrentAssertionStatementSyntax& stmt) {
     if (stmt.label != nullptr) {
         stmt.label->visit(*this);
 
-        if (style.BreakAfterAssertionLabel && formatEnabled) {
-            breakBefore(stmt.attributes.empty() ? stmt.keyword
-                                                : stmt.attributes[0]->getFirstToken());
-            nextIsPrimary = true;
-        }
+        placeBody(stmt,
+                  stmt.attributes.empty() ? stmt.keyword : stmt.attributes[0]->getFirstToken(),
+                  {.when = style.BreakAfterAssertionLabel && formatEnabled ? BodyBreak::Always
+                                                                           : BodyBreak::Never});
     }
 
     visitDefault(stmt.attributes);
@@ -142,9 +141,7 @@ void FormatPrinter::handle(const ConditionalStatementSyntax& stmt) {
     normalizeSpaceBefore(stmt.statement->getFirstToken(), style.SpaceAfterParens.ControlStatements,
                          true);
 
-    if (shouldBreakConditionalBody(*stmt.statement)) {
-        breakBeforeOneStatementPerLine(stmt.statement->getFirstToken());
-    }
+    placeBody(*stmt.statement, controlBodyPlacement(*stmt.statement));
 
     visitBody(*stmt.statement);
 
@@ -163,9 +160,7 @@ void FormatPrinter::handle(const ConditionalStatementSyntax& stmt) {
             clause.visit(*this);
         }
         else {
-            if (shouldBreakConditionalBody(clause)) {
-                breakBeforeOneStatementPerLine(clause.getFirstToken());
-            }
+            placeBody(clause, controlBodyPlacement(clause));
 
             visitBody(clause.as<StatementSyntax>());
         }
@@ -223,12 +218,13 @@ void FormatPrinter::handle(const DoWhileStatementSyntax& loop) {
         }
     }
 
-    const bool bareBody = isBareBody(*loop.statement);
-    const bool breakBody = bareBody && (!conditionFits ||
-                                        !shouldCompactConditionalBody(*loop.statement, condition));
-    if (breakBody) {
-        breakBeforeOneStatementPerLine(loop.statement->getFirstToken());
+    auto placement = controlBodyPlacement(*loop.statement, condition);
+    if (!conditionFits && placement.when == BodyBreak::IfNeeded) {
+        placement.when = BodyBreak::Always;
     }
+
+    const bool bareBody = isBareBody(*loop.statement);
+    const bool breakBody = placeBody(*loop.statement, placement);
 
     visitBody(*loop.statement);
 
@@ -277,9 +273,7 @@ void FormatPrinter::handle(const ForLoopStatementSyntax& loop) {
     normalizeSpaceBefore(loop.statement->getFirstToken(), style.SpaceAfterParens.ControlStatements,
                          true);
 
-    if (shouldBreakConditionalBody(*loop.statement)) {
-        breakBeforeOneStatementPerLine(loop.statement->getFirstToken());
-    }
+    placeBody(*loop.statement, controlBodyPlacement(*loop.statement));
 
     visitBody(*loop.statement);
 }
@@ -300,9 +294,7 @@ void FormatPrinter::handle(const ForeachLoopStatementSyntax& loop) {
     normalizeSpaceBefore(loop.statement->getFirstToken(), style.SpaceAfterParens.ControlStatements,
                          true);
 
-    if (shouldBreakConditionalBody(*loop.statement)) {
-        breakBeforeOneStatementPerLine(loop.statement->getFirstToken());
-    }
+    placeBody(*loop.statement, controlBodyPlacement(*loop.statement));
 
     visitBody(*loop.statement);
 }
@@ -316,9 +308,7 @@ void FormatPrinter::handle(const ForeverStatementSyntax& loop) {
 
     emitToken(loop.foreverKeyword);
 
-    if (shouldBreakConditionalBody(*loop.statement)) {
-        breakBeforeOneStatementPerLine(loop.statement->getFirstToken());
-    }
+    placeBody(*loop.statement, controlBodyPlacement(*loop.statement));
 
     visitBody(*loop.statement);
 }
@@ -329,11 +319,11 @@ void FormatPrinter::handle(const ImmediateAssertionStatementSyntax& stmt) {
     if (stmt.label != nullptr) {
         stmt.label->visit(*this);
 
-        if (style.BreakAfterAssertionLabel && formatEnabled && hasElse) {
-            breakBefore(stmt.attributes.empty() ? stmt.keyword
-                                                : stmt.attributes[0]->getFirstToken());
-            nextIsPrimary = true;
-        }
+        placeBody(stmt,
+                  stmt.attributes.empty() ? stmt.keyword : stmt.attributes[0]->getFirstToken(),
+                  {.when = style.BreakAfterAssertionLabel && formatEnabled && hasElse
+                               ? BodyBreak::Always
+                               : BodyBreak::Never});
     }
 
     visitDefault(stmt.attributes);
@@ -378,9 +368,7 @@ void FormatPrinter::handle(const LoopStatementSyntax& loop) {
     normalizeSpaceBefore(loop.statement->getFirstToken(), style.SpaceAfterParens.ControlStatements,
                          true);
 
-    if (shouldBreakConditionalBody(*loop.statement)) {
-        breakBeforeOneStatementPerLine(loop.statement->getFirstToken());
-    }
+    placeBody(*loop.statement, controlBodyPlacement(*loop.statement));
 
     visitBody(*loop.statement);
 }
@@ -526,6 +514,7 @@ void FormatPrinter::handle(const TimingControlStatementSyntax& tcs) {
                              true);
     }
 
+    placeBody(*tcs.statement, {});
     visitBody(*tcs.statement);
 }
 
@@ -541,6 +530,7 @@ void FormatPrinter::handle(const WaitStatementSyntax& stmt) {
     stmt.expr->visit(*this);
     emitToken(stmt.closeParen);
 
+    placeBody(*stmt.statement, {});
     visitBody(*stmt.statement);
 }
 
@@ -548,8 +538,17 @@ bool FormatPrinter::isBareBody(const SyntaxNode& body) {
     return !BlockStatementSyntax::isKind(body.kind) && body.kind != SyntaxKind::EmptyStatement;
 }
 
-bool FormatPrinter::shouldBreakConditionalBody(const SyntaxNode& body) const {
-    return isBareBody(body) && !shouldCompactConditionalBody(body);
+BodyPlacement FormatPrinter::controlBodyPlacement(const SyntaxNode& body,
+                                                  std::size_t trailing) const {
+    if (!isBareBody(body) || !style.OneStatementPerLine) {
+        return {};
+    }
+
+    if (style.CompactControlStatements) {
+        return {.when = BodyBreak::IfNeeded, .trailing = trailing};
+    }
+
+    return {.when = BodyBreak::Always};
 }
 
 bool FormatPrinter::shouldCompactConditionalBody(const SyntaxNode& body,
@@ -574,6 +573,9 @@ void FormatPrinter::visitActionStatement(const SyntaxNode& stmt) {
     if (BlockStatementSyntax::isKind(stmt.kind)) {
         breakBeforeBlock(stmt.getFirstToken());
     }
+    else {
+        placeBody(stmt, {});
+    }
 
     stmt.visit(*this);
 }
@@ -587,6 +589,7 @@ void FormatPrinter::visitCaseItemClause(const SyntaxNode& clause) {
         return;
     }
 
+    placeBody(clause, {});
     const bool nextLine = clause.getFirstToken() && hasLeadingNewline(clause.getFirstToken());
     if (!StatementSyntax::isKind(clause.kind) || clause.kind == SyntaxKind::EmptyStatement) {
         // A clause on its own line, such as a generate block, starts at the indentation of the case

@@ -755,6 +755,37 @@ void FormatPrinter::joinBefore(Token tok) {
     }
 }
 
+bool FormatPrinter::placeBody(const SyntaxNode& body, Token firstToken, BodyPlacement placement) {
+    auto wantBreak = false;
+    switch (placement.when) {
+        case BodyBreak::Never:
+            break;
+        case BodyBreak::Always:
+            wantBreak = true;
+            break;
+        case BodyBreak::IfMultiline:
+            wantBreak = isMultilineBody(body);
+            break;
+        case BodyBreak::IfNeeded:
+            wantBreak = !shouldCompactConditionalBody(body, placement.trailing);
+            break;
+    }
+
+    if (wantBreak) {
+        breakBefore(firstToken);
+        nextIsPrimary = true;
+    }
+    else if (placement.mayJoin) {
+        joinBefore(firstToken);
+    }
+
+    return wantBreak;
+}
+
+bool FormatPrinter::placeBody(const SyntaxNode& body, BodyPlacement placement) {
+    return placeBody(body, body.getFirstToken(), placement);
+}
+
 void FormatPrinter::breakBeforeBlock(Token firstToken) {
     switch (style.BreakBeforeBegin) {
         case KeywordBreakStyle::Attach:

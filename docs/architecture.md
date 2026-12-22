@@ -296,8 +296,8 @@ statements during the formatting pass. The `BlockBreakStyle::OnlyMultiline`
 value for `BreakAfterAlways` and related options inspects source trivia to
 determine whether a block spans multiple lines, and only inserts a break when it
 does. These two features interact because the multiline check runs before
-statement breaks are inserted. The `shouldBreakAfterProcedural()` and
-`shouldBreakBeforeProcedural()` helpers resolve this by accepting the
+statement breaks are inserted. The `isMultilineBody()` and
+`shouldBreakBeforeProcedural()` helpers resolve this by consulting the
 `OneStatementPerLine` state: when enabled and the block contains more than one
 item, the block is treated as multiline regardless of source trivia. Conditional
 statements with else clauses are also treated as inherently multiline, because
@@ -309,6 +309,26 @@ its opening `begin` or `fork` stays on the line of the procedure keyword however
 many lines the block spans, as with Verible, because the block's items are
 already placed on lines of their own. Breaking before `begin` would instead put
 it on a line of its own at the indentation of the keyword.
+
+#### Body Placement
+
+Every header followed by a body places the line break before the body through
+`placeBody()`: a procedure keyword, a control statement, a `wait` or timing
+control, a case item label, an assertion label or action, and a generate
+construct. A `BodyPlacement` states when a break is inserted (`Never`, `Always`,
+`IfMultiline`, or `IfNeeded`) and whether a line break in the source may be
+removed. Breaks are inserted with `breakBefore()` and removed with
+`joinBefore()`, so comments, directives, format-off regions, and macro
+expansions are handled alike in every context. Blocks are placed by
+`BreakBeforeBegin` instead.
+
+Each context derives its placement from its options. `BreakAfterAlways` and
+`BreakAfterInitial` give `Always` or `IfMultiline`, `BreakAfterAssertionLabel`
+gives `Always`, and `OneStatementPerLine` gives `Always` for a bare control
+statement body, or `IfNeeded` with `CompactControlStatements`. No context
+removes a line break from the source yet. `IfMultiline` judges a body by its
+structure (an `else`, a `case`, or a nested block), while `IfNeeded` judges it
+by its width and by the comments and line breaks it contains.
 
 #### Uniform Layout Rules
 

@@ -523,31 +523,7 @@ void FormatPrinter::handle(const UdpInitialStmtSyntax& u) {
     emitToken(u.semi);
 }
 
-bool FormatPrinter::shouldBreakAfterProcedural(BlockBreakStyle brkStyle,
-                                               const StatementSyntax& body,
-                                               bool oneStatementPerLine) const {
-    if (brkStyle == BlockBreakStyle::Never) {
-        return false;
-    }
-
-    // A body produced by a macro is printed as the macro usage, regardless of its contents.
-    if (hasLeadingNewline(body.getFirstToken()) || isExpanded(body.getFirstToken())) {
-        return false;
-    }
-
-    if (BlockStatementSyntax::isKind(body.kind)) {
-        const auto& block = body.as<BlockStatementSyntax>();
-        const Token checkTok = block.items.empty() ? block.end
-                                                   : block.items.front()->getFirstToken();
-        if (hasLeadingNewline(checkTok)) {
-            return false;
-        }
-    }
-
-    if (brkStyle == BlockBreakStyle::Always) {
-        return true;
-    }
-
+bool FormatPrinter::isMultilineBody(const SyntaxNode& body) const {
     // A block spans multiple lines through its own items, so its opening keyword stays on the
     // header's line.
     if (BlockStatementSyntax::isKind(body.kind)) {
@@ -560,11 +536,38 @@ bool FormatPrinter::shouldBreakAfterProcedural(BlockBreakStyle brkStyle,
     }
 
     // Case items are placed on their own lines, so the case statement spans multiple lines.
-    if (oneStatementPerLine && body.kind == SyntaxKind::CaseStatement) {
+    if (style.OneStatementPerLine && body.kind == SyntaxKind::CaseStatement) {
         return true;
     }
 
     return containsBlock(body);
+}
+
+BodyPlacement FormatPrinter::proceduralBodyPlacement(BlockBreakStyle brkStyle,
+                                                     const StatementSyntax& body) const {
+    // BreakBeforeBegin, when set, decides alone on the line break before a block.
+    if (brkStyle == BlockBreakStyle::Never ||
+        (style.BreakBeforeBegin != KeywordBreakStyle::Preserve &&
+         BlockStatementSyntax::isKind(body.kind))) {
+        return {};
+    }
+
+    // A body produced by a macro is printed as the macro usage, regardless of its contents.
+    if (hasLeadingNewline(body.getFirstToken()) || isExpanded(body.getFirstToken())) {
+        return {};
+    }
+
+    if (BlockStatementSyntax::isKind(body.kind)) {
+        const auto& block = body.as<BlockStatementSyntax>();
+        const Token checkTok = block.items.empty() ? block.end
+                                                   : block.items.front()->getFirstToken();
+        if (hasLeadingNewline(checkTok)) {
+            return {};
+        }
+    }
+
+    return {.when = brkStyle == BlockBreakStyle::Always ? BodyBreak::Always
+                                                        : BodyBreak::IfMultiline};
 }
 
 bool FormatPrinter::shouldBreakBeforeProcedural(BlockBreakStyle brkStyle,
@@ -627,6 +630,7 @@ void FormatPrinter::visitGenerateBody(const SyntaxNode& body) {
         return;
     }
 
+    placeBody(body, {});
     depth++;
     nextIsPrimary = true;
     body.visit(*this);
@@ -651,16 +655,7 @@ void FormatPrinter::visitProceduralBody(const StatementSyntax& stmt, BlockBreakS
         }
     }
 
-    // BreakBeforeBegin, when set, decides alone on the line break before a block.
-    const bool blockPlaced = style.BreakBeforeBegin != KeywordBreakStyle::Preserve &&
-                             BlockStatementSyntax::isKind(body->kind);
-    const bool forceBreak = !blockPlaced &&
-                            shouldBreakAfterProcedural(brkStyle, *body, style.OneStatementPerLine);
-    if (forceBreak) {
-        breakBefore(body->getFirstToken());
-        nextIsPrimary = true;
-    }
-
+    placeBody(*body, proceduralBodyPlacement(brkStyle, *body));
     visitBody(*body);
 }
 
