@@ -93,7 +93,8 @@ void FormatPrinter::handle(const ConcurrentAssertionStatementSyntax& stmt) {
         stmt.label->visit(*this);
 
         if (style.BreakAfterAssertionLabel && formatEnabled) {
-            forceNewline();
+            breakBefore(stmt.attributes.empty() ? stmt.keyword
+                                                : stmt.attributes[0]->getFirstToken());
             nextIsPrimary = true;
         }
     }
@@ -322,7 +323,8 @@ void FormatPrinter::handle(const ImmediateAssertionStatementSyntax& stmt) {
         stmt.label->visit(*this);
 
         if (style.BreakAfterAssertionLabel && formatEnabled && hasElse) {
-            forceNewline();
+            breakBefore(stmt.attributes.empty() ? stmt.keyword
+                                                : stmt.attributes[0]->getFirstToken());
             nextIsPrimary = true;
         }
     }

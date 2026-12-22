@@ -11,6 +11,30 @@
 using namespace slang::format;
 using slang::dedent;
 
+TEST(BreakAfterAssertionLabel, Comment) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        a1: /* c */ assert property (p);
+        initial begin
+        b1: /* d */ assert (x) else $error();
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          a1 :  /* c */
+          assert property (p);
+          initial begin
+            b1 :  /* d */
+            assert (x) else $error();
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(BreakAfterAssertionLabel, ConcurrentAssertion) {
     const auto style = getDefaultStyle();
 
@@ -60,6 +84,32 @@ TEST(BreakAfterAssertionLabel, ImmediateAssertionWithElse) {
           initial begin
             a1 :
             assert (x) else $error("e");
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAssertionLabel, KeepsBreak) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        a1:
+        assert property (p);
+        initial begin
+        b1:
+        assert (x) else $error();
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          a1 :
+          assert property (p);
+          initial begin
+            b1 :
+            assert (x) else $error();
           end
         endmodule
     )"));
