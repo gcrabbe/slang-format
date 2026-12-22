@@ -137,14 +137,14 @@ void FormatPrinter::handle(const ConditionalStatementSyntax& stmt) {
                          true);
 
     if (shouldBreakConditionalBody(*stmt.statement)) {
-        forceStatementBreak(stmt.statement->getFirstToken());
+        breakBeforeOneStatementPerLine(stmt.statement->getFirstToken());
     }
 
     visitBody(*stmt.statement);
 
     if (stmt.elseClause != nullptr) {
         if (!BlockStatementSyntax::isKind(stmt.statement->kind)) {
-            forceStatementBreak(stmt.elseClause->elseKeyword);
+            breakBeforeOneStatementPerLine(stmt.elseClause->elseKeyword);
         }
 
         nextIsPrimary = true;
@@ -156,7 +156,7 @@ void FormatPrinter::handle(const ConditionalStatementSyntax& stmt) {
         }
         else {
             if (shouldBreakConditionalBody(clause)) {
-                forceStatementBreak(clause.getFirstToken());
+                breakBeforeOneStatementPerLine(clause.getFirstToken());
             }
 
             visitBody(clause.as<StatementSyntax>());
@@ -219,14 +219,14 @@ void FormatPrinter::handle(const DoWhileStatementSyntax& loop) {
     const bool breakBody = bareBody && (!conditionFits ||
                                         !shouldCompactConditionalBody(*loop.statement, condition));
     if (breakBody) {
-        forceStatementBreak(loop.statement->getFirstToken());
+        breakBeforeOneStatementPerLine(loop.statement->getFirstToken());
     }
 
     visitBody(*loop.statement);
 
     if (bareBody) {
         if (breakBody) {
-            forceStatementBreak(loop.whileKeyword);
+            breakBeforeOneStatementPerLine(loop.whileKeyword);
         }
 
         nextIsPrimary = true;
@@ -270,7 +270,7 @@ void FormatPrinter::handle(const ForLoopStatementSyntax& loop) {
                          true);
 
     if (shouldBreakConditionalBody(*loop.statement)) {
-        forceStatementBreak(loop.statement->getFirstToken());
+        breakBeforeOneStatementPerLine(loop.statement->getFirstToken());
     }
 
     visitBody(*loop.statement);
@@ -293,7 +293,7 @@ void FormatPrinter::handle(const ForeachLoopStatementSyntax& loop) {
                          true);
 
     if (shouldBreakConditionalBody(*loop.statement)) {
-        forceStatementBreak(loop.statement->getFirstToken());
+        breakBeforeOneStatementPerLine(loop.statement->getFirstToken());
     }
 
     visitBody(*loop.statement);
@@ -309,7 +309,7 @@ void FormatPrinter::handle(const ForeverStatementSyntax& loop) {
     emitToken(loop.foreverKeyword);
 
     if (shouldBreakConditionalBody(*loop.statement)) {
-        forceStatementBreak(loop.statement->getFirstToken());
+        breakBeforeOneStatementPerLine(loop.statement->getFirstToken());
     }
 
     visitBody(*loop.statement);
@@ -366,7 +366,7 @@ void FormatPrinter::handle(const LoopStatementSyntax& loop) {
                          true);
 
     if (shouldBreakConditionalBody(*loop.statement)) {
-        forceStatementBreak(loop.statement->getFirstToken());
+        breakBeforeOneStatementPerLine(loop.statement->getFirstToken());
     }
 
     visitBody(*loop.statement);
@@ -529,12 +529,6 @@ void FormatPrinter::handle(const WaitStatementSyntax& stmt) {
     emitToken(stmt.closeParen);
 
     visitBody(*stmt.statement);
-}
-
-void FormatPrinter::forceStatementBreak(Token tok) {
-    if (style.OneStatementPerLine && formatEnabled && !hasLeadingNewline(tok)) {
-        forceNewline();
-    }
 }
 
 bool FormatPrinter::isBareBody(const SyntaxNode& body) {

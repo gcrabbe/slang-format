@@ -230,9 +230,6 @@ private:
     /// Finalizes the current line's metadata and advances to a new line.
     void finalizeLine();
 
-    /// Forces a statement break before @p tok when OneStatementPerLine is enabled.
-    void forceStatementBreak(slang::parsing::Token tok);
-
     /// Returns true if @p body is a statement that OneStatementPerLine places on its own line, that
     /// is neither a block nor an empty statement.
     [[nodiscard]] static bool isBareBody(const slang::syntax::SyntaxNode& body);

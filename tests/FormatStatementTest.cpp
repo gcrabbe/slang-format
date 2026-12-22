@@ -735,6 +735,30 @@ TEST(NamedLabel, BlockOnNextLine) {
     // clang-format on
 }
 
+TEST(OneStatementPerLine, BodyComments) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a) /* c */ x = 1;
+        for (;;) /* d */ x = 1;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a)  /* c */
+              x = 1;
+            for (;;)  /* d */
+              x = 1;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(OneStatementPerLine, CaseStatements) {
     const auto style = getDefaultStyle();
 
@@ -814,6 +838,31 @@ TEST(OneStatementPerLine, DisabledKeepsEndKeywords) {
         package foo; typedef logic t; endpackage
     )"), style), dedent(R"(
         package foo; typedef logic t; endpackage
+    )"));
+    // clang-format on
+}
+
+TEST(OneStatementPerLine, ElseComments) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a) x = 1; /* c */ else y = 2;
+        do /* d */ x = 1; /* e */ while (a);
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a) x = 1;  /* c */
+            else y = 2;
+            do  /* d */
+              x = 1;  /* e */
+            while (a);
+          end
+        endmodule
     )"));
     // clang-format on
 }
