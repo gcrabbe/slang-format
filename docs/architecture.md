@@ -264,6 +264,12 @@ statements with else clauses are also treated as inherently multiline, because
 the formatting pass unconditionally breaks between the if body and the else
 keyword.
 
+A block body is the exception for `BreakAfterAlways` and `BreakAfterInitial`:
+its opening `begin` or `fork` stays on the line of the procedure keyword however
+many lines the block spans, as with Verible, because the block's items are
+already placed on lines of their own. Breaking before `begin` would instead put
+it on a line of its own at the indentation of the keyword.
+
 #### Line Breaking
 
 Two features consume `ColumnLimit` for layout decisions during the formatting

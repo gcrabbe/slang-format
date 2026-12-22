@@ -547,23 +547,10 @@ bool FormatPrinter::shouldBreakAfterProcedural(BlockBreakStyle brkStyle,
         return true;
     }
 
+    // A block spans multiple lines through its own items, so its opening keyword stays on the
+    // header's line.
     if (BlockStatementSyntax::isKind(body.kind)) {
-        const auto& block = body.as<BlockStatementSyntax>();
-        if (block.items.size() <= 1) {
-            return false;
-        }
-
-        if (oneStatementPerLine) {
-            return true;
-        }
-
-        if (hasLeadingNewline(block.end)) {
-            return true;
-        }
-
-        return std::ranges::any_of(block.items, [](const auto* item) {
-            return item->getFirstToken() && hasLeadingNewline(item->getFirstToken());
-        });
+        return false;
     }
 
     if (ConditionalStatementSyntax::isKind(body.kind) &&

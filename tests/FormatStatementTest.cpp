@@ -1031,8 +1031,7 @@ TEST(OneStatementPerLine, StatementComments) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always_comb
-          begin
+          always_comb begin
             x = 1;  /* b */
             y = 2;
           end

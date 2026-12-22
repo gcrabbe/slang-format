@@ -560,6 +560,8 @@ Possible values:
   ```
 
 - `OnlyMultiline` Insert a newline only when the statement spans multiple lines.
+  A `begin`-`end` or `fork`-`join` block always stays on the keyword's line,
+  since its items are already placed on lines of their own.
 
   ```sv
   // BreakAfterAlways: OnlyMultiline

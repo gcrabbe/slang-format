@@ -98,8 +98,7 @@ TEST(BreakAfterAlways, Comments) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always_comb  /* a */
-          begin
+          always_comb /* a */ begin
             x = 1;
             y = 2;
           end
@@ -163,8 +162,7 @@ TEST(BreakAfterAlways, OnlyMultilineBlock) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always_comb
-          begin
+          always_comb begin
             x = 1;
             y = 2;
           end
@@ -346,11 +344,30 @@ TEST(BreakAfterInitial, OnlyMultilineBlock) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          initial
-          begin
+          initial begin
             x = 1;
             y = 2;
           end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterInitial, OnlyMultilineFork) {
+    auto style = getDefaultStyle();
+    style.BreakAfterInitial = BlockBreakStyle::OnlyMultiline;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial fork x = 1; y = 2; join
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial fork
+            x = 1;
+            y = 2;
+          join
         endmodule
     )"));
     // clang-format on
