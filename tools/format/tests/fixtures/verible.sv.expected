@@ -178,7 +178,9 @@ package tort_oop_pkg;
         ignore_bins ig = {OP_A0};
       }
       cp_len: coverpoint len {bins sm = {[1 : 4]}; bins md = {[5 : 12]}; bins lg = {[13 : 16]};}
-      x_op_len : cross cp_op, cp_len {ignore_bins skip = binsof (cp_len.lg) && binsof (cp_op.b_ops);}
+      x_op_len : cross cp_op, cp_len {
+        ignore_bins skip = binsof (cp_len.lg) && binsof (cp_op.b_ops);
+      }
     endgroup : cg_op
 
     function new(string name = "packet");

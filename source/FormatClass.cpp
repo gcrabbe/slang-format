@@ -95,10 +95,9 @@ void FormatPrinter::handle(const ConstraintBlockSyntax& b) {
     if (formatEnabled && style.AllowShortConstraintBlocksOnASingleLine && itemCount == 1 &&
         !hasExpandingBlock(*b.items[0]) && hasOnlyBlankTrivia(b.items[0]->getFirstToken()) &&
         hasOnlyBlankTrivia(b.closeBrace)) {
-        const auto w = flatWidth(*b.items[0], true);
-        if (w > 0) {
-            const auto currentCol = output.size() - lineStart;
-            const auto needed = currentCol + 1 + w + 1;
+        const auto w = printedWidth(*b.items[0], true);
+        if (w) {
+            const auto needed = output.size() - lineStart + bracedWidth(*w);
             if (style.ColumnLimit == 0 || needed <= style.ColumnLimit) {
                 emitToken(b.openBrace);
                 triviaSkip = b.items[0]->getFirstToken().trivia().size();

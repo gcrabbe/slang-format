@@ -388,6 +388,30 @@ TEST(CompactControlStatements, DoConditionExceedsColumnLimit) {
     // clang-format on
 }
 
+TEST(CompactControlStatements, DoConditionOperatorSpaces) {
+    auto style = getDefaultStyle();
+    style.ColumnLimit = 33; // NOLINT
+    style.CompactControlStatements = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        do x = 1; while (aa + bb < cc);
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            do
+              x = 1;
+            while (aa + bb < cc);
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(CompactControlStatements, ExceedsColumnLimit) {
     auto style = getDefaultStyle();
     style.BreakAfterAlways = BlockBreakStyle::Always;
@@ -501,6 +525,29 @@ TEST(CompactControlStatements, NoColumnLimit) {
     )"), style), dedent(R"(
         module foo;
           always_comb if (some_very_long_condition) some_very_long_target = some_very_long_value;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(CompactControlStatements, OperatorSpaces) {
+    auto style = getDefaultStyle();
+    style.ColumnLimit = 20; // NOLINT
+    style.CompactControlStatements = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (c) x = a + b;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (c)
+              x = a + b;
+          end
         endmodule
     )"));
     // clang-format on

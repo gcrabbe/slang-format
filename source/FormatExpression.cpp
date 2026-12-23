@@ -149,22 +149,6 @@ void FormatPrinter::handle(const ValueRangeExpressionSyntax& vr) {
     emitToken(vr.closeBracket);
 }
 
-size_t FormatPrinter::argumentListFlatWidth(const SeparatedSyntaxList<ArgumentSyntax>& params) {
-    size_t totalWidth = 0;
-    for (size_t i = 0; i < params.size(); i++) {
-        auto w = flatWidth(*params[i]);
-        if (w == 0) {
-            return 0;
-        }
-
-        totalWidth += w;
-        if (i + 1 < params.size()) {
-            totalWidth += 2;
-        }
-    }
-    return totalWidth;
-}
-
 void FormatPrinter::emitRangeOperator(Token op, Token rightFirst) { // NOLINT
     size_t leftSpaces = 0;
     size_t rightSpaces = 0;
@@ -222,8 +206,8 @@ void FormatPrinter::emitWrappedArgs(const SeparatedSyntaxList<ArgumentSyntax>& p
 }
 
 bool FormatPrinter::shouldBreakBeforeArg(const ArgumentSyntax& arg, bool isLast) const {
-    auto w = flatWidth(arg);
-    if (w == 0) {
+    const auto w = printedWidth(arg);
+    if (!w) {
         return true;
     }
 
@@ -233,7 +217,7 @@ bool FormatPrinter::shouldBreakBeforeArg(const ArgumentSyntax& arg, bool isLast)
 
     auto currentCol = output.size() - lineStart;
     const size_t separator = style.SpaceAfterComma ? 1 : 0;
-    const size_t needed = separator + w + (isLast ? 1 : 2);
+    const size_t needed = separator + *w + (isLast ? 1 : 2);
     return style.ColumnLimit > 0 && currentCol + needed > style.ColumnLimit;
 }
 
@@ -271,9 +255,9 @@ void FormatPrinter::visitArgumentList(const ArgumentListSyntax& argList) {
         return;
     }
 
-    auto totalWidth = argumentListFlatWidth(params);
+    const auto totalWidth = printedWidth(params);
     auto currentCol = output.size() - lineStart;
-    const bool fitsOneLine = totalWidth > 0 && (currentCol + totalWidth + 1 <= style.ColumnLimit);
+    const bool fitsOneLine = totalWidth && (currentCol + *totalWidth + 1 <= style.ColumnLimit);
 
     if (fitsOneLine) {
         visitDefault(params);

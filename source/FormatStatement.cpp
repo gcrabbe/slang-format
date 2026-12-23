@@ -6,6 +6,7 @@
 #include "TokenHelper.h"
 
 #include <cstddef>
+#include <optional>
 #include <string_view>
 
 #include <slang/syntax/AllSyntax.h>
@@ -205,9 +206,9 @@ void FormatPrinter::handle(const DoWhileStatementSyntax& loop) {
     auto conditionFits = true;
     std::size_t condition = 0;
     if (!hasLeadingNewline(loop.whileKeyword)) {
-        const auto exprWidth = flatWidth(*loop.expr);
-        conditionFits = exprWidth > 0;
-        condition = " while();"sv.size() + exprWidth;
+        const auto exprWidth = printedWidth(*loop.expr);
+        conditionFits = exprWidth.has_value();
+        condition = " while();"sv.size() + exprWidth.value_or(0);
         if (style.SpaceBeforeParens.ControlStatements) {
             condition++;
         }
@@ -547,8 +548,8 @@ bool FormatPrinter::shouldCompactConditionalBody(const SyntaxNode& body,
         return false;
     }
 
-    auto width = flatWidth(body);
-    if (width == 0) {
+    const auto width = printedWidth(body);
+    if (!width) {
         return false;
     }
 
@@ -556,7 +557,7 @@ bool FormatPrinter::shouldCompactConditionalBody(const SyntaxNode& body,
         return true;
     }
 
-    return output.size() - lineStart + 1 + width + trailing <= style.ColumnLimit;
+    return output.size() - lineStart + 1 + *width + trailing <= style.ColumnLimit;
 }
 
 void FormatPrinter::visitCaseItemClause(const SyntaxNode& clause) {

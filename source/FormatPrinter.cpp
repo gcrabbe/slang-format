@@ -4,7 +4,9 @@
 #include "FormatPrinter.h"
 #include "TokenHelper.h"
 
+#include <algorithm>
 #include <cstddef>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -876,6 +878,40 @@ FormatPrinter::Result FormatPrinter::print(const SyntaxTree& tree) {
     stripTrailingSpaces();
     keepBlankAfterBackslash();
     return {.output = std::move(output), .lineMetadata = std::move(lineMetadata)};
+}
+
+std::optional<std::size_t> FormatPrinter::printedWidth(const SyntaxNode& node,
+                                                       bool skipLeadingTrivia) const {
+    // A node that contains a comment is not measured as a single line.
+    if (std::any_of(node.tokens_begin(), node.tokens_end(),
+                    [](Token tok) { return hasLeadingComment(tok); })) {
+        return std::nullopt;
+    }
+
+    FormatPrinter scratch(style);
+    scratch.sourceManager = sourceManager;
+    scratch.formatEnabled = formatEnabled;
+    scratch.bracketDepth = bracketDepth;
+
+    // A line break before the node is printed rather than taken as the start of the output.
+    scratch.atLineStart = false;
+    if (skipLeadingTrivia) {
+        scratch.triviaSkip = node.getFirstToken().trivia().size();
+    }
+
+    node.visit(scratch);
+
+    const std::string_view text = scratch.output;
+    const auto first = text.find_first_not_of(" \t");
+    if (first == std::string_view::npos || text.find('\n') != std::string_view::npos) {
+        return std::nullopt;
+    }
+
+    return trimmedSize(text) - first;
+}
+
+std::size_t FormatPrinter::bracedWidth(std::size_t width) const {
+    return std::string_view{" {}"}.size() + width + (style.SpacesInBraces ? 2 : 0);
 }
 
 bool FormatPrinter::shouldSpaceAroundOperator() const {

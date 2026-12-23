@@ -272,14 +272,23 @@ it on a line of its own at the indentation of the keyword.
 
 #### Line Breaking
 
-Two features consume `ColumnLimit` for layout decisions during the formatting
-pass: compaction of control statement bodies and wrapping of argument lists.
+Several features consume `ColumnLimit` for layout decisions during the
+formatting pass: compaction of control statement bodies, short constraint
+blocks and coverpoints, bin packing of function ports, and wrapping of argument
+lists.
+
+Each of them measures the code it places with `printedWidth()`, which prints a
+node with a scratch printer and returns its width, so the width counts the
+spaces the printer puts around operators and after commas. The printer decides
+spacing while emitting, so printing is its only spacing model; an estimate from
+the tokens alone would need a second one, and underestimated the width when it
+only counted the spaces that keep tokens apart. A node that contains a comment,
+or that the printer breaks across lines, has no width, so it is never placed on
+a single line.
 
 When `CompactControlStatements` is enabled, the formatter suppresses the
 statement break before a bare if/else body if the compacted line fits within
-`ColumnLimit`. The compaction check uses a `flatWidth()` helper that walks all
-tokens in the body subtree to estimate the flattened width; if any token carries
-comment or newline trivia, compaction is blocked for that branch.
+`ColumnLimit`.
 
 `AlignAfterOpenParen` wraps parenthesized argument lists that exceed the column
 limit. A shared `visitArgumentList()` helper handles all `ArgumentListSyntax`

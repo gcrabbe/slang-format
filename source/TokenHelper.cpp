@@ -12,7 +12,6 @@
 #include <slang/parsing/Token.h>
 #include <slang/parsing/TokenKind.h>
 #include <slang/syntax/SyntaxKind.h>
-#include <slang/syntax/SyntaxNode.h>
 #include <slang/text/CharInfo.h>
 #include <slang/util/Util.h>
 
@@ -205,37 +204,6 @@ bool needsSpaceBetween(TokenKind prev, TokenKind curr) {
     }
 
     return false;
-}
-
-size_t flatWidth(const SyntaxNode& node, bool ignoreNewlines) {
-    size_t width = 0;
-    char lastChar = 0;
-    auto prevKind = TokenKind::Unknown;
-    for (auto it = node.tokens_begin(); it != node.tokens_end(); ++it) {
-        auto tok = *it;
-        for (const auto& t : tok.trivia()) {
-            if (t.kind == TriviaKind::LineComment || t.kind == TriviaKind::BlockComment) {
-                return 0;
-            }
-            if (!ignoreNewlines && t.kind == TriviaKind::EndOfLine) {
-                return 0;
-            }
-        }
-
-        auto raw = tok.rawText();
-        if (raw.empty()) {
-            continue;
-        }
-
-        if ((lastChar != 0 && needsSeparator(lastChar, raw.front())) ||
-            needsSpaceBetween(prevKind, tok.kind)) {
-            width++;
-        }
-        width += raw.size();
-        lastChar = raw.back();
-        prevKind = tok.kind;
-    }
-    return width;
 }
 
 } // namespace slang::format

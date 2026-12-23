@@ -40,8 +40,4 @@ bool needsSpaceToKeepTokens(std::string_view prev, bool prevIsBasedValue, std::s
 /// Returns true if a space is required between tokens of kind @p prev and @p curr.
 bool needsSpaceBetween(slang::parsing::TokenKind prev, slang::parsing::TokenKind curr);
 
-/// Returns the width of @p node flattened onto one line, or 0 if it contains a comment, or a
-/// newline unless @p ignoreNewlines is true.
-size_t flatWidth(const slang::syntax::SyntaxNode& node, bool ignoreNewlines = false);
-
 } // namespace slang::format

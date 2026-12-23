@@ -30,6 +30,27 @@ TEST(AllowShortConstraintBlocksOnASingleLine, Disabled) {
     // clang-format on
 }
 
+TEST(AllowShortConstraintBlocksOnASingleLine, ExpandsMultilineItem) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        class foo;
+        constraint c {
+        a <
+        b; }
+        endclass
+    )"), style), dedent(R"(
+        class foo;
+          constraint c {
+            a <
+                b;
+          }
+        endclass
+    )"));
+    // clang-format on
+}
+
 TEST(AllowShortConstraintBlocksOnASingleLine, ExpandsMultipleItems) {
     auto style = getDefaultStyle();
     style.AllowShortConstraintBlocksOnASingleLine = true;
@@ -45,6 +66,42 @@ TEST(AllowShortConstraintBlocksOnASingleLine, ExpandsMultipleItems) {
             len inside {[1:16]};
             data.size() == len;
           }
+        endclass
+    )"));
+    // clang-format on
+}
+
+TEST(AllowShortConstraintBlocksOnASingleLine, ExpandsOverColumnLimit) {
+    auto style = getDefaultStyle();
+    style.ColumnLimit = 40; // NOLINT
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        class foo;
+        constraint c { aaaaaaaaaaaaaaaaaaaaaaa; }
+        endclass
+    )"), style), dedent(R"(
+        class foo;
+          constraint c {
+            aaaaaaaaaaaaaaaaaaaaaaa;
+          }
+        endclass
+    )"));
+    // clang-format on
+}
+
+TEST(AllowShortConstraintBlocksOnASingleLine, JoinsAtColumnLimit) {
+    auto style = getDefaultStyle();
+    style.ColumnLimit = 40; // NOLINT
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        class foo;
+        constraint c { aaaaaaaaaaaaaaaaaaaaaa; }
+        endclass
+    )"), style), dedent(R"(
+        class foo;
+          constraint c {aaaaaaaaaaaaaaaaaaaaaa;}
         endclass
     )"));
     // clang-format on
@@ -142,6 +199,28 @@ TEST(AllowShortConstraintBlocksOnASingleLine, RandomizeWithSingleItem) {
     // clang-format on
 }
 
+TEST(AllowShortConstraintBlocksOnASingleLine, SpacesInBracesAtColumnLimit) {
+    auto style = getDefaultStyle();
+    style.ColumnLimit = 40; // NOLINT
+    style.SpacesInBraces = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        class foo;
+        constraint c { aaaaaaaaaaaaaaaaaaaa; }
+        constraint d { aaaaaaaaaaaaaaaaaaaaa; }
+        endclass
+    )"), style), dedent(R"(
+        class foo;
+          constraint c { aaaaaaaaaaaaaaaaaaaa; }
+          constraint d {
+            aaaaaaaaaaaaaaaaaaaaa;
+          }
+        endclass
+    )"));
+    // clang-format on
+}
+
 TEST(AllowShortCoverpointsOnASingleLine, Disabled) {
     auto style = getDefaultStyle();
     style.AllowShortCoverpointsOnASingleLine = false;
@@ -158,6 +237,54 @@ TEST(AllowShortCoverpointsOnASingleLine, Disabled) {
           covergroup cg;
             cp_addr: coverpoint addr {
               option.auto_bin_max = 8;
+            }
+          endgroup
+        endclass
+    )"));
+    // clang-format on
+}
+
+TEST(AllowShortCoverpointsOnASingleLine, ExpandsMultilineMember) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        class foo;
+        covergroup cg;
+        cp: coverpoint x {
+        bins b = {1,
+        2}; }
+        endgroup
+        endclass
+    )"), style), dedent(R"(
+        class foo;
+          covergroup cg;
+            cp: coverpoint x {
+              bins b = {1,
+                  2};
+            }
+          endgroup
+        endclass
+    )"));
+    // clang-format on
+}
+
+TEST(AllowShortCoverpointsOnASingleLine, ExpandsOverColumnLimit) {
+    auto style = getDefaultStyle();
+    style.ColumnLimit = 40; // NOLINT
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        class foo;
+        covergroup cg;
+        cp: coverpoint xxxxx { bins bb = {1}; }
+        endgroup
+        endclass
+    )"), style), dedent(R"(
+        class foo;
+          covergroup cg;
+            cp: coverpoint xxxxx {
+              bins bb = {1};
             }
           endgroup
         endclass

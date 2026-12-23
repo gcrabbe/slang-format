@@ -222,6 +222,24 @@ TEST(AlignAfterOpenParen, AlignNestedCalls) {
     // clang-format on
 }
 
+TEST(AlignAfterOpenParen, AlignOperatorSpaces) {
+    auto style = getDefaultStyle();
+    style.ColumnLimit = 40; // NOLINT
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial x = foo(aaaa + bbbb, cccc + dddd);
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial x = foo(aaaa + bbbb,
+                          cccc + dddd);
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(AlignAfterOpenParen, AlignSingleArgument) {
     auto style = getDefaultStyle();
     style.AlignAfterOpenParen = ParenAlignmentStyle::Align;

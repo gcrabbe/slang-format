@@ -238,6 +238,17 @@ private:
     /// statement.
     [[nodiscard]] bool shouldBreakConditionalBody(const slang::syntax::SyntaxNode& body) const;
 
+    /// Returns the width of @p node as printed on its own, or std::nullopt if it contains a comment
+    /// or the printer breaks it across lines. The node is printed by a scratch printer, so the
+    /// width counts the spacing the printer applies.
+    /// If @p skipLeadingTrivia is true, the line break before the node is not printed.
+    [[nodiscard]] std::optional<std::size_t> printedWidth(const slang::syntax::SyntaxNode& node,
+                                                          bool skipLeadingTrivia = false) const;
+
+    /// Returns the width of @p width columns of content placed between braces after the current
+    /// line: a space, the braces, and the spaces SpacesInBraces puts inside them.
+    [[nodiscard]] std::size_t bracedWidth(std::size_t width) const;
+
     /// Returns true if a conditional body, followed by @p trailing columns, fits on the current
     /// line with compaction enabled.
     [[nodiscard]] bool shouldCompactConditionalBody(const slang::syntax::SyntaxNode& body,
@@ -451,10 +462,6 @@ private:
     void visitDeclarators(
         const slang::syntax::SeparatedSyntaxList<slang::syntax::DeclaratorSyntax>& list);
 
-    /// Returns the flat width of an argument list.
-    [[nodiscard]] static size_t argumentListFlatWidth(
-        const slang::syntax::SeparatedSyntaxList<slang::syntax::ArgumentSyntax>& params);
-
     /// Visits an argument list with optional wrapping.
     void visitArgumentList(const slang::syntax::ArgumentListSyntax& argList);
 
@@ -530,15 +537,14 @@ private:
                 return false;
             }
 
-            const auto w = flatWidth(*member, true);
-            if (w == 0) {
+            const auto w = printedWidth(*member, true);
+            if (!w) {
                 return false;
             }
-            totalWidth += (totalWidth > 0 ? 1 : 0) + w;
+            totalWidth += (totalWidth > 0 ? 1 : 0) + *w;
         }
 
-        const auto currentCol = output.size() - lineStart;
-        const auto needed = currentCol + 1 + totalWidth + 1;
+        const auto needed = output.size() - lineStart + bracedWidth(totalWidth);
         return style.ColumnLimit == 0 || needed <= style.ColumnLimit;
     }
 

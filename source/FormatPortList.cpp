@@ -212,7 +212,7 @@ void FormatPrinter::emitBinPackedWrapped(const SeparatedSyntaxList<FunctionPortB
     for (const auto& elem : ports.elems()) {
         if (elem.isNode()) {
             const auto colBefore = output.size() - lineStart;
-            const auto w = flatWidth(*elem.node());
+            const auto w = printedWidth(*elem.node(), true).value_or(0);
             if (colBefore > 0 && limit > 0 && colBefore + w + 2 > limit) {
                 forceNewline();
             }
