@@ -447,8 +447,9 @@ nested style options.
 Type: `bool`
 
 If `true`, constraint blocks with a single item are joined onto one line when
-the result fits within [ColumnLimit](#columnlimit). Multi-item constraint blocks
-are always expanded. This option also applies to `randomize() with` blocks.
+the result fits within [ColumnLimit](#columnlimit), and empty constraint blocks
+are printed as `{}`. Multi-item constraint blocks are always expanded. This
+option also applies to `randomize() with` blocks.
 
 Example output:
 

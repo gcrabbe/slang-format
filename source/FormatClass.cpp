@@ -91,6 +91,15 @@ void FormatPrinter::handle(const ClassDeclarationSyntax& c) {
 void FormatPrinter::handle(const ConstraintBlockSyntax& b) {
     const auto itemCount = b.items.size();
 
+    // An empty block is `{}`, as for an empty coverpoint.
+    if (formatEnabled && style.AllowShortConstraintBlocksOnASingleLine && itemCount == 0 &&
+        hasOnlyBlankTrivia(b.closeBrace)) {
+        emitToken(b.openBrace);
+        triviaSkip = b.closeBrace.trivia().size();
+        emitToken(b.closeBrace);
+        return;
+    }
+
     // The trivia before the item and the closing brace is skipped, so it must hold nothing to keep.
     if (formatEnabled && style.AllowShortConstraintBlocksOnASingleLine && itemCount == 1 &&
         !hasExpandingBlock(*b.items[0]) && hasOnlyBlankTrivia(b.items[0]->getFirstToken()) &&

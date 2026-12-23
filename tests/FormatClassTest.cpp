@@ -107,6 +107,29 @@ TEST(AllowShortConstraintBlocksOnASingleLine, JoinsAtColumnLimit) {
     // clang-format on
 }
 
+TEST(AllowShortConstraintBlocksOnASingleLine, JoinsEmptyBlock) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        class c;
+        constraint k { }
+        function void f();
+        void'(randomize() with {
+        });
+        endfunction
+        endclass
+    )"), style), dedent(R"(
+        class c;
+          constraint k {}
+          function void f();
+            void'(randomize() with {});
+          endfunction
+        endclass
+    )"));
+    // clang-format on
+}
+
 TEST(AllowShortConstraintBlocksOnASingleLine, JoinsSingleItem) {
     auto style = getDefaultStyle();
     style.AllowShortConstraintBlocksOnASingleLine = true;
@@ -139,6 +162,26 @@ TEST(AllowShortConstraintBlocksOnASingleLine, KeepsCommentBeforeCloseBrace) {
         class foo;
           constraint c {
             a < b;  // y
+          }
+        endclass
+    )"));
+    // clang-format on
+}
+
+TEST(AllowShortConstraintBlocksOnASingleLine, KeepsCommentInEmptyBlock) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        class c;
+        constraint k {
+        // c
+        }
+        endclass
+    )"), style), dedent(R"(
+        class c;
+          constraint k {
+            // c
           }
         endclass
     )"));
