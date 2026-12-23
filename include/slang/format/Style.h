@@ -210,8 +210,18 @@ struct SLANG_FORMAT_EXPORT Style {
     /// If true, inserts a newline after begin statements.
     bool BreakAfterBegin;
 
+    /// Controls the line break between an if or else and its body.
+    BodyBreakStyle BreakAfterIf;
+
     /// Controls the line break between an initial or final procedure's header and its body.
     BodyBreakStyle BreakAfterInitial;
+
+    /// Controls the line break between a loop's header (for, foreach, forever, repeat, while, or
+    /// do) and its body.
+    BodyBreakStyle BreakAfterLoop;
+
+    /// Controls the line break between a timing control or wait condition and its statement.
+    BodyBreakStyle BreakAfterTimingControl;
 
     /// Controls insertion of a newline before always statements.
     BlockBreakStyle BreakBeforeAlways;

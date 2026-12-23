@@ -170,7 +170,6 @@ TEST(BreakAfterAlways, IfNeededBlock) {
 TEST(BreakAfterAlways, IfNeededConditional) {
     auto style = getDefaultStyle();
     style.BreakAfterAlways = BodyBreakStyle::IfNeeded;
-    style.CompactControlStatements = false;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -180,10 +179,8 @@ TEST(BreakAfterAlways, IfNeededConditional) {
     )"), style), dedent(R"(
         module foo;
           always @(posedge clk_i)
-            if (!enable_i)
-              state_cs <= STATE_RESET;
-            else
-              state_cs <= state_ns;
+            if (!enable_i) state_cs <= STATE_RESET;
+            else state_cs <= state_ns;
         endmodule
     )"));
     // clang-format on
@@ -413,6 +410,7 @@ TEST(BreakAfterAlways, IfNeededNestedControl) {
 TEST(BreakAfterAlways, IfNeededNestedControlNotCompacted) {
     auto style = getDefaultStyle();
     style.CompactControlStatements = false;
+    style.BreakAfterIf = BodyBreakStyle::Preserve;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -895,7 +893,6 @@ TEST(BreakBeforeAlways, OnlyMultilineBlock) {
 TEST(BreakBeforeAlways, OnlyMultilineConditional) {
     auto style = getDefaultStyle();
     style.BreakBeforeAlways = BlockBreakStyle::OnlyMultiline;
-    style.CompactControlStatements = false;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -908,10 +905,8 @@ TEST(BreakBeforeAlways, OnlyMultilineConditional) {
           assign x = 1;
 
           always @(posedge clk_i)
-            if (!enable_i)
-              state_cs <= STATE_RESET;
-            else
-              state_cs <= state_ns;
+            if (!enable_i) state_cs <= STATE_RESET;
+            else state_cs <= state_ns;
         endmodule
     )"));
     // clang-format on

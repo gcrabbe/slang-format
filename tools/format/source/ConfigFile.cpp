@@ -564,8 +564,13 @@ std::string dumpConfig(const Style& style) {
         << std::string{toString(style.BreakAfterAlways)};
     out << YAML::Key << "BreakAfterAssertionLabel" << YAML::Value << style.BreakAfterAssertionLabel;
     out << YAML::Key << "BreakAfterBegin" << YAML::Value << style.BreakAfterBegin;
+    out << YAML::Key << "BreakAfterIf" << YAML::Value << std::string{toString(style.BreakAfterIf)};
     out << YAML::Key << "BreakAfterInitial" << YAML::Value
         << std::string{toString(style.BreakAfterInitial)};
+    out << YAML::Key << "BreakAfterLoop" << YAML::Value
+        << std::string{toString(style.BreakAfterLoop)};
+    out << YAML::Key << "BreakAfterTimingControl" << YAML::Value
+        << std::string{toString(style.BreakAfterTimingControl)};
     out << YAML::Key << "BreakBeforeAlways" << YAML::Value
         << std::string{toString(style.BreakBeforeAlways)};
     out << YAML::Key << "BreakBeforeBegin" << YAML::Value
@@ -673,7 +678,10 @@ void parseConfig(const YAML::Node& document, Style& style) {
     parseEnum(node, "BreakAfterAlways", style.BreakAfterAlways, AllBodyBreakStyles);
     parseBool(node, "BreakAfterAssertionLabel", style.BreakAfterAssertionLabel);
     parseBool(node, "BreakAfterBegin", style.BreakAfterBegin);
+    parseEnum(node, "BreakAfterIf", style.BreakAfterIf, AllBodyBreakStyles);
     parseEnum(node, "BreakAfterInitial", style.BreakAfterInitial, AllBodyBreakStyles);
+    parseEnum(node, "BreakAfterLoop", style.BreakAfterLoop, AllBodyBreakStyles);
+    parseEnum(node, "BreakAfterTimingControl", style.BreakAfterTimingControl, AllBodyBreakStyles);
     parseEnum(node, "BreakBeforeAlways", style.BreakBeforeAlways, AllBlockBreakStyles);
     parseEnum(node, "BreakBeforeBegin", style.BreakBeforeBegin, AllKeywordBreakStyles);
     parseEnum(node, "BreakBeforeElse", style.BreakBeforeElse, AllKeywordBreakStyles);

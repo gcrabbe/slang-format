@@ -175,7 +175,10 @@ TEST(DumpConfig, DefaultStyle) {
         BreakAfterAlways: IfNeeded
         BreakAfterAssertionLabel: true
         BreakAfterBegin: true
+        BreakAfterIf: IfNeeded
         BreakAfterInitial: IfNeeded
+        BreakAfterLoop: IfNeeded
+        BreakAfterTimingControl: IfNeeded
         BreakBeforeAlways: Never
         BreakBeforeBegin: Preserve
         BreakBeforeElse: Preserve
@@ -262,7 +265,10 @@ TEST(DumpConfig, RoundTrip) {
     original.BinPackParameters = false;
     original.BreakAfterAlways = BodyBreakStyle::Never;
     original.BreakAfterBegin = false;
+    original.BreakAfterIf = BodyBreakStyle::Always;
     original.BreakAfterInitial = BodyBreakStyle::Always;
+    original.BreakAfterLoop = BodyBreakStyle::Preserve;
+    original.BreakAfterTimingControl = BodyBreakStyle::Never;
     original.BreakBeforeAlways = BlockBreakStyle::Never;
     original.BreakBeforeBegin = KeywordBreakStyle::Attach;
     original.BreakBeforeElse = KeywordBreakStyle::Break;
@@ -598,6 +604,22 @@ TEST(ParseConfig, BreakAfterBegin) {
     EXPECT_FALSE(style.BreakAfterBegin);
 }
 
+TEST(ParseConfig, BreakAfterIf) {
+    auto style = getDefaultStyle();
+
+    parseConfig(YAML::Load("BreakAfterIf: Always"), style);
+    EXPECT_EQ(style.BreakAfterIf, BodyBreakStyle::Always);
+
+    parseConfig(YAML::Load("BreakAfterIf: IfNeeded"), style);
+    EXPECT_EQ(style.BreakAfterIf, BodyBreakStyle::IfNeeded);
+
+    parseConfig(YAML::Load("BreakAfterIf: Never"), style);
+    EXPECT_EQ(style.BreakAfterIf, BodyBreakStyle::Never);
+
+    parseConfig(YAML::Load("BreakAfterIf: Preserve"), style);
+    EXPECT_EQ(style.BreakAfterIf, BodyBreakStyle::Preserve);
+}
+
 TEST(ParseConfig, BreakAfterInitial) {
     auto style = getDefaultStyle();
 
@@ -612,6 +634,38 @@ TEST(ParseConfig, BreakAfterInitial) {
 
     parseConfig(YAML::Load("BreakAfterInitial: Preserve"), style);
     EXPECT_EQ(style.BreakAfterInitial, BodyBreakStyle::Preserve);
+}
+
+TEST(ParseConfig, BreakAfterLoop) {
+    auto style = getDefaultStyle();
+
+    parseConfig(YAML::Load("BreakAfterLoop: Always"), style);
+    EXPECT_EQ(style.BreakAfterLoop, BodyBreakStyle::Always);
+
+    parseConfig(YAML::Load("BreakAfterLoop: IfNeeded"), style);
+    EXPECT_EQ(style.BreakAfterLoop, BodyBreakStyle::IfNeeded);
+
+    parseConfig(YAML::Load("BreakAfterLoop: Never"), style);
+    EXPECT_EQ(style.BreakAfterLoop, BodyBreakStyle::Never);
+
+    parseConfig(YAML::Load("BreakAfterLoop: Preserve"), style);
+    EXPECT_EQ(style.BreakAfterLoop, BodyBreakStyle::Preserve);
+}
+
+TEST(ParseConfig, BreakAfterTimingControl) {
+    auto style = getDefaultStyle();
+
+    parseConfig(YAML::Load("BreakAfterTimingControl: Always"), style);
+    EXPECT_EQ(style.BreakAfterTimingControl, BodyBreakStyle::Always);
+
+    parseConfig(YAML::Load("BreakAfterTimingControl: IfNeeded"), style);
+    EXPECT_EQ(style.BreakAfterTimingControl, BodyBreakStyle::IfNeeded);
+
+    parseConfig(YAML::Load("BreakAfterTimingControl: Never"), style);
+    EXPECT_EQ(style.BreakAfterTimingControl, BodyBreakStyle::Never);
+
+    parseConfig(YAML::Load("BreakAfterTimingControl: Preserve"), style);
+    EXPECT_EQ(style.BreakAfterTimingControl, BodyBreakStyle::Preserve);
 }
 
 TEST(ParseConfig, BreakBeforeAlways) {

@@ -27,10 +27,9 @@ namespace slang::format {
 
 /// Defines when a line break is inserted between a header and its body.
 enum class BodyBreak {
-    Never,    ///< No line break is inserted.
-    Always,   ///< A line break is always inserted.
-    IfNeeded, ///< A line break is inserted unless the body fits on the header's line.
-    IfCompact ///< A line break is inserted unless CompactControlStatements compacts the body.
+    Never,   ///< No line break is inserted.
+    Always,  ///< A line break is always inserted.
+    IfNeeded ///< A line break is inserted unless the body fits on the header's line.
 };
 
 /// Describes how a body is placed after its header.
@@ -263,9 +262,14 @@ private:
     [[nodiscard]] static bool isBareBody(const slang::syntax::SyntaxNode& body);
 
     /// Returns how a control statement body @p body, followed by @p trailing columns, is placed
-    /// after its header.
-    [[nodiscard]] BodyPlacement controlBodyPlacement(const slang::syntax::SyntaxNode& body,
+    /// after its header according to @p brkStyle.
+    [[nodiscard]] BodyPlacement controlBodyPlacement(BodyBreakStyle brkStyle,
+                                                     const slang::syntax::SyntaxNode& body,
                                                      std::size_t trailing = 0) const;
+
+    /// Returns how the body @p body of a timing control or wait statement is placed after its
+    /// header.
+    [[nodiscard]] BodyPlacement timingBodyPlacement(const slang::syntax::SyntaxNode& body) const;
 
     /// Returns true if @p body, printed on one line, fits on the current line after the header,
     /// followed by @p trailing columns.
@@ -291,11 +295,6 @@ private:
     /// Returns the width of @p width columns of content placed between braces after the current
     /// line: a space, the braces, and the spaces SpacesInBraces puts inside them.
     [[nodiscard]] std::size_t bracedWidth(std::size_t width) const;
-
-    /// Returns true if a conditional body, followed by @p trailing columns, fits on the current
-    /// line with compaction enabled.
-    [[nodiscard]] bool shouldCompactConditionalBody(const slang::syntax::SyntaxNode& body,
-                                                    std::size_t trailing = 0) const;
 
     /// Returns true if adjacent time-units declarations should be compacted.
     [[nodiscard]] bool shouldCompactTimeUnits(const slang::syntax::MemberSyntax* prev,

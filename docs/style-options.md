@@ -639,6 +639,53 @@ always_comb begin
 end
 ```
 
+### BreakAfterIf
+
+Type: [BodyBreakStyle](@ref slang::format::BodyBreakStyle)
+
+Controls the line break between the header of an `if` or an `else` and its
+statement. A statement that is a block is placed by
+[BreakBeforeBegin](#breakbeforebegin) instead, and an empty statement stays on
+the line of the header. The line break is kept when a comment or a preprocessor
+directive precedes the statement.
+
+Possible values:
+
+- `Always` Always start the statement on a new line.
+
+  ```sv
+  // BreakAfterIf: Always
+  if (index > 0)
+     if (rega > regb)
+        result = rega;
+     else
+        result = regb;
+  ```
+
+- `IfNeeded` Place the statement on the line of the header if it can be
+  printed on one line and fits within [ColumnLimit](#columnlimit); otherwise,
+  start it on a new line.
+
+  ```sv
+  // BreakAfterIf: IfNeeded
+  if (index > 0)
+     if (rega > regb) result = rega;
+     else result = regb;
+  ```
+
+- `Never` Always place the statement on the line of the header, even if it
+  does not fit within [ColumnLimit](#columnlimit) or spans multiple lines.
+
+  ```sv
+  // BreakAfterIf: Never
+  if (index > 0) if (rega > regb) result = rega;
+     else result = regb;
+  ```
+
+- `Preserve` Line breaks before the statement are left as-is, except as
+  required by [CompactControlStatements](#compactcontrolstatements) and
+  [OneStatementPerLine](#onestatementperline).
+
 ### BreakAfterInitial
 
 Type: [BodyBreakStyle](@ref slang::format::BodyBreakStyle)
@@ -650,6 +697,33 @@ procedure and its statement, as [BreakAfterAlways](#breakafteralways) does for
 Possible values:
 
 See [BreakAfterAlways](#breakafteralways) for shared possible values.
+
+### BreakAfterLoop
+
+Type: [BodyBreakStyle](@ref slang::format::BodyBreakStyle)
+
+Controls the line break between the header of a `for`, `foreach`, `forever`,
+`repeat`, `while`, or `do` loop and its statement, as
+[BreakAfterIf](#breakafterif) does for `if` statements. When the statement of a
+`do` loop is placed on the line of the `do`, the `while` condition is placed on
+the same line, unless the value is `Preserve`; the condition has to fit within
+[ColumnLimit](#columnlimit) as well.
+
+Possible values:
+
+See [BreakAfterIf](#breakafterif) for shared possible values.
+
+### BreakAfterTimingControl
+
+Type: [BodyBreakStyle](@ref slang::format::BodyBreakStyle)
+
+Controls the line break between a delay control, an event control, or a `wait`
+condition and its statement, as [BreakAfterIf](#breakafterif) does for `if`
+statements. With `Preserve`, the statement is placed as written.
+
+Possible values:
+
+See [BreakAfterIf](#breakafterif) for shared possible values.
 
 ### BreakBeforeAlways
 
@@ -825,7 +899,9 @@ Type: `bool`
 If `true`, compact conditional statements onto the same line as the keyword when
 the resulting line fits within [ColumnLimit](#columnlimit). Only applies to
 simple statements (i.e. those without `begin`/`end` blocks). Requires
-[OneStatementPerLine](#onestatementperline) to be enabled.
+[OneStatementPerLine](#onestatementperline) to be enabled. Applies to `if` and
+`else` statements when [BreakAfterIf](#breakafterif) is `Preserve`, and to loops
+when [BreakAfterLoop](#breakafterloop) is `Preserve`.
 
 Example output:
 

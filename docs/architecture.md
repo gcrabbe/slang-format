@@ -308,20 +308,28 @@ breaks between the if body and the else keyword.
 Every header followed by a body places the line break before the body through
 `placeBody()`: a procedure keyword, a control statement, a `wait` or timing
 control, a case item label, an assertion label or action, and a generate
-construct. A `BodyPlacement` states when a break is inserted (`Never`, `Always`,
-`IfNeeded`, or `IfCompact`) and whether a line break in the source may be
-removed. Breaks are inserted with `breakBefore()` and removed with
-`joinBefore()`, so comments, directives, format-off regions, and macro
-expansions are handled alike in every context. Blocks are placed by
-`BreakBeforeBegin` instead, as clang-format places braces separately from short
-bodies.
+construct. A `BodyPlacement` states when a break is inserted (`Never`,
+`Always`, or `IfNeeded`) and whether a line break in the source may be removed.
+Breaks are inserted with `breakBefore()` and removed with `joinBefore()`, so
+comments, directives, format-off regions, and macro expansions are handled
+alike in every context. Blocks are placed by `BreakBeforeBegin` instead, as
+clang-format places braces separately from short bodies.
 
-Each context derives its placement from its options. `BreakAfterAlways` and
-`BreakAfterInitial` map their values directly, with joining allowed for
-`IfNeeded` and `Never`, and also join a timing control to the procedure keyword,
-since it is part of the header. `BreakAfterAssertionLabel` gives `Always`, and
-`OneStatementPerLine` gives `Always` for a bare control statement body, or
-`IfCompact` with `CompactControlStatements`.
+Each context derives its placement from its options. `BreakAfterAlways`,
+`BreakAfterInitial`, `BreakAfterIf`, `BreakAfterLoop`, and
+`BreakAfterTimingControl` map their values directly, with joining allowed for
+`IfNeeded` and `Never`. The procedure options also join a timing control to the
+procedure keyword, since it is part of the header, and `BreakAfterLoop` joins
+the `while` of a `do` loop to a joined body. With `Preserve`, the control
+statement options fall back to the earlier options: `OneStatementPerLine` gives
+`Always` for a bare body, or `IfNeeded` without joining with
+`CompactControlStatements`, which keeps a body that the source places on the
+header's line if it fits. `BreakAfterAssertionLabel` gives `Always`.
+
+Control statements have three options rather than one, although they share
+their handling: `if` and loop bodies are separate options in clang-format
+(`AllowShortIfStatementsOnASingleLine` and `AllowShortLoopsOnASingleLine`), so
+merging them would make a later split a breaking change.
 
 `IfNeeded` breaks before a body unless `fitsOnHeaderLine()` holds: the body,
 printed on its own by a scratch printer (`printedWidth()`) without the line
@@ -330,10 +338,7 @@ break before it, is a single line that fits after the header within
 every reason the body spans lines: an `else`, case items, a nested block, a
 nested body that its own options break, a line break kept from the source, or a
 token that spans lines, such as a triple-quoted string. A body that contains a
-comment is never placed on one line. `IfCompact` makes the same measurement
-from the compaction check, which still requires the body to start on the
-header's line in the source; it is merged into `IfNeeded` when control
-statements get their own placement options.
+comment is never placed on one line.
 
 #### Uniform Layout Rules
 

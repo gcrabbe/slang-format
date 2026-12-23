@@ -736,6 +736,10 @@ void FormatPrinter::joinBefore(Token tok) {
 
     triviaSkip = tok.trivia().size();
 
+    // The skipped line break would have dropped the spacing deferred after the previous token (as
+    // after the `;` of a `do` body), and this function places the space itself.
+    after = {};
+
     // The spacing an option requested for the token applies now that it no longer starts a line.
     const auto skipped = std::exchange(skippedSpacing, std::nullopt);
     if (!skipped || skipped->location != tok.location()) {
@@ -781,9 +785,6 @@ bool FormatPrinter::placeBody(const SyntaxNode& body, Token firstToken, BodyPlac
             break;
         case BodyBreak::IfNeeded:
             wantBreak = !fitsOnHeaderLine(body, placement.trailing);
-            break;
-        case BodyBreak::IfCompact:
-            wantBreak = !shouldCompactConditionalBody(body, placement.trailing);
             break;
     }
 

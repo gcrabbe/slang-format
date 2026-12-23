@@ -386,9 +386,7 @@ TEST(InsertBeginEnd, ControlStatementsDisabled) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always_comb
-            if (a)
-              x = 1;
+          always_comb if (a) x = 1;
         endmodule
     )"));
     // clang-format on
@@ -435,9 +433,7 @@ TEST(InsertBeginEnd, Disabled) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always_comb
-            if (a)
-              x = 1;
+          always_comb if (a) x = 1;
         endmodule
     )"));
     // clang-format on

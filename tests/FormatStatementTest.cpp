@@ -233,6 +233,725 @@ TEST(BreakAfterBegin, PreservesNewlines) {
     // clang-format on
 }
 
+TEST(BreakAfterIf, Always) {
+    auto style = getDefaultStyle();
+    style.BreakAfterIf = BodyBreakStyle::Always;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a) x = 1;
+        else x = 2;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a)
+              x = 1;
+            else
+              x = 2;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, IfNeeded) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a)
+        x = 1;
+        else if (b)
+        x = 2;
+        else
+        x = 3;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a) x = 1;
+            else if (b) x = 2;
+            else x = 3;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, IfNeededExceedsColumnLimit) {
+    auto style = getDefaultStyle();
+    style.ColumnLimit = 40; // NOLINT
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a) x = bbbbbbbbbbbbbbbbbbbb + cccccccccc;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a)
+              x = bbbbbbbbbbbbbbbbbbbb + cccccccccc;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, IfNeededKeepsBlock) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a)
+        begin
+        x = 1;
+        end
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a)
+            begin
+              x = 1;
+            end
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, IfNeededKeepsComment) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a) // c
+        x = 1;
+        if (b)
+        // d
+        x = 2;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a)  // c
+              x = 1;
+            if (b)
+              // d
+              x = 2;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, IfNeededKeepsCommentInBody) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a)
+        x = 1; // c
+        if (b)
+        x = /* d */ 2;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a) x = 1;  // c
+            if (b)
+              x = /* d */ 2;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, IfNeededKeepsDirective) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a)
+        `ifdef A
+        x = 1;
+        `else
+        x = 2;
+        `endif
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a)
+        `ifdef A
+              x = 1;
+        `else
+              x = 2;
+        `endif
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, IfNeededKeepsFormatOff) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a)
+        // slang-format off
+        x   =   1;
+        // slang-format on
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a)
+              // slang-format off
+        x   =   1;
+        // slang-format on
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, IfNeededKeepsMacro) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        `define SET x = 1;
+        module foo;
+        initial begin
+        if (a)
+        `SET
+        end
+        endmodule
+    )"), style), dedent(R"(
+        `define SET x = 1;
+        module foo;
+          initial begin
+            if (a)
+              `SET
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, IfNeededNested) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a)
+        if (b)
+        x = 1;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a) if (b) x = 1;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, InsertBeginEnd) {
+    auto style = getDefaultStyle();
+    style.InsertBeginEnd.ControlStatements = true;
+    style.InsertBeginEnd.Enabled = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a)
+        x = 1;
+        else
+        x = 2;
+        if (b) y = 1;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a) begin
+              x = 1;
+            end
+            else begin
+              x = 2;
+            end
+            if (b) begin
+              y = 1;
+            end
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, Never) {
+    auto style = getDefaultStyle();
+    style.BreakAfterIf = BodyBreakStyle::Never;
+    style.ColumnLimit = 40; // NOLINT
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a)
+        x = 1;
+        if (a)
+        x = bbbbbbbbbbbbbbbbbbbb + cccccccccc;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a) x = 1;
+            if (a) x = bbbbbbbbbbbbbbbbbbbb + cccccccccc;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, Preserve) {
+    auto style = getDefaultStyle();
+    style.BreakAfterIf = BodyBreakStyle::Preserve;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (a)
+        x = 1;
+        if (b) y = 1;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (a)
+              x = 1;
+            if (b) y = 1;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterLoop, Always) {
+    auto style = getDefaultStyle();
+    style.BreakAfterLoop = BodyBreakStyle::Always;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        for (int i = 0; i < 4; i++) x = i;
+        do x++; while (x < 3);
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            for (int i = 0; i < 4; i++)
+              x = i;
+            do
+              x++;
+            while (x < 3);
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterLoop, IfNeeded) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        for (int i = 0; i < 4; i++)
+        x = i;
+        foreach (q[i])
+        q[i] = 0;
+        forever
+        #1 t = ~t;
+        repeat (3)
+        x++;
+        while (c)
+        c--;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            for (int i = 0; i < 4; i++) x = i;
+            foreach (q[i]) q[i] = 0;
+            forever #1 t = ~t;
+            repeat (3) x++;
+            while (c) c--;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterLoop, IfNeededDo) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        do
+        x++;
+        while (x < 3);
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            do x++; while (x < 3);
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterLoop, IfNeededDoExceedsColumnLimit) {
+    auto style = getDefaultStyle();
+    style.ColumnLimit = 40; // NOLINT
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        do
+        xxxxxxxxxxxxxxx++;
+        while (xxxxxxxxxxxxxxx < 3);
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            do
+              xxxxxxxxxxxxxxx++;
+            while (xxxxxxxxxxxxxxx < 3);
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterLoop, IfNeededEmptyBody) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        repeat (3)
+        @(posedge clk);
+        while (c);
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            repeat (3) @(posedge clk);
+            while (c);
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterLoop, IfNeededExceedsColumnLimit) {
+    auto style = getDefaultStyle();
+    style.ColumnLimit = 40; // NOLINT
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        for (int i = 0; i < 4; i++)
+        xxxxxxxxx = i;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            for (int i = 0; i < 4; i++)
+              xxxxxxxxx = i;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterLoop, Never) {
+    auto style = getDefaultStyle();
+    style.BreakAfterLoop = BodyBreakStyle::Never;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        while (c)
+        c--;
+        do
+        x++;
+        while (x < 3);
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            while (c) c--;
+            do x++; while (x < 3);
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterLoop, Preserve) {
+    auto style = getDefaultStyle();
+    style.BreakAfterLoop = BodyBreakStyle::Preserve;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        while (c)
+        c--;
+        do
+        x++;
+        while (x < 3);
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            while (c)
+              c--;
+            do
+              x++;
+            while (x < 3);
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterTimingControl, Always) {
+    auto style = getDefaultStyle();
+    style.BreakAfterTimingControl = BodyBreakStyle::Always;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        @(posedge clk) x = 1;
+        #5 y = 1;
+        wait (f) z = 1;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            @(posedge clk)
+              x = 1;
+            #5
+              y = 1;
+            wait (f)
+              z = 1;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterTimingControl, IfNeeded) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        @(posedge clk)
+        x = 1;
+        #5
+        y = 1;
+        wait (f)
+        z = 1;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            @(posedge clk) x = 1;
+            #5 y = 1;
+            wait (f) z = 1;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterTimingControl, IfNeededEmptyBody) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        @(posedge clk);
+        wait (f);
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            @(posedge clk);
+            wait (f);
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterTimingControl, IfNeededExceedsColumnLimit) {
+    auto style = getDefaultStyle();
+    style.ColumnLimit = 40; // NOLINT
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        @(posedge clk)
+        xxxxxxxxxxxxxx = yyyyyyyyyy;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            @(posedge clk)
+              xxxxxxxxxxxxxx = yyyyyyyyyy;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterTimingControl, IfNeededKeepsComment) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        @(posedge clk) // c
+        x = 1;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            @(posedge clk)  // c
+              x = 1;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterTimingControl, Never) {
+    auto style = getDefaultStyle();
+    style.BreakAfterTimingControl = BodyBreakStyle::Never;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        @(posedge clk)
+        x = 1;
+        wait (f)
+        z = 1;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            @(posedge clk) x = 1;
+            wait (f) z = 1;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterTimingControl, Preserve) {
+    auto style = getDefaultStyle();
+    style.BreakAfterTimingControl = BodyBreakStyle::Preserve;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        @(posedge clk)
+        x = 1;
+        #5 y = 1;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            @(posedge clk)
+              x = 1;
+            #5 y = 1;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(BreakBeforeBegin, AttachAfterCaseItem) {
     auto style = getDefaultStyle();
     style.BreakBeforeBegin = KeywordBreakStyle::Attach;
@@ -1249,6 +1968,7 @@ TEST(CompactControlStatements, BlockBodies) {
 TEST(CompactControlStatements, Disabled) {
     auto style = getDefaultStyle();
     style.CompactControlStatements = false;
+    style.BreakAfterIf = BodyBreakStyle::Preserve;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -1270,6 +1990,7 @@ TEST(CompactControlStatements, Disabled) {
 TEST(CompactControlStatements, Do) {
     auto style = getDefaultStyle();
     style.CompactControlStatements = true;
+    style.BreakAfterLoop = BodyBreakStyle::Preserve;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -1505,6 +2226,7 @@ TEST(CompactControlStatements, PartiallyCompacts) {
 TEST(CompactControlStatements, PreservesNewlines) {
     auto style = getDefaultStyle();
     style.CompactControlStatements = true;
+    style.BreakAfterIf = BodyBreakStyle::Preserve;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -1558,10 +2280,8 @@ TEST(ConditionalStatement, BareBodies) {
     )"), style), dedent(R"(
         module foo;
           always_comb
-            if (a)
-              x = 1;
-            else
-              x = 0;
+            if (a) x = 1;
+            else x = 0;
         endmodule
     )"));
     // clang-format on
@@ -1579,9 +2299,7 @@ TEST(ForLoopStatement, BareBody) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          initial
-            for (int i = 0; i < 4; i++)
-              x = i;
+          initial for (int i = 0; i < 4; i++) x = i;
         endmodule
     )"));
     // clang-format on
@@ -2431,7 +3149,8 @@ TEST(SpaceAfterParensControlStatements, Inserts) {
 }
 
 TEST(SpaceAfterParensControlStatements, PreservesNewlines) {
-    const auto style = getDefaultStyle();
+    auto style = getDefaultStyle();
+    style.BreakAfterIf = BodyBreakStyle::Preserve;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -2872,7 +3591,8 @@ TEST(SpaceBeforeParensControlStatements, UniqueIf) {
 }
 
 TEST(WaitStatement, BareBodyOnNextLine) {
-    const auto style = getDefaultStyle();
+    auto style = getDefaultStyle();
+    style.BreakAfterTimingControl = BodyBreakStyle::Always;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(

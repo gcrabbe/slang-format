@@ -4,6 +4,7 @@
 #include "FormatPrinter.h"
 #include "SyntaxHelper.h"
 #include "TokenHelper.h"
+#include "slang/format/Style.h"
 
 #include <cstddef>
 #include <optional>
@@ -141,7 +142,7 @@ void FormatPrinter::handle(const ConditionalStatementSyntax& stmt) {
     normalizeSpaceBefore(stmt.statement->getFirstToken(), style.SpaceAfterParens.ControlStatements,
                          true);
 
-    placeBody(*stmt.statement, controlBodyPlacement(*stmt.statement));
+    placeBody(*stmt.statement, controlBodyPlacement(style.BreakAfterIf, *stmt.statement));
 
     visitBody(*stmt.statement);
 
@@ -160,7 +161,7 @@ void FormatPrinter::handle(const ConditionalStatementSyntax& stmt) {
             clause.visit(*this);
         }
         else {
-            placeBody(clause, controlBodyPlacement(clause));
+            placeBody(clause, controlBodyPlacement(style.BreakAfterIf, clause));
 
             visitBody(clause.as<StatementSyntax>());
         }
@@ -202,11 +203,12 @@ void FormatPrinter::handle(const DoWhileStatementSyntax& loop) {
 
     emitToken(loop.doKeyword);
 
-    // A compacted body keeps the condition on its line if the source does, so the condition has to
-    // fit as well.
+    // A body kept on the header's line keeps the condition on its line if the source does, or
+    // joins it unless the line breaks are preserved, so the condition has to fit as well.
+    const bool preserve = style.BreakAfterLoop == BodyBreakStyle::Preserve;
     auto conditionFits = true;
     std::size_t condition = 0;
-    if (!hasLeadingNewline(loop.whileKeyword)) {
+    if (!preserve || !hasLeadingNewline(loop.whileKeyword)) {
         const auto exprWidth = printedWidth(*loop.expr);
         conditionFits = exprWidth.has_value();
         condition = " while();"sv.size() + exprWidth.value_or(0);
@@ -218,8 +220,8 @@ void FormatPrinter::handle(const DoWhileStatementSyntax& loop) {
         }
     }
 
-    auto placement = controlBodyPlacement(*loop.statement, condition);
-    if (!conditionFits && placement.when == BodyBreak::IfCompact) {
+    auto placement = controlBodyPlacement(style.BreakAfterLoop, *loop.statement, condition);
+    if (!conditionFits && placement.when == BodyBreak::IfNeeded) {
         placement.when = BodyBreak::Always;
     }
 
@@ -231,6 +233,9 @@ void FormatPrinter::handle(const DoWhileStatementSyntax& loop) {
     if (bareBody) {
         if (breakBody) {
             breakBeforeOneStatementPerLine(loop.whileKeyword);
+        }
+        else if (placement.mayJoin) {
+            joinBefore(loop.whileKeyword);
         }
 
         nextIsPrimary = true;
@@ -273,7 +278,7 @@ void FormatPrinter::handle(const ForLoopStatementSyntax& loop) {
     normalizeSpaceBefore(loop.statement->getFirstToken(), style.SpaceAfterParens.ControlStatements,
                          true);
 
-    placeBody(*loop.statement, controlBodyPlacement(*loop.statement));
+    placeBody(*loop.statement, controlBodyPlacement(style.BreakAfterLoop, *loop.statement));
 
     visitBody(*loop.statement);
 }
@@ -294,7 +299,7 @@ void FormatPrinter::handle(const ForeachLoopStatementSyntax& loop) {
     normalizeSpaceBefore(loop.statement->getFirstToken(), style.SpaceAfterParens.ControlStatements,
                          true);
 
-    placeBody(*loop.statement, controlBodyPlacement(*loop.statement));
+    placeBody(*loop.statement, controlBodyPlacement(style.BreakAfterLoop, *loop.statement));
 
     visitBody(*loop.statement);
 }
@@ -308,7 +313,7 @@ void FormatPrinter::handle(const ForeverStatementSyntax& loop) {
 
     emitToken(loop.foreverKeyword);
 
-    placeBody(*loop.statement, controlBodyPlacement(*loop.statement));
+    placeBody(*loop.statement, controlBodyPlacement(style.BreakAfterLoop, *loop.statement));
 
     visitBody(*loop.statement);
 }
@@ -368,7 +373,7 @@ void FormatPrinter::handle(const LoopStatementSyntax& loop) {
     normalizeSpaceBefore(loop.statement->getFirstToken(), style.SpaceAfterParens.ControlStatements,
                          true);
 
-    placeBody(*loop.statement, controlBodyPlacement(*loop.statement));
+    placeBody(*loop.statement, controlBodyPlacement(style.BreakAfterLoop, *loop.statement));
 
     visitBody(*loop.statement);
 }
@@ -514,7 +519,7 @@ void FormatPrinter::handle(const TimingControlStatementSyntax& tcs) {
                              true);
     }
 
-    placeBody(*tcs.statement, {});
+    placeBody(*tcs.statement, timingBodyPlacement(*tcs.statement));
     visitBody(*tcs.statement);
 }
 
@@ -530,7 +535,7 @@ void FormatPrinter::handle(const WaitStatementSyntax& stmt) {
     stmt.expr->visit(*this);
     emitToken(stmt.closeParen);
 
-    placeBody(*stmt.statement, {});
+    placeBody(*stmt.statement, timingBodyPlacement(*stmt.statement));
     visitBody(*stmt.statement);
 }
 
@@ -538,35 +543,45 @@ bool FormatPrinter::isBareBody(const SyntaxNode& body) {
     return !BlockStatementSyntax::isKind(body.kind) && body.kind != SyntaxKind::EmptyStatement;
 }
 
-BodyPlacement FormatPrinter::controlBodyPlacement(const SyntaxNode& body,
+BodyPlacement FormatPrinter::controlBodyPlacement(BodyBreakStyle brkStyle, const SyntaxNode& body,
                                                   std::size_t trailing) const {
-    if (!isBareBody(body) || !style.OneStatementPerLine) {
+    // A block is placed by BreakBeforeBegin, and an empty statement stays on the header's line.
+    if (!isBareBody(body)) {
+        return {};
+    }
+
+    switch (brkStyle) {
+        case BodyBreakStyle::Always:
+            return {.when = BodyBreak::Always};
+        case BodyBreakStyle::IfNeeded:
+            return {.when = BodyBreak::IfNeeded, .mayJoin = true, .trailing = trailing};
+        case BodyBreakStyle::Never:
+            return {.when = BodyBreak::Never, .mayJoin = true};
+        case BodyBreakStyle::Preserve:
+            break;
+    }
+
+    // The source line break is kept; a body on the header's line stays there if
+    // CompactControlStatements allows it and it fits.
+    if (!style.OneStatementPerLine) {
         return {};
     }
 
     if (style.CompactControlStatements) {
-        return {.when = BodyBreak::IfCompact, .trailing = trailing};
+        return {.when = BodyBreak::IfNeeded, .trailing = trailing};
     }
 
     return {.when = BodyBreak::Always};
 }
 
-bool FormatPrinter::shouldCompactConditionalBody(const SyntaxNode& body,
-                                                 std::size_t trailing) const {
-    if (!style.CompactControlStatements || !style.OneStatementPerLine || !formatEnabled) {
-        return false;
+BodyPlacement FormatPrinter::timingBodyPlacement(const SyntaxNode& body) const {
+    // With the line breaks preserved, the body of a timing control or wait statement is placed as
+    // written, without CompactControlStatements.
+    if (style.BreakAfterTimingControl == BodyBreakStyle::Preserve) {
+        return {};
     }
 
-    const auto width = printedWidth(body);
-    if (!width) {
-        return false;
-    }
-
-    if (style.ColumnLimit == 0) {
-        return true;
-    }
-
-    return output.size() - lineStart + 1 + *width + trailing <= style.ColumnLimit;
+    return controlBodyPlacement(style.BreakAfterTimingControl, body);
 }
 
 void FormatPrinter::visitActionStatement(const SyntaxNode& stmt) {
