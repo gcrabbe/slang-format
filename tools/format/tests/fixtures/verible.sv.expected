@@ -527,9 +527,8 @@ module tort_top #(
   );
 
   //-- subprograms ----------------------------------------------------------
-  function automatic logic [DW-1:0] mask_bytes(input logic [DW-1:0] value,
-    input logic [STRB_W-1:0] strb,
-    input bit invert = 1'b0);
+  function automatic logic [DW-1:0] mask_bytes(
+      input logic [DW-1:0] value, input logic [STRB_W-1:0] strb, input bit invert = 1'b0);
     logic [DW-1:0] result = '0;
     foreach (strb[i]) begin
       if (strb[i]) result[i*8+:8] = value[i*8+:8];

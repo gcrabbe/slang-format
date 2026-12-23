@@ -64,19 +64,17 @@ void FormatPrinter::handle(const FunctionPortListSyntax& pl) {
         return;
     }
 
+    // The ports are measured rather than printed and rolled back, which would leave the printer
+    // state of the discarded output behind. The list is followed by the closing parenthesis and
+    // `;`.
     const auto limit = style.ColumnLimit;
-    const auto savedOutput = output.size();
-
-    visitSeparatedList(pl.ports);
-
-    const auto endCol = output.size() - lineStart;
-    if (limit == 0 || endCol + 2 <= limit) {
+    const auto width = printedWidth(pl.ports);
+    if (limit == 0 || (width && output.size() - lineStart + *width + 2 <= limit)) {
+        visitSeparatedList(pl.ports);
         emitToken(pl.closeParen);
         return;
     }
 
-    output.resize(savedOutput);
-    atLineStart = (savedOutput == lineStart);
     forceNewline();
     emitBinPackedWrapped(pl.ports, limit);
     emitToken(pl.closeParen);
@@ -211,15 +209,24 @@ void FormatPrinter::emitBinPackedWrapped(const SeparatedSyntaxList<FunctionPortB
                                          size_t limit) {
     for (const auto& elem : ports.elems()) {
         if (elem.isNode()) {
+            // A port that cannot be measured, because it contains a comment or spans lines, starts
+            // a line.
             const auto colBefore = output.size() - lineStart;
-            const auto w = printedWidth(*elem.node(), true).value_or(0);
-            if (colBefore > 0 && limit > 0 && colBefore + w + 2 > limit) {
-                forceNewline();
-            }
-            // Comments and directives before the port are kept.
+            const auto w = printedWidth(*elem.node(), true);
+            const bool wrap = colBefore > 0 && limit > 0 && (!w || colBefore + *w + 2 > limit);
+
+            // Comments and directives before the port are kept, and a comment ending the previous
+            // line stays there.
             const auto firstToken = elem.node()->getFirstToken();
             if (hasOnlyBlankTrivia(firstToken)) {
+                if (wrap) {
+                    forceNewline();
+                }
+
                 triviaSkip = firstToken.trivia().size();
+            }
+            else if (wrap) {
+                breakBefore(firstToken);
             }
 
             elem.node()->visit(*this);

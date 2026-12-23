@@ -52,6 +52,98 @@ TEST(BinPackParameters, Fits) {
     // clang-format on
 }
 
+TEST(BinPackParameters, KeepsCommentBeforePort) {
+    auto style = getDefaultStyle();
+    style.ColumnLimit = 40; // NOLINT
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        function void f(input int aaaaaaaa, input int bbbbbbbb, /* c */ input int ccc);
+        endfunction
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          function void f(
+              input int aaaaaaaa,
+              input int bbbbbbbb,  /* c */
+              input int ccc);
+          endfunction
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BinPackParameters, KeepsTrailingComment) {
+    auto style = getDefaultStyle();
+    style.ColumnLimit = 40; // NOLINT
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        function void f(input int aaaaaaaa, // c
+        input int bbbbbbbb, input int cccccccc);
+        endfunction
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          function void f(
+              input int aaaaaaaa,  // c
+              input int bbbbbbbb,
+              input int cccccccc);
+          endfunction
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BinPackParameters, MeasuresOperatorSpaces) {
+    auto style = getDefaultStyle();
+    style.ColumnLimit = 40; // NOLINT
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        function void f(input int a = 1 + 2, input int b = 3 + 4, input int c = 5 + 6);
+        endfunction
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          function void f(
+              input int a = 1 + 2,
+              input int b = 3 + 4,
+              input int c = 5 + 6);
+          endfunction
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BinPackParameters, StableWhenWrapped) {
+    auto style = getDefaultStyle();
+    style.ColumnLimit = 40; // NOLINT
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        function void f(
+              input int aaaaaaaa,
+              input int bbbbbbbb,
+              input int cccccccc);
+        endfunction
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          function void f(
+              input int aaaaaaaa,
+              input int bbbbbbbb,
+              input int cccccccc);
+          endfunction
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(BinPackParameters, WrapsAtColumnLimit) {
     const auto style = getDefaultStyle();
 
