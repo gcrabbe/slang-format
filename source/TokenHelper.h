@@ -21,6 +21,9 @@ bool hasLeadingComment(slang::parsing::Token tok);
 /// Returns true if @p tok has comment trivia before its first end-of-line trivia.
 bool hasLeadingTrailingComment(slang::parsing::Token tok);
 
+/// Returns true if the trivia of @p tok consists of whitespace and line breaks only.
+bool hasOnlyBlankTrivia(slang::parsing::Token tok);
+
 /// Returns true if the trivia of @p tok contains a blank line.
 bool hasLeadingBlankLine(slang::parsing::Token tok);
 

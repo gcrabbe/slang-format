@@ -91,8 +91,10 @@ void FormatPrinter::handle(const ClassDeclarationSyntax& c) {
 void FormatPrinter::handle(const ConstraintBlockSyntax& b) {
     const auto itemCount = b.items.size();
 
+    // The trivia before the item and the closing brace is skipped, so it must hold nothing to keep.
     if (formatEnabled && style.AllowShortConstraintBlocksOnASingleLine && itemCount == 1 &&
-        !hasExpandingBlock(*b.items[0])) {
+        !hasExpandingBlock(*b.items[0]) && hasOnlyBlankTrivia(b.items[0]->getFirstToken()) &&
+        hasOnlyBlankTrivia(b.closeBrace)) {
         const auto w = flatWidth(*b.items[0], true);
         if (w > 0) {
             const auto currentCol = output.size() - lineStart;
@@ -173,7 +175,7 @@ void FormatPrinter::handle(const CoverCrossSyntax& c) {
     }
 
     if (formatEnabled && style.AllowShortCoverpointsOnASingleLine &&
-        membersFitOnSingleLine(c.members)) {
+        hasOnlyBlankTrivia(c.closeBrace) && membersFitOnSingleLine(c.members)) {
         emitToken(c.openBrace);
         emitMembersInline(c.members);
         triviaSkip = c.closeBrace.trivia().size();
@@ -262,7 +264,7 @@ void FormatPrinter::handle(const CoverpointSyntax& c) {
     }
 
     if (formatEnabled && style.AllowShortCoverpointsOnASingleLine &&
-        membersFitOnSingleLine(c.members)) {
+        hasOnlyBlankTrivia(c.closeBrace) && membersFitOnSingleLine(c.members)) {
         emitToken(c.openBrace);
         emitMembersInline(c.members);
         triviaSkip = c.closeBrace.trivia().size();

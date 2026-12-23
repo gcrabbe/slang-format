@@ -69,6 +69,25 @@ TEST(AllowShortConstraintBlocksOnASingleLine, JoinsSingleItem) {
     // clang-format on
 }
 
+TEST(AllowShortConstraintBlocksOnASingleLine, KeepsCommentBeforeCloseBrace) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        class foo;
+        constraint c { a < b; // y
+        }
+        endclass
+    )"), style), dedent(R"(
+        class foo;
+          constraint c {
+            a < b;  // y
+          }
+        endclass
+    )"));
+    // clang-format on
+}
+
 TEST(AllowShortConstraintBlocksOnASingleLine, RandomizeWithMultipleItems) {
     auto style = getDefaultStyle();
     style.AllowShortConstraintBlocksOnASingleLine = true;
@@ -215,6 +234,29 @@ TEST(AllowShortCoverpointsOnASingleLine, JoinsWhenFits) {
         class foo;
           covergroup cg;
             cp_len: coverpoint len {bins sm = {[1:4]}; bins md = {[5:12]}; bins lg = {[13:16]};}
+          endgroup
+        endclass
+    )"));
+    // clang-format on
+}
+
+TEST(AllowShortCoverpointsOnASingleLine, KeepsCommentBeforeCloseBrace) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        class foo;
+        covergroup cg;
+        cp: coverpoint x { bins b = {1}; // y
+        }
+        endgroup
+        endclass
+    )"), style), dedent(R"(
+        class foo;
+          covergroup cg;
+            cp: coverpoint x {
+              bins b = {1};  // y
+            }
           endgroup
         endclass
     )"));

@@ -520,11 +520,16 @@ private:
         }
     }
 
-    /// Returns true if all members fit on a single line within the column limit.
+    /// Returns true if all members fit on a single line within the column limit. The trivia before
+    /// each member is skipped when they are emitted inline, so it must hold nothing to keep.
     template<typename MemberList>
     bool membersFitOnSingleLine(const MemberList& members) {
         size_t totalWidth = 0;
         for (auto* member : members) {
+            if (!hasOnlyBlankTrivia(member->getFirstToken())) {
+                return false;
+            }
+
             const auto w = flatWidth(*member, true);
             if (w == 0) {
                 return false;

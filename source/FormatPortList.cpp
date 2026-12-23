@@ -216,7 +216,12 @@ void FormatPrinter::emitBinPackedWrapped(const SeparatedSyntaxList<FunctionPortB
             if (colBefore > 0 && limit > 0 && colBefore + w + 2 > limit) {
                 forceNewline();
             }
-            triviaSkip = elem.node()->getFirstToken().trivia().size();
+            // Comments and directives before the port are kept.
+            const auto firstToken = elem.node()->getFirstToken();
+            if (hasOnlyBlankTrivia(firstToken)) {
+                triviaSkip = firstToken.trivia().size();
+            }
+
             elem.node()->visit(*this);
         }
         else if (elem.isToken()) {
