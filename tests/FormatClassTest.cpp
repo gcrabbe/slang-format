@@ -390,6 +390,81 @@ TEST(AllowShortCoverpointsOnASingleLine, KeepsCommentBeforeCloseBrace) {
     // clang-format on
 }
 
+TEST(AllowShortCoverpointsOnASingleLine, KeepsDisabledMembers) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module m;
+        covergroup cg @(posedge clk);
+        cp: coverpoint x {
+        `ifdef FOO
+        bins b = {1};
+        `endif
+        }
+        endgroup
+        endmodule
+    )"), style), dedent(R"(
+        module m;
+          covergroup cg @(posedge clk);
+            cp: coverpoint x {
+        `ifdef FOO
+              bins b = {1};
+        `endif
+            }
+          endgroup
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(AllowShortCoverpointsOnASingleLine, KeepsEmptyBody) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module m;
+        covergroup cg @(posedge clk);
+        cp: coverpoint x { }
+        xc: cross cp, cp {}
+        endgroup
+        endmodule
+    )"), style), dedent(R"(
+        module m;
+          covergroup cg @(posedge clk);
+            cp: coverpoint x {}
+            xc : cross cp, cp {}
+          endgroup
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(AllowShortCoverpointsOnASingleLine, KeepsEmptyBodyDisabled) {
+    auto style = getDefaultStyle();
+    style.AllowShortCoverpointsOnASingleLine = false;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module m;
+        covergroup cg @(posedge clk);
+        cp: coverpoint x { }
+        xc: cross cp, cp {}
+        endgroup
+        endmodule
+    )"), style), dedent(R"(
+        module m;
+          covergroup cg @(posedge clk);
+            cp: coverpoint x {
+            }
+            xc : cross cp, cp {
+            }
+          endgroup
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(ClassDeclaration, Members) {
     const auto style = getDefaultStyle();
 

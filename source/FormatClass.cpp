@@ -168,7 +168,9 @@ void FormatPrinter::handle(const CoverCrossSyntax& c) {
         c.iff->visit(*this);
     }
 
-    if (c.members.empty()) {
+    // A body without braces is a `;`; an empty body in braces keeps them, which the grammar
+    // requires.
+    if (!c.openBrace) {
         emitToken(c.emptySemi);
         return;
     }
@@ -257,7 +259,9 @@ void FormatPrinter::handle(const CoverpointSyntax& c) {
         c.iff->visit(*this);
     }
 
-    if (c.members.empty()) {
+    // A body without braces is a `;`; an empty body in braces keeps them, which the grammar
+    // requires.
+    if (!c.openBrace) {
         emitToken(c.emptySemi);
         return;
     }
