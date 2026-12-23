@@ -583,7 +583,7 @@ TEST(BreakBeforeBegin, AttachLabeledBlock) {
 
 TEST(BreakBeforeBegin, AttachOverridesBreakAfterAlways) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::Always;
+    style.BreakAfterAlways = BodyBreakStyle::Always;
     style.BreakBeforeBegin = KeywordBreakStyle::Attach;
 
     // clang-format off
@@ -1342,7 +1342,7 @@ TEST(CompactControlStatements, DoConditionOperatorSpaces) {
 
 TEST(CompactControlStatements, ExceedsColumnLimit) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::Always;
+    style.BreakAfterAlways = BodyBreakStyle::Always;
     style.ColumnLimit = 30; // NOLINT
     style.CompactControlStatements = true;
 

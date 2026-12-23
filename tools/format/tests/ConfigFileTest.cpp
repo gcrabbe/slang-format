@@ -172,10 +172,10 @@ TEST(DumpConfig, DefaultStyle) {
         BinPackArguments: true
         BinPackParameters: true
         BinPackPortConnections: false
-        BreakAfterAlways: OnlyMultiline
+        BreakAfterAlways: IfNeeded
         BreakAfterAssertionLabel: true
         BreakAfterBegin: true
-        BreakAfterInitial: OnlyMultiline
+        BreakAfterInitial: IfNeeded
         BreakBeforeAlways: Never
         BreakBeforeBegin: Preserve
         BreakBeforeElse: Preserve
@@ -260,9 +260,9 @@ TEST(DumpConfig, RoundTrip) {
     original.AllowShortCoverpointsOnASingleLine = false;
     original.BinPackArguments = false;
     original.BinPackParameters = false;
-    original.BreakAfterAlways = BlockBreakStyle::Never;
+    original.BreakAfterAlways = BodyBreakStyle::Never;
     original.BreakAfterBegin = false;
-    original.BreakAfterInitial = BlockBreakStyle::Always;
+    original.BreakAfterInitial = BodyBreakStyle::Always;
     original.BreakBeforeAlways = BlockBreakStyle::Never;
     original.BreakBeforeBegin = KeywordBreakStyle::Attach;
     original.BreakBeforeElse = KeywordBreakStyle::Break;
@@ -574,13 +574,16 @@ TEST(ParseConfig, BreakAfterAlways) {
     auto style = getDefaultStyle();
 
     parseConfig(YAML::Load("BreakAfterAlways: Always"), style);
-    EXPECT_EQ(style.BreakAfterAlways, BlockBreakStyle::Always);
+    EXPECT_EQ(style.BreakAfterAlways, BodyBreakStyle::Always);
+
+    parseConfig(YAML::Load("BreakAfterAlways: IfNeeded"), style);
+    EXPECT_EQ(style.BreakAfterAlways, BodyBreakStyle::IfNeeded);
 
     parseConfig(YAML::Load("BreakAfterAlways: Never"), style);
-    EXPECT_EQ(style.BreakAfterAlways, BlockBreakStyle::Never);
+    EXPECT_EQ(style.BreakAfterAlways, BodyBreakStyle::Never);
 
-    parseConfig(YAML::Load("BreakAfterAlways: OnlyMultiline"), style);
-    EXPECT_EQ(style.BreakAfterAlways, BlockBreakStyle::OnlyMultiline);
+    parseConfig(YAML::Load("BreakAfterAlways: Preserve"), style);
+    EXPECT_EQ(style.BreakAfterAlways, BodyBreakStyle::Preserve);
 }
 
 TEST(ParseConfig, BreakAfterAssertionLabel) {
@@ -599,13 +602,16 @@ TEST(ParseConfig, BreakAfterInitial) {
     auto style = getDefaultStyle();
 
     parseConfig(YAML::Load("BreakAfterInitial: Always"), style);
-    EXPECT_EQ(style.BreakAfterInitial, BlockBreakStyle::Always);
+    EXPECT_EQ(style.BreakAfterInitial, BodyBreakStyle::Always);
+
+    parseConfig(YAML::Load("BreakAfterInitial: IfNeeded"), style);
+    EXPECT_EQ(style.BreakAfterInitial, BodyBreakStyle::IfNeeded);
 
     parseConfig(YAML::Load("BreakAfterInitial: Never"), style);
-    EXPECT_EQ(style.BreakAfterInitial, BlockBreakStyle::Never);
+    EXPECT_EQ(style.BreakAfterInitial, BodyBreakStyle::Never);
 
-    parseConfig(YAML::Load("BreakAfterInitial: OnlyMultiline"), style);
-    EXPECT_EQ(style.BreakAfterInitial, BlockBreakStyle::OnlyMultiline);
+    parseConfig(YAML::Load("BreakAfterInitial: Preserve"), style);
+    EXPECT_EQ(style.BreakAfterInitial, BodyBreakStyle::Preserve);
 }
 
 TEST(ParseConfig, BreakBeforeAlways) {

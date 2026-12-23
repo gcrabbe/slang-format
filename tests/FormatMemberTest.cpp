@@ -13,7 +13,7 @@ using slang::dedent;
 
 TEST(BreakAfterAlways, AlwaysBareStatement) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::Always;
+    style.BreakAfterAlways = BodyBreakStyle::Always;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -31,7 +31,7 @@ TEST(BreakAfterAlways, AlwaysBareStatement) {
 
 TEST(BreakAfterAlways, AlwaysInlineBlock) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::Always;
+    style.BreakAfterAlways = BodyBreakStyle::Always;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -40,8 +40,7 @@ TEST(BreakAfterAlways, AlwaysInlineBlock) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always @(clk)
-          begin
+          always @(clk) begin
             x = 1;
           end
         endmodule
@@ -49,9 +48,28 @@ TEST(BreakAfterAlways, AlwaysInlineBlock) {
     // clang-format on
 }
 
+TEST(BreakAfterAlways, AlwaysJoinsTimingControl) {
+    auto style = getDefaultStyle();
+    style.BreakAfterAlways = BodyBreakStyle::Always;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_ff
+        @(posedge clk) q <= d;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_ff @(posedge clk)
+            q <= d;
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(BreakAfterAlways, AlwaysMultilineBlock) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::Always;
+    style.BreakAfterAlways = BodyBreakStyle::Always;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -72,7 +90,7 @@ TEST(BreakAfterAlways, AlwaysMultilineBlock) {
 
 TEST(BreakAfterAlways, AlwaysTimingControl) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::Always;
+    style.BreakAfterAlways = BodyBreakStyle::Always;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -127,9 +145,9 @@ TEST(BreakAfterAlways, FormatOff) {
     // clang-format on
 }
 
-TEST(BreakAfterAlways, Never) {
+TEST(BreakAfterAlways, IfNeededBlock) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::Never;
+    style.BreakAfterAlways = BodyBreakStyle::IfNeeded;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -149,31 +167,9 @@ TEST(BreakAfterAlways, Never) {
     // clang-format on
 }
 
-TEST(BreakAfterAlways, OnlyMultilineBlock) {
+TEST(BreakAfterAlways, IfNeededConditional) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::OnlyMultiline;
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-        always_comb begin x = 1;
-          y = 2;
-        end
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          always_comb begin
-            x = 1;
-            y = 2;
-          end
-        endmodule
-    )"));
-    // clang-format on
-}
-
-TEST(BreakAfterAlways, OnlyMultilineConditional) {
-    auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::OnlyMultiline;
+    style.BreakAfterAlways = BodyBreakStyle::IfNeeded;
     style.CompactControlStatements = false;
 
     // clang-format off
@@ -193,9 +189,9 @@ TEST(BreakAfterAlways, OnlyMultilineConditional) {
     // clang-format on
 }
 
-TEST(BreakAfterAlways, OnlyMultilineConditionalBlocks) {
+TEST(BreakAfterAlways, IfNeededConditionalBlocks) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::OnlyMultiline;
+    style.BreakAfterAlways = BodyBreakStyle::IfNeeded;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -215,9 +211,246 @@ TEST(BreakAfterAlways, OnlyMultilineConditionalBlocks) {
     // clang-format on
 }
 
-TEST(BreakAfterAlways, OnlyMultilineSingleLineBlock) {
+TEST(BreakAfterAlways, IfNeededExceedsColumnLimit) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::OnlyMultiline;
+    style.ColumnLimit = 30; // NOLINT
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb x = some_long_value + other;
+        always_comb
+        x = some_long_value + other;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb
+            x = some_long_value + other;
+          always_comb
+            x = some_long_value + other;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAlways, IfNeededInsertBeginEnd) {
+    auto style = getDefaultStyle();
+    style.InsertBeginEnd.AlwaysStatements = true;
+    style.InsertBeginEnd.Enabled = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb
+        x = 1;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb begin
+            x = 1;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAlways, IfNeededJoins) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb
+        x = 1;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb x = 1;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAlways, IfNeededJoinsTimingControl) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_ff
+        @(posedge clk)
+        q <= d;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_ff @(posedge clk) q <= d;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAlways, IfNeededKeepsComment) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb // c
+        x = 1;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb  // c
+            x = 1;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAlways, IfNeededKeepsCommentInBody) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb
+        x = /* c */ y;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb
+            x = /* c */ y;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAlways, IfNeededKeepsDirective) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb
+        `ifdef A
+        x = 1;
+        `else
+        x = 2;
+        `endif
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb
+        `ifdef A
+            x = 1;
+        `else
+            x = 2;
+        `endif
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAlways, IfNeededKeepsFormatOff) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        // slang-format off
+        always_comb
+        x = 1;
+        // slang-format on
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          // slang-format off
+        always_comb
+        x = 1;
+        // slang-format on
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAlways, IfNeededKeepsMacro) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        `define SET x = 1;
+        module foo;
+        always_comb
+        `SET
+        endmodule
+    )"), style), dedent(R"(
+        `define SET x = 1;
+        module foo;
+          always_comb
+            `SET
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAlways, IfNeededNestedControl) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb
+        if (a) x = 1;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb if (a) x = 1;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAlways, IfNeededNestedControlNotCompacted) {
+    auto style = getDefaultStyle();
+    style.CompactControlStatements = false;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb
+        if (a) x = 1;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb
+            if (a)
+              x = 1;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAlways, IfNeededNoColumnLimit) {
+    auto style = getDefaultStyle();
+    style.ColumnLimit = 0;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb
+        x = some_long_value + other_long_value + yet_another_long_value + and_one_more_value;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb x = some_long_value + other_long_value + yet_another_long_value + and_one_more_value;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAlways, IfNeededSingleLineBlock) {
+    auto style = getDefaultStyle();
+    style.BreakAfterAlways = BodyBreakStyle::IfNeeded;
     style.OneStatementPerLine = false;
 
     // clang-format off
@@ -235,9 +468,9 @@ TEST(BreakAfterAlways, OnlyMultilineSingleLineBlock) {
     // clang-format on
 }
 
-TEST(BreakAfterAlways, OnlyMultilineSingleLineConditional) {
+TEST(BreakAfterAlways, IfNeededSingleLineConditional) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::OnlyMultiline;
+    style.BreakAfterAlways = BodyBreakStyle::IfNeeded;
     style.OneStatementPerLine = false;
 
     // clang-format off
@@ -253,9 +486,9 @@ TEST(BreakAfterAlways, OnlyMultilineSingleLineConditional) {
     // clang-format on
 }
 
-TEST(BreakAfterAlways, OnlyMultilineSingleStatementBlock) {
+TEST(BreakAfterAlways, IfNeededSingleStatementBlock) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::OnlyMultiline;
+    style.BreakAfterAlways = BodyBreakStyle::IfNeeded;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -272,9 +505,94 @@ TEST(BreakAfterAlways, OnlyMultilineSingleStatementBlock) {
     // clang-format on
 }
 
+TEST(BreakAfterAlways, Never) {
+    auto style = getDefaultStyle();
+    style.BreakAfterAlways = BodyBreakStyle::Never;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb begin x = 1;
+          y = 2;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb begin
+            x = 1;
+            y = 2;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAlways, NeverConditional) {
+    auto style = getDefaultStyle();
+    style.BreakAfterAlways = BodyBreakStyle::Never;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb
+        if (a) x = 1; else x = 2;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb if (a) x = 1;
+            else x = 2;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAlways, NeverExceedsColumnLimit) {
+    auto style = getDefaultStyle();
+    style.BreakAfterAlways = BodyBreakStyle::Never;
+    style.ColumnLimit = 30; // NOLINT
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb
+        x = some_long_value + other;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb x = some_long_value + other;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAlways, Preserve) {
+    auto style = getDefaultStyle();
+    style.BreakAfterAlways = BodyBreakStyle::Preserve;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb x = 1;
+        always_comb
+        x = 1;
+        always_ff
+        @(posedge clk) q <= d;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb x = 1;
+          always_comb
+            x = 1;
+          always_ff
+              @(posedge clk) q <= d;
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(BreakAfterAlways, PreservesNewlines) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::OnlyMultiline;
+    style.BreakAfterAlways = BodyBreakStyle::Preserve;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -293,7 +611,7 @@ TEST(BreakAfterAlways, PreservesNewlines) {
 
 TEST(BreakAfterInitial, AlwaysFinal) {
     auto style = getDefaultStyle();
-    style.BreakAfterInitial = BlockBreakStyle::Always;
+    style.BreakAfterInitial = BodyBreakStyle::Always;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -309,9 +627,9 @@ TEST(BreakAfterInitial, AlwaysFinal) {
     // clang-format on
 }
 
-TEST(BreakAfterInitial, Never) {
+TEST(BreakAfterInitial, IfNeededBlock) {
     auto style = getDefaultStyle();
-    style.BreakAfterInitial = BlockBreakStyle::Never;
+    style.BreakAfterInitial = BodyBreakStyle::IfNeeded;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -331,31 +649,26 @@ TEST(BreakAfterInitial, Never) {
     // clang-format on
 }
 
-TEST(BreakAfterInitial, OnlyMultilineBlock) {
-    auto style = getDefaultStyle();
-    style.BreakAfterInitial = BlockBreakStyle::OnlyMultiline;
+TEST(BreakAfterInitial, IfNeededFinal) {
+    const auto style = getDefaultStyle();
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
         module foo;
-        initial begin x = 1;
-          y = 2;
-        end
+        final
+        $display("done");
         endmodule
     )"), style), dedent(R"(
         module foo;
-          initial begin
-            x = 1;
-            y = 2;
-          end
+          final $display("done");
         endmodule
     )"));
     // clang-format on
 }
 
-TEST(BreakAfterInitial, OnlyMultilineFork) {
+TEST(BreakAfterInitial, IfNeededFork) {
     auto style = getDefaultStyle();
-    style.BreakAfterInitial = BlockBreakStyle::OnlyMultiline;
+    style.BreakAfterInitial = BodyBreakStyle::IfNeeded;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -373,9 +686,50 @@ TEST(BreakAfterInitial, OnlyMultilineFork) {
     // clang-format on
 }
 
+TEST(BreakAfterInitial, IfNeededMultilineString) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial $display("""a
+        b""");
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial
+            $display("""a
+        b""");
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterInitial, Never) {
+    auto style = getDefaultStyle();
+    style.BreakAfterInitial = BodyBreakStyle::Never;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin x = 1;
+          y = 2;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            x = 1;
+            y = 2;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(BreakBeforeAlways, Always) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::Never;
+    style.BreakAfterAlways = BodyBreakStyle::Preserve;
     style.BreakBeforeAlways = BlockBreakStyle::Always;
 
     // clang-format off
@@ -398,7 +752,7 @@ TEST(BreakBeforeAlways, Always) {
 
 TEST(BreakBeforeAlways, AlwaysPreservesBlankLine) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::Never;
+    style.BreakAfterAlways = BodyBreakStyle::Preserve;
     style.BreakBeforeAlways = BlockBreakStyle::Always;
 
     // clang-format off
@@ -422,7 +776,7 @@ TEST(BreakBeforeAlways, AlwaysPreservesBlankLine) {
 
 TEST(BreakBeforeAlways, AlwaysTimingControl) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::Never;
+    style.BreakAfterAlways = BodyBreakStyle::Preserve;
     style.BreakBeforeAlways = BlockBreakStyle::Always;
 
     // clang-format off
@@ -441,7 +795,7 @@ TEST(BreakBeforeAlways, AlwaysTimingControl) {
 
 TEST(BreakBeforeAlways, AlwaysWithComment) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::Never;
+    style.BreakAfterAlways = BodyBreakStyle::Preserve;
     style.BreakBeforeAlways = BlockBreakStyle::Always;
 
     // clang-format off
@@ -466,7 +820,7 @@ TEST(BreakBeforeAlways, AlwaysWithComment) {
 
 TEST(BreakBeforeAlways, AlwaysWithTrailingComment) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::Never;
+    style.BreakAfterAlways = BodyBreakStyle::Preserve;
     style.BreakBeforeAlways = BlockBreakStyle::Always;
 
     // clang-format off
@@ -492,7 +846,7 @@ TEST(BreakBeforeAlways, AlwaysWithTrailingComment) {
 
 TEST(BreakBeforeAlways, Never) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::Never;
+    style.BreakAfterAlways = BodyBreakStyle::Preserve;
     style.BreakBeforeAlways = BlockBreakStyle::Never;
 
     // clang-format off
@@ -516,7 +870,7 @@ TEST(BreakBeforeAlways, Never) {
 
 TEST(BreakBeforeAlways, OnlyMultilineBlock) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::Never;
+    style.BreakAfterAlways = BodyBreakStyle::Preserve;
     style.BreakBeforeAlways = BlockBreakStyle::OnlyMultiline;
 
     // clang-format off
@@ -540,7 +894,6 @@ TEST(BreakBeforeAlways, OnlyMultilineBlock) {
 
 TEST(BreakBeforeAlways, OnlyMultilineConditional) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::Never;
     style.BreakBeforeAlways = BlockBreakStyle::OnlyMultiline;
     style.CompactControlStatements = false;
 
@@ -554,7 +907,8 @@ TEST(BreakBeforeAlways, OnlyMultilineConditional) {
         module foo;
           assign x = 1;
 
-          always @(posedge clk_i) if (!enable_i)
+          always @(posedge clk_i)
+            if (!enable_i)
               state_cs <= STATE_RESET;
             else
               state_cs <= state_ns;
@@ -565,7 +919,7 @@ TEST(BreakBeforeAlways, OnlyMultilineConditional) {
 
 TEST(BreakBeforeAlways, OnlyMultilineNestedBlock) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::Never;
+    style.BreakAfterAlways = BodyBreakStyle::Preserve;
     style.BreakBeforeAlways = BlockBreakStyle::OnlyMultiline;
 
     // clang-format off
@@ -601,7 +955,7 @@ TEST(BreakBeforeAlways, OnlyMultilineNestedBlock) {
 
 TEST(BreakBeforeAlways, OnlyMultilineSingleStatementBlock) {
     auto style = getDefaultStyle();
-    style.BreakAfterAlways = BlockBreakStyle::Never;
+    style.BreakAfterAlways = BodyBreakStyle::Preserve;
     style.BreakBeforeAlways = BlockBreakStyle::OnlyMultiline;
 
     // clang-format off
@@ -748,7 +1102,7 @@ TEST(BreakBeforeFunction, WithTrailingComment) {
 
 TEST(BreakBeforeInitial, Always) {
     auto style = getDefaultStyle();
-    style.BreakAfterInitial = BlockBreakStyle::Never;
+    style.BreakAfterInitial = BodyBreakStyle::Preserve;
     style.BreakBeforeInitial = BlockBreakStyle::Always;
 
     // clang-format off
@@ -771,7 +1125,7 @@ TEST(BreakBeforeInitial, Always) {
 
 TEST(BreakBeforeInitial, AlwaysPreservesBlankLine) {
     auto style = getDefaultStyle();
-    style.BreakAfterInitial = BlockBreakStyle::Never;
+    style.BreakAfterInitial = BodyBreakStyle::Preserve;
     style.BreakBeforeInitial = BlockBreakStyle::Always;
 
     // clang-format off
@@ -795,7 +1149,7 @@ TEST(BreakBeforeInitial, AlwaysPreservesBlankLine) {
 
 TEST(BreakBeforeInitial, AlwaysTimingControl) {
     auto style = getDefaultStyle();
-    style.BreakAfterInitial = BlockBreakStyle::Never;
+    style.BreakAfterInitial = BodyBreakStyle::Preserve;
     style.BreakBeforeInitial = BlockBreakStyle::Always;
 
     // clang-format off
@@ -814,7 +1168,7 @@ TEST(BreakBeforeInitial, AlwaysTimingControl) {
 
 TEST(BreakBeforeInitial, AlwaysWithComment) {
     auto style = getDefaultStyle();
-    style.BreakAfterInitial = BlockBreakStyle::Never;
+    style.BreakAfterInitial = BodyBreakStyle::Preserve;
     style.BreakBeforeInitial = BlockBreakStyle::Always;
 
     // clang-format off
@@ -840,7 +1194,7 @@ TEST(BreakBeforeInitial, AlwaysWithComment) {
 TEST(BreakBeforeInitial, AlwaysWithTrailingComment) {
     auto style = getDefaultStyle();
     style.BreakBeforeInitial = BlockBreakStyle::Always;
-    style.BreakAfterInitial = BlockBreakStyle::Never;
+    style.BreakAfterInitial = BodyBreakStyle::Preserve;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -864,7 +1218,7 @@ TEST(BreakBeforeInitial, AlwaysWithTrailingComment) {
 
 TEST(BreakBeforeInitial, Never) {
     auto style = getDefaultStyle();
-    style.BreakAfterInitial = BlockBreakStyle::Never;
+    style.BreakAfterInitial = BodyBreakStyle::Preserve;
     style.BreakBeforeInitial = BlockBreakStyle::Never;
 
     // clang-format off
@@ -888,7 +1242,7 @@ TEST(BreakBeforeInitial, Never) {
 
 TEST(BreakBeforeInitial, OnlyMultilineBlock) {
     auto style = getDefaultStyle();
-    style.BreakAfterInitial = BlockBreakStyle::Never;
+    style.BreakAfterInitial = BodyBreakStyle::Preserve;
     style.BreakBeforeInitial = BlockBreakStyle::OnlyMultiline;
 
     // clang-format off
@@ -912,7 +1266,7 @@ TEST(BreakBeforeInitial, OnlyMultilineBlock) {
 
 TEST(BreakBeforeInitial, OnlyMultilineNestedBlock) {
     auto style = getDefaultStyle();
-    style.BreakAfterInitial = BlockBreakStyle::Never;
+    style.BreakAfterInitial = BodyBreakStyle::Preserve;
     style.BreakBeforeInitial = BlockBreakStyle::OnlyMultiline;
 
     // clang-format off
@@ -948,7 +1302,7 @@ TEST(BreakBeforeInitial, OnlyMultilineNestedBlock) {
 
 TEST(BreakBeforeInitial, OnlyMultilineSingleStatementBlock) {
     auto style = getDefaultStyle();
-    style.BreakAfterInitial = BlockBreakStyle::Never;
+    style.BreakAfterInitial = BodyBreakStyle::Preserve;
     style.BreakBeforeInitial = BlockBreakStyle::OnlyMultiline;
 
     // clang-format off
@@ -1635,8 +1989,7 @@ TEST(SpaceAfterAlways, Collapses) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always_ff @(posedge clk)
-            q <= d;
+          always_ff @(posedge clk) q <= d;
         endmodule
     )"));
     // clang-format on
@@ -1698,8 +2051,7 @@ TEST(SpaceAfterAlways, Inserts) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always_ff @(posedge clk)
-            q <= d;
+          always_ff @(posedge clk) q <= d;
         endmodule
     )"));
     // clang-format on
@@ -1740,8 +2092,7 @@ TEST(SpaceAfterAlways, Removes) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always_ff@(posedge clk)
-            q <= d;
+          always_ff@(posedge clk) q <= d;
         endmodule
     )"));
     // clang-format on
@@ -1805,7 +2156,8 @@ TEST(SpaceAfterParensEventControls, IgnoresBareImplicitEvent) {
 }
 
 TEST(SpaceAfterParensEventControls, IgnoresDelay) {
-    const auto style = getDefaultStyle();
+    auto style = getDefaultStyle();
+    style.BreakAfterInitial = BodyBreakStyle::Preserve;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -1861,7 +2213,8 @@ TEST(SpaceAfterParensEventControls, InsertsStatement) {
 }
 
 TEST(SpaceAfterParensEventControls, PreservesNewlines) {
-    const auto style = getDefaultStyle();
+    auto style = getDefaultStyle();
+    style.BreakAfterAlways = BodyBreakStyle::Preserve;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(

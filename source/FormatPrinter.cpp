@@ -755,6 +755,22 @@ void FormatPrinter::joinBefore(Token tok) {
     }
 }
 
+bool FormatPrinter::fitsOnHeaderLine(const SyntaxNode& body, std::size_t trailing) const {
+    if (!formatEnabled) {
+        return false;
+    }
+
+    // The line break before the body is the one being decided, so it is not printed.
+    const auto width = printedWidth(body, true);
+    if (!width) {
+        return false;
+    }
+
+    // The space between the header and the body may already be part of the output.
+    const auto column = trimmedSize(output, lineStart) - lineStart;
+    return style.ColumnLimit == 0 || column + 1 + *width + trailing <= style.ColumnLimit;
+}
+
 bool FormatPrinter::placeBody(const SyntaxNode& body, Token firstToken, BodyPlacement placement) {
     auto wantBreak = false;
     switch (placement.when) {
@@ -763,10 +779,10 @@ bool FormatPrinter::placeBody(const SyntaxNode& body, Token firstToken, BodyPlac
         case BodyBreak::Always:
             wantBreak = true;
             break;
-        case BodyBreak::IfMultiline:
-            wantBreak = isMultilineBody(body);
-            break;
         case BodyBreak::IfNeeded:
+            wantBreak = !fitsOnHeaderLine(body, placement.trailing);
+            break;
+        case BodyBreak::IfCompact:
             wantBreak = !shouldCompactConditionalBody(body, placement.trailing);
             break;
     }

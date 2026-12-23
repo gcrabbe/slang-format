@@ -219,7 +219,7 @@ void FormatPrinter::handle(const DoWhileStatementSyntax& loop) {
     }
 
     auto placement = controlBodyPlacement(*loop.statement, condition);
-    if (!conditionFits && placement.when == BodyBreak::IfNeeded) {
+    if (!conditionFits && placement.when == BodyBreak::IfCompact) {
         placement.when = BodyBreak::Always;
     }
 
@@ -545,7 +545,7 @@ BodyPlacement FormatPrinter::controlBodyPlacement(const SyntaxNode& body,
     }
 
     if (style.CompactControlStatements) {
-        return {.when = BodyBreak::IfNeeded, .trailing = trailing};
+        return {.when = BodyBreak::IfCompact, .trailing = trailing};
     }
 
     return {.when = BodyBreak::Always};

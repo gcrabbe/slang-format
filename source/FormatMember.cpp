@@ -330,7 +330,7 @@ void FormatPrinter::handle(const ProceduralBlockSyntax& proc) {
         normalizeSpaceBefore(proc.statement->getFirstToken(), true, true);
     }
 
-    auto brkStyle = BlockBreakStyle::Never;
+    auto brkStyle = BodyBreakStyle::Preserve;
     if (isAlwaysBlockKind(proc.kind)) {
         brkStyle = style.BreakAfterAlways;
     }
@@ -523,51 +523,26 @@ void FormatPrinter::handle(const UdpInitialStmtSyntax& u) {
     emitToken(u.semi);
 }
 
-bool FormatPrinter::isMultilineBody(const SyntaxNode& body) const {
-    // A block spans multiple lines through its own items, so its opening keyword stays on the
-    // header's line.
-    if (BlockStatementSyntax::isKind(body.kind)) {
-        return false;
-    }
-
-    if (ConditionalStatementSyntax::isKind(body.kind) &&
-        body.as<ConditionalStatementSyntax>().elseClause != nullptr) {
-        return true;
-    }
-
-    // Case items are placed on their own lines, so the case statement spans multiple lines.
-    if (style.OneStatementPerLine && body.kind == SyntaxKind::CaseStatement) {
-        return true;
-    }
-
-    return containsBlock(body);
-}
-
-BodyPlacement FormatPrinter::proceduralBodyPlacement(BlockBreakStyle brkStyle,
+BodyPlacement FormatPrinter::proceduralBodyPlacement(BodyBreakStyle brkStyle,
                                                      const StatementSyntax& body) const {
-    // BreakBeforeBegin, when set, decides alone on the line break before a block.
-    if (brkStyle == BlockBreakStyle::Never ||
-        (style.BreakBeforeBegin != KeywordBreakStyle::Preserve &&
-         BlockStatementSyntax::isKind(body.kind))) {
+    // A block is placed by BreakBeforeBegin, and a body produced by a macro is printed as the macro
+    // usage, regardless of its contents.
+    if (BlockStatementSyntax::isKind(body.kind) || isExpanded(body.getFirstToken())) {
         return {};
     }
 
-    // A body produced by a macro is printed as the macro usage, regardless of its contents.
-    if (hasLeadingNewline(body.getFirstToken()) || isExpanded(body.getFirstToken())) {
-        return {};
+    switch (brkStyle) {
+        case BodyBreakStyle::Always:
+            return {.when = BodyBreak::Always};
+        case BodyBreakStyle::IfNeeded:
+            return {.when = BodyBreak::IfNeeded, .mayJoin = true};
+        case BodyBreakStyle::Never:
+            return {.when = BodyBreak::Never, .mayJoin = true};
+        case BodyBreakStyle::Preserve:
+            break;
     }
 
-    if (BlockStatementSyntax::isKind(body.kind)) {
-        const auto& block = body.as<BlockStatementSyntax>();
-        const Token checkTok = block.items.empty() ? block.end
-                                                   : block.items.front()->getFirstToken();
-        if (hasLeadingNewline(checkTok)) {
-            return {};
-        }
-    }
-
-    return {.when = brkStyle == BlockBreakStyle::Always ? BodyBreak::Always
-                                                        : BodyBreak::IfMultiline};
+    return {};
 }
 
 bool FormatPrinter::shouldBreakBeforeProcedural(BlockBreakStyle brkStyle,
@@ -637,9 +612,14 @@ void FormatPrinter::visitGenerateBody(const SyntaxNode& body) {
     depth--;
 }
 
-void FormatPrinter::visitProceduralBody(const StatementSyntax& stmt, BlockBreakStyle brkStyle) {
+void FormatPrinter::visitProceduralBody(const StatementSyntax& stmt, BodyBreakStyle brkStyle) {
     const auto* body = &stmt;
     if (stmt.kind == SyntaxKind::TimingControlStatement) {
+        // The timing control is part of the header, so it stays on the procedure keyword's line.
+        if (brkStyle != BodyBreakStyle::Preserve) {
+            joinBefore(stmt.getFirstToken());
+        }
+
         const auto& tcs = stmt.as<TimingControlStatementSyntax>();
         if (tcs.label != nullptr) {
             tcs.label->visit(*this);

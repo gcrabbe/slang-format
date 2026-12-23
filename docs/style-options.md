@@ -564,16 +564,18 @@ dff u_dff (.clk(clk), .rst_n(rst_n), .d(data_i), .q(dff_q));
 
 ### BreakAfterAlways
 
-Type: [BlockBreakStyle](@ref slang::format::BlockBreakStyle)
+Type: [BodyBreakStyle](@ref slang::format::BodyBreakStyle)
 
-Controls whether slang-format inserts a newline between an `always`,
-`always_comb`, `always_ff`, or `always_latch` keyword and its statement. When
-[BreakBeforeBegin](#breakbeforebegin) is not `Preserve`, it controls the line
-break before a statement that is a block instead.
+Controls the line break between the header of an `always`, `always_comb`,
+`always_ff`, or `always_latch` procedure and its statement. The header includes
+a timing control (`always_ff @(posedge clk)`), which is placed on the line of
+the keyword unless the value is `Preserve`. A statement that is a block is
+placed by [BreakBeforeBegin](#breakbeforebegin) instead. The line break is kept
+when a comment or a preprocessor directive precedes the statement.
 
 Possible values:
 
-- `Always` Always insert a newline between the keyword and its statement.
+- `Always` Always start the statement on a new line.
 
   ```sv
   // BreakAfterAlways: Always
@@ -581,26 +583,30 @@ Possible values:
      a = b & c;
   ```
 
-- `Never` Never insert a newline; keyword follows the statement on the same
-  line.
+- `IfNeeded` Place the statement on the line of the header if it can be
+  printed on one line and fits within [ColumnLimit](#columnlimit); otherwise,
+  start it on a new line.
+
+  ```sv
+  // BreakAfterAlways: IfNeeded
+  always_comb a = b & c;
+  always_comb
+     unique case (1'b1)
+        a: z = b;
+        not_a: z = c;
+     endcase
+  ```
+
+- `Never` Always place the statement on the line of the header, even if it
+  does not fit within [ColumnLimit](#columnlimit) or spans multiple lines.
 
   ```sv
   // BreakAfterAlways: Never
-  always_comb a = b & c;
+  always_latch if (ck) q <= d;
   ```
 
-- `OnlyMultiline` Insert a newline only when the statement spans multiple lines.
-  A `begin`-`end` or `fork`-`join` block always stays on the keyword's line,
-  since its items are already placed on lines of their own.
-
-  ```sv
-  // BreakAfterAlways: OnlyMultiline
-  always_comb
-     unique case (1'b1)
-        a : z = b;
-        not_a : z = c;
-     endcase
-  ```
+- `Preserve` Line breaks before the statement and before a timing control are
+  left as-is.
 
 ### BreakAfterAssertionLabel
 
@@ -635,12 +641,11 @@ end
 
 ### BreakAfterInitial
 
-Type: [BlockBreakStyle](@ref slang::format::BlockBreakStyle)
+Type: [BodyBreakStyle](@ref slang::format::BodyBreakStyle)
 
-Controls whether a newline is inserted between an `initial` or `final` keyword
-and its statement. When [BreakBeforeBegin](#breakbeforebegin) is not
-`Preserve`, it controls the line break before a statement that is a block
-instead.
+Controls the line break between the header of an `initial` or `final`
+procedure and its statement, as [BreakAfterAlways](#breakafteralways) does for
+`always` procedures.
 
 Possible values:
 
@@ -650,12 +655,17 @@ See [BreakAfterAlways](#breakafteralways) for shared possible values.
 
 Type: [BlockBreakStyle](@ref slang::format::BlockBreakStyle)
 
-Controls whether a newline is inserted before an `always`, `always_comb`,
+Controls whether an empty line is inserted before an `always`, `always_comb`,
 `always_ff`, or `always_latch` procedure.
 
 Possible values:
 
-See [BreakAfterAlways](#breakafteralways) for shared possible values.
+- `Always` Always insert an empty line before the procedure.
+
+- `Never` Never insert an empty line before the procedure.
+
+- `OnlyMultiline` Insert an empty line only when the procedure spans multiple
+  lines.
 
 ### BreakBeforeBegin
 
@@ -761,12 +771,12 @@ endfunction
 
 Type: [BlockBreakStyle](@ref slang::format::BlockBreakStyle)
 
-Controls whether slang-format inserts a newline before an `initial` or `final`
-procedure.
+Controls whether slang-format inserts an empty line before an `initial` or
+`final` procedure.
 
 Possible values:
 
-See [BreakAfterAlways](#breakafteralways) for shared possible values.
+See [BreakBeforeAlways](#breakbeforealways) for shared possible values.
 
 ### BreakBeforeSpecifyBlock
 

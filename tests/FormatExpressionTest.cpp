@@ -225,6 +225,7 @@ TEST(AlignAfterOpenParen, AlignNestedCalls) {
 TEST(AlignAfterOpenParen, AlignOperatorSpaces) {
     auto style = getDefaultStyle();
     style.ColumnLimit = 40; // NOLINT
+    style.BreakAfterInitial = BodyBreakStyle::Preserve;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(

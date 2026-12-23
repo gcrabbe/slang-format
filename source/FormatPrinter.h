@@ -27,17 +27,17 @@ namespace slang::format {
 
 /// Defines when a line break is inserted between a header and its body.
 enum class BodyBreak {
-    Never,       ///< No line break is inserted.
-    Always,      ///< A line break is always inserted.
-    IfMultiline, ///< A line break is inserted if the body cannot be printed on a single line.
-    IfNeeded     ///< A line break is inserted unless the body fits on the header's line.
+    Never,    ///< No line break is inserted.
+    Always,   ///< A line break is always inserted.
+    IfNeeded, ///< A line break is inserted unless the body fits on the header's line.
+    IfCompact ///< A line break is inserted unless CompactControlStatements compacts the body.
 };
 
 /// Describes how a body is placed after its header.
 struct BodyPlacement {
     BodyBreak when = BodyBreak::Never; ///< When a line break is inserted before the body.
     bool mayJoin = false;     ///< True if a source line break before the body may be removed.
-    std::size_t trailing = 0; ///< The width that follows the body on its line, for IfNeeded.
+    std::size_t trailing = 0; ///< The width that follows the body on its line.
 };
 
 /// Performs the single-pass tree walk that combines serialization, indentation, break handling, and
@@ -267,8 +267,10 @@ private:
     [[nodiscard]] BodyPlacement controlBodyPlacement(const slang::syntax::SyntaxNode& body,
                                                      std::size_t trailing = 0) const;
 
-    /// Returns true if @p body cannot be printed on a single line.
-    [[nodiscard]] bool isMultilineBody(const slang::syntax::SyntaxNode& body) const;
+    /// Returns true if @p body, printed on one line, fits on the current line after the header,
+    /// followed by @p trailing columns.
+    [[nodiscard]] bool fitsOnHeaderLine(const slang::syntax::SyntaxNode& body,
+                                        std::size_t trailing) const;
 
     /// Places the line break before @p body, starting with @p firstToken, according to @p
     /// placement, and returns true if a line break is wanted.
@@ -539,12 +541,12 @@ private:
     void visitGenerateBody(const slang::syntax::SyntaxNode& body);
 
     /// Visits a procedural block body, unwrapping timing controls.
-    void visitProceduralBody(const slang::syntax::StatementSyntax& stmt, BlockBreakStyle brkStyle);
+    void visitProceduralBody(const slang::syntax::StatementSyntax& stmt, BodyBreakStyle brkStyle);
 
-    /// Returns how the body @p body of a procedure is placed after its keyword according to @p
+    /// Returns how the body @p body of a procedure is placed after its header according to @p
     /// brkStyle.
     [[nodiscard]] BodyPlacement proceduralBodyPlacement(
-        BlockBreakStyle brkStyle, const slang::syntax::StatementSyntax& body) const;
+        BodyBreakStyle brkStyle, const slang::syntax::StatementSyntax& body) const;
 
     /// Returns true if a break should be inserted before a procedural keyword.
     static bool shouldBreakBeforeProcedural(BlockBreakStyle brkStyle,

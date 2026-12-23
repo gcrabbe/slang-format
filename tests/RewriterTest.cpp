@@ -25,8 +25,7 @@ TEST(EventSeparator, CommaIffClause) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always_ff @(posedge clk iff en, negedge rst)
-            x <= 1;
+          always_ff @(posedge clk iff en, negedge rst) x <= 1;
         endmodule
     )"));
     // clang-format on
@@ -44,8 +43,7 @@ TEST(EventSeparator, CommaMixedSeparators) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always_ff @(posedge clk, negedge rst, a)
-            x <= 1;
+          always_ff @(posedge clk, negedge rst, a) x <= 1;
         endmodule
     )"));
     // clang-format on
@@ -63,8 +61,7 @@ TEST(EventSeparator, CommaMultipleSignals) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always @(a, b, c)
-            x = 1;
+          always @(a, b, c) x = 1;
         endmodule
     )"));
     // clang-format on
@@ -82,8 +79,7 @@ TEST(EventSeparator, CommaPreservesComma) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always_ff @(posedge clk, negedge rst)
-            x <= 1;
+          always_ff @(posedge clk, negedge rst) x <= 1;
         endmodule
     )"));
     // clang-format on
@@ -101,8 +97,7 @@ TEST(EventSeparator, CommaRewritesOr) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always_ff @(posedge clk, negedge rst)
-            x <= 1;
+          always_ff @(posedge clk, negedge rst) x <= 1;
         endmodule
     )"));
     // clang-format on
@@ -120,8 +115,7 @@ TEST(EventSeparator, OrPreservesOr) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always_ff @(posedge clk or negedge rst)
-            x <= 1;
+          always_ff @(posedge clk or negedge rst) x <= 1;
         endmodule
     )"));
     // clang-format on
@@ -139,8 +133,7 @@ TEST(EventSeparator, OrRewritesComma) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always_ff @(posedge clk or negedge rst)
-            x <= 1;
+          always_ff @(posedge clk or negedge rst) x <= 1;
         endmodule
     )"));
     // clang-format on
@@ -158,8 +151,7 @@ TEST(EventSeparator, Preserve) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always_ff @(posedge clk or negedge rst)
-            x <= 1;
+          always_ff @(posedge clk or negedge rst) x <= 1;
         endmodule
     )"));
     // clang-format on
@@ -241,8 +233,7 @@ TEST(InsertBeginEnd, AlwaysStatementsDisabled) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always_comb
-            x = 1;
+          always_comb x = 1;
         endmodule
     )"));
     // clang-format on
@@ -661,8 +652,7 @@ TEST(InsertBeginEnd, InitialStatementsDisabled) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          initial
-            x = 1;
+          initial x = 1;
         endmodule
     )"));
     // clang-format on
@@ -754,8 +744,7 @@ TEST(InsertParens, ExpressionEventsPreservesParens) {
         endmodule
     )"), style), dedent(R"(
         module foo;
-          always_ff @(posedge clk)
-            x <= 1;
+          always_ff @(posedge clk) x <= 1;
         endmodule
     )"));
     // clang-format on

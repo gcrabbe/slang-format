@@ -52,6 +52,9 @@ struct SLANG_FORMAT_EXPORT AlignConsecutiveStyle {
 /// Defines break insertion behavior for procedural blocks.
 enum class BlockBreakStyle { Never, Always, OnlyMultiline };
 
+/// Defines the line break between a header and a body that is not a block.
+enum class BodyBreakStyle { Always, IfNeeded, Never, Preserve };
+
 /// Defines the line break before a keyword that can either end the previous line or start its own.
 enum class KeywordBreakStyle { Attach, Break, Preserve };
 
@@ -198,8 +201,8 @@ struct SLANG_FORMAT_EXPORT Style {
     /// If true, instance port connections are bin-packed.
     bool BinPackPortConnections;
 
-    /// Controls insertion of a newline between always and its body.
-    BlockBreakStyle BreakAfterAlways;
+    /// Controls the line break between an always procedure's header and its body.
+    BodyBreakStyle BreakAfterAlways;
 
     /// If true, inserts a newline after assertion labels.
     bool BreakAfterAssertionLabel;
@@ -207,8 +210,8 @@ struct SLANG_FORMAT_EXPORT Style {
     /// If true, inserts a newline after begin statements.
     bool BreakAfterBegin;
 
-    /// Controls insertion of a newline after initial statements.
-    BlockBreakStyle BreakAfterInitial;
+    /// Controls the line break between an initial or final procedure's header and its body.
+    BodyBreakStyle BreakAfterInitial;
 
     /// Controls insertion of a newline before always statements.
     BlockBreakStyle BreakBeforeAlways;

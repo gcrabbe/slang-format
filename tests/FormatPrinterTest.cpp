@@ -2709,7 +2709,8 @@ TEST(TrailingWhitespace, MacroUsage) {
 }
 
 TEST(TrailingWhitespace, TripleQuotedString) {
-    const auto style = getDefaultStyle();
+    auto style = getDefaultStyle();
+    style.BreakAfterInitial = BodyBreakStyle::Preserve;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
