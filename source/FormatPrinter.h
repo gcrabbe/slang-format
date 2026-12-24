@@ -539,9 +539,9 @@ private:
     void visitBody(const slang::syntax::StatementSyntax& body);
 
     /// Visits the body of a generate construct, placing the line break before a generate block
-    /// according to BreakBeforeBegin, and indenting any other member one level, as visitBody() does
-    /// for a statement.
-    void visitGenerateBody(const slang::syntax::SyntaxNode& body);
+    /// according to BreakBeforeBegin, and before any other member according to @p brkStyle, which
+    /// it indents one level, as visitBody() does for a statement.
+    void visitGenerateBody(const slang::syntax::SyntaxNode& body, BodyBreakStyle brkStyle);
 
     /// Visits a procedural block body, unwrapping timing controls.
     void visitProceduralBody(const slang::syntax::StatementSyntax& stmt, BodyBreakStyle brkStyle);

@@ -201,7 +201,7 @@ void FormatPrinter::handle(const IfGenerateSyntax& ig) {
     emitToken(ig.openParen);
     ig.condition->visit(*this);
     emitToken(ig.closeParen);
-    visitGenerateBody(*ig.block);
+    visitGenerateBody(*ig.block, style.BreakAfterIf);
 
     if (ig.elseClause != nullptr) {
         breakBeforeElse(*ig.block, ig.elseClause->elseKeyword);
@@ -214,7 +214,7 @@ void FormatPrinter::handle(const IfGenerateSyntax& ig) {
             clause.visit(*this);
         }
         else {
-            visitGenerateBody(clause);
+            visitGenerateBody(clause, style.BreakAfterIf);
         }
     }
 }
@@ -237,7 +237,7 @@ void FormatPrinter::handle(const LoopGenerateSyntax& lg) {
     emitToken(lg.semi2);
     lg.iterationExpr->visit(*this);
     emitToken(lg.closeParen);
-    visitGenerateBody(*lg.block);
+    visitGenerateBody(*lg.block, style.BreakAfterLoop);
 }
 
 void FormatPrinter::handle(const ModuleDeclarationSyntax& module) {
@@ -598,14 +598,14 @@ bool FormatPrinter::shouldCompactTimeUnits(const MemberSyntax* prev,
            curr->kind == SyntaxKind::TimeUnitsDeclaration;
 }
 
-void FormatPrinter::visitGenerateBody(const SyntaxNode& body) {
+void FormatPrinter::visitGenerateBody(const SyntaxNode& body, BodyBreakStyle brkStyle) {
     if (body.kind == SyntaxKind::GenerateBlock) {
         breakBeforeBlock(body.getFirstToken());
         body.visit(*this);
         return;
     }
 
-    placeBody(body, {});
+    placeBody(body, preservingBodyPlacement(brkStyle, body));
     depth++;
     nextIsPrimary = true;
     body.visit(*this);

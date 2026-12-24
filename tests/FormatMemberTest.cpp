@@ -607,6 +607,174 @@ TEST(BreakAfterAlways, PreservesNewlines) {
     // clang-format on
 }
 
+TEST(BreakAfterIf, GenerateAlways) {
+    auto style = getDefaultStyle();
+    style.BreakAfterIf = BodyBreakStyle::Always;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        if (WIDTH < 8)
+        assign y = a;
+        else if (WIDTH < 16) assign y = b;
+        else
+        assign y = c;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          if (WIDTH < 8)
+            assign y = a;
+          else if (WIDTH < 16)
+            assign y = b;
+          else
+            assign y = c;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, GenerateIfNeeded) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        if (WIDTH < 8)
+        assign y = a;
+        else if (WIDTH < 16) assign y = b;
+        else
+        assign y = c;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          if (WIDTH < 8) assign y = a;
+          else if (WIDTH < 16) assign y = b;
+          else assign y = c;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, GenerateIfNeededExceedsColumnLimit) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        if (WIDTH < 8) assign y = some_function(argument_one, argument_two, argument_three, argument_four, argument_five);
+        else
+        assign y = c;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          if (WIDTH < 8)
+            assign y = some_function(argument_one, argument_two, argument_three, argument_four,
+                                     argument_five);
+          else assign y = c;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, GenerateIfNeededKeepsBlock) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        if (WIDTH < 8)
+        begin
+        assign y = a;
+        end
+        else begin
+        assign y = c;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          if (WIDTH < 8)
+          begin
+            assign y = a;
+          end
+          else begin
+            assign y = c;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, GenerateIfNeededKeepsComment) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        if (WIDTH < 8) // c
+        assign y = a;
+        else
+        // d
+        assign y = c;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          if (WIDTH < 8)  // c
+            assign y = a;
+          else
+            // d
+            assign y = c;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, GenerateNever) {
+    auto style = getDefaultStyle();
+    style.BreakAfterIf = BodyBreakStyle::Never;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        if (WIDTH < 8)
+        assign y = some_function(argument_one, argument_two, argument_three, argument_four, argument_five);
+        else
+        assign y = c;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          if (WIDTH < 8) assign y = some_function(argument_one, argument_two, argument_three,
+                                                  argument_four, argument_five);
+          else assign y = c;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, GeneratePreserve) {
+    auto style = getDefaultStyle();
+    style.BreakAfterIf = BodyBreakStyle::Preserve;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        if (WIDTH < 8)
+        assign y = a;
+        else if (WIDTH < 16) assign y = b;
+        else
+        assign y = c;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          if (WIDTH < 8)
+            assign y = a;
+          else if (WIDTH < 16) assign y = b;
+          else
+            assign y = c;
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(BreakAfterInitial, AlwaysFinal) {
     auto style = getDefaultStyle();
     style.BreakAfterInitial = BodyBreakStyle::Always;
@@ -720,6 +888,68 @@ TEST(BreakAfterInitial, Never) {
             x = 1;
             y = 2;
           end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterLoop, GenerateAlways) {
+    auto style = getDefaultStyle();
+    style.BreakAfterLoop = BodyBreakStyle::Always;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        for (genvar i = 0; i < 4; i++)
+        assign z[i] = y[i];
+        for (genvar j = 0; j < 4; j++) assign w[j] = v[j];
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          for (genvar i = 0; i < 4; i++)
+            assign z[i] = y[i];
+          for (genvar j = 0; j < 4; j++)
+            assign w[j] = v[j];
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterLoop, GenerateIfNeeded) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        for (genvar i = 0; i < 4; i++)
+        assign z[i] = y[i];
+        for (genvar j = 0; j < 4; j++) assign w[j] = v[j];
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          for (genvar i = 0; i < 4; i++) assign z[i] = y[i];
+          for (genvar j = 0; j < 4; j++) assign w[j] = v[j];
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterLoop, GeneratePreserve) {
+    auto style = getDefaultStyle();
+    style.BreakAfterLoop = BodyBreakStyle::Preserve;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        for (genvar i = 0; i < 4; i++)
+        assign z[i] = y[i];
+        for (genvar j = 0; j < 4; j++) assign w[j] = v[j];
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          for (genvar i = 0; i < 4; i++)
+            assign z[i] = y[i];
+          for (genvar j = 0; j < 4; j++) assign w[j] = v[j];
         endmodule
     )"));
     // clang-format on
@@ -1847,7 +2077,8 @@ TEST(GenerateBlock, BeginOnNextLineAfterIf) {
 }
 
 TEST(IfGenerate, BareMemberAfterElse) {
-    const auto style = getDefaultStyle();
+    auto style = getDefaultStyle();
+    style.BreakAfterIf = BodyBreakStyle::Always;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -1871,7 +2102,8 @@ TEST(IfGenerate, BareMemberAfterElse) {
 }
 
 TEST(IfGenerate, BareMemberOnNextLine) {
-    const auto style = getDefaultStyle();
+    auto style = getDefaultStyle();
+    style.BreakAfterIf = BodyBreakStyle::Always;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -1889,7 +2121,8 @@ TEST(IfGenerate, BareMemberOnNextLine) {
 }
 
 TEST(IfGenerate, ElseIf) {
-    const auto style = getDefaultStyle();
+    auto style = getDefaultStyle();
+    style.BreakAfterIf = BodyBreakStyle::Always;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -1933,7 +2166,8 @@ TEST(InitialBlock, SpaceBeforeEventControl) {
 }
 
 TEST(LoopGenerate, BareMemberOnNextLine) {
-    const auto style = getDefaultStyle();
+    auto style = getDefaultStyle();
+    style.BreakAfterLoop = BodyBreakStyle::Always;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(

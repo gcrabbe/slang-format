@@ -329,13 +329,15 @@ break. `BreakAfterAssertionLabel` gives `Always`. A case item's body that ends
 up on the next line, inserted or kept, is indented according to
 `IndentCaseItem`.
 
-Control statements have three options rather than one, although they share
-their handling: `if` and loop bodies are separate options in clang-format
+Control statements have three options rather than one, although they share their
+handling: `if` and loop bodies are separate options in clang-format
 (`AllowShortIfStatementsOnASingleLine` and `AllowShortLoopsOnASingleLine`), so
 merging them would make a later split a breaking change. Case items have their
 own option for the same reason (`AllowShortCaseLabelsOnASingleLine`), and
 assertion actions have their own because their use plausibly differs from `if`
-bodies (verification code rather than design code).
+bodies (verification code rather than design code). Generate `if` and `for`
+bodies follow `BreakAfterIf` and `BreakAfterLoop`, since no reference tool
+separates them from statements.
 
 `IfNeeded` breaks before a body unless `fitsOnHeaderLine()` holds: the body,
 printed on its own by a scratch printer (`printedWidth()`) without the line

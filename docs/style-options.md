@@ -672,10 +672,10 @@ See [BreakAfterIf](#breakafterif) for shared possible values.
 Type: [BodyBreakStyle](@ref slang::format::BodyBreakStyle)
 
 Controls the line break between the header of an `if` or an `else` and its
-statement. A statement that is a block is placed by
-[BreakBeforeBegin](#breakbeforebegin) instead, and an empty statement stays on
-the line of the header. The line break is kept when a comment or a preprocessor
-directive precedes the statement.
+statement, or, in a generate `if`, its module item. A statement that is a block
+is placed by [BreakBeforeBegin](#breakbeforebegin) instead, and an empty
+statement stays on the line of the header. The line break is kept when a comment
+or a preprocessor directive precedes the statement.
 
 Possible values:
 
@@ -712,7 +712,8 @@ Possible values:
 
 - `Preserve` Line breaks before the statement are left as-is, except as
   required by [CompactControlStatements](#compactcontrolstatements) and
-  [OneStatementPerLine](#onestatementperline).
+  [OneStatementPerLine](#onestatementperline); those options do not apply to
+  generate constructs.
 
 ### BreakAfterInitial
 
@@ -731,11 +732,11 @@ See [BreakAfterAlways](#breakafteralways) for shared possible values.
 Type: [BodyBreakStyle](@ref slang::format::BodyBreakStyle)
 
 Controls the line break between the header of a `for`, `foreach`, `forever`,
-`repeat`, `while`, or `do` loop and its statement, as
-[BreakAfterIf](#breakafterif) does for `if` statements. When the statement of a
-`do` loop is placed on the line of the `do`, the `while` condition is placed on
-the same line, unless the value is `Preserve`; the condition has to fit within
-[ColumnLimit](#columnlimit) as well.
+`repeat`, `while`, or `do` loop and its statement, or between the header of a
+generate `for` loop and its module item, as [BreakAfterIf](#breakafterif) does
+for `if` statements. When the statement of a `do` loop is placed on the line of
+the `do`, the `while` condition is placed on the same line, unless the value is
+`Preserve`; the condition has to fit within [ColumnLimit](#columnlimit) as well.
 
 Possible values:
 
