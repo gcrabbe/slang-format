@@ -590,12 +590,19 @@ BodyPlacement FormatPrinter::preservingBodyPlacement(BodyBreakStyle brkStyle,
 void FormatPrinter::visitActionStatement(const SyntaxNode& stmt) {
     if (BlockStatementSyntax::isKind(stmt.kind)) {
         breakBeforeBlock(stmt.getFirstToken());
-    }
-    else {
-        placeBody(stmt, {});
+        stmt.visit(*this);
+        return;
     }
 
-    stmt.visit(*this);
+    // With the line breaks preserved, an action on the next line keeps its continuation
+    // indentation.
+    if (style.BreakAfterAssertionAction == BodyBreakStyle::Preserve) {
+        stmt.visit(*this);
+        return;
+    }
+
+    placeBody(stmt, preservingBodyPlacement(style.BreakAfterAssertionAction, stmt));
+    visitBody(stmt.as<StatementSyntax>());
 }
 
 void FormatPrinter::visitCaseItemClause(const SyntaxNode& clause) {

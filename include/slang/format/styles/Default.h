@@ -80,6 +80,7 @@ inline Style getDefaultStyle() {
         .BinPackParameters = true,
         .BinPackPortConnections = false,
         .BreakAfterAlways = BodyBreakStyle::IfNeeded,
+        .BreakAfterAssertionAction = BodyBreakStyle::IfNeeded,
         .BreakAfterAssertionLabel = true,
         .BreakAfterBegin = true,
         .BreakAfterCaseLabel = BodyBreakStyle::IfNeeded,

@@ -173,6 +173,7 @@ TEST(DumpConfig, DefaultStyle) {
         BinPackParameters: true
         BinPackPortConnections: false
         BreakAfterAlways: IfNeeded
+        BreakAfterAssertionAction: IfNeeded
         BreakAfterAssertionLabel: true
         BreakAfterBegin: true
         BreakAfterCaseLabel: IfNeeded
@@ -265,6 +266,7 @@ TEST(DumpConfig, RoundTrip) {
     original.BinPackArguments = false;
     original.BinPackParameters = false;
     original.BreakAfterAlways = BodyBreakStyle::Never;
+    original.BreakAfterAssertionAction = BodyBreakStyle::Always;
     original.BreakAfterBegin = false;
     original.BreakAfterCaseLabel = BodyBreakStyle::Always;
     original.BreakAfterIf = BodyBreakStyle::Always;
@@ -592,6 +594,22 @@ TEST(ParseConfig, BreakAfterAlways) {
 
     parseConfig(YAML::Load("BreakAfterAlways: Preserve"), style);
     EXPECT_EQ(style.BreakAfterAlways, BodyBreakStyle::Preserve);
+}
+
+TEST(ParseConfig, BreakAfterAssertionAction) {
+    Style style;
+
+    parseConfig(YAML::Load("BreakAfterAssertionAction: Always"), style);
+    EXPECT_EQ(style.BreakAfterAssertionAction, BodyBreakStyle::Always);
+
+    parseConfig(YAML::Load("BreakAfterAssertionAction: IfNeeded"), style);
+    EXPECT_EQ(style.BreakAfterAssertionAction, BodyBreakStyle::IfNeeded);
+
+    parseConfig(YAML::Load("BreakAfterAssertionAction: Never"), style);
+    EXPECT_EQ(style.BreakAfterAssertionAction, BodyBreakStyle::Never);
+
+    parseConfig(YAML::Load("BreakAfterAssertionAction: Preserve"), style);
+    EXPECT_EQ(style.BreakAfterAssertionAction, BodyBreakStyle::Preserve);
 }
 
 TEST(ParseConfig, BreakAfterAssertionLabel) {

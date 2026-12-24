@@ -11,6 +11,203 @@
 using namespace slang::format;
 using slang::dedent;
 
+TEST(BreakAfterAssertionAction, Always) {
+    auto style = getDefaultStyle();
+    style.BreakAfterAssertionAction = BodyBreakStyle::Always;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        assert (myfunc(a, b))
+        count1 = count + 1;
+        else
+        $error("failed");
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            assert (myfunc(a, b))
+              count1 = count + 1;
+            else
+              $error("failed");
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAssertionAction, IfNeeded) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        assert (myfunc(a, b))
+        count1 = count + 1;
+        else
+        $error("failed");
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            assert (myfunc(a, b)) count1 = count + 1;
+            else $error("failed");
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAssertionAction, IfNeededConcurrent) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        assert property (p)
+        count1 = count + 1;
+        else
+        $error("failed");
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          assert property (p) count1 = count + 1;
+          else $error("failed");
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAssertionAction, IfNeededExceedsColumnLimit) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        assert (f) else $error("assertion failed: some_signal_name=%0d other_signal_name=%0d", some_signal_name, other);
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            assert (f) else
+              $error("assertion failed: some_signal_name=%0d other_signal_name=%0d", some_signal_name,
+                     other);
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAssertionAction, IfNeededKeepsBlock) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always @(posedge clk)
+        assert (req1 || req2)
+        else begin
+        t = $time;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always @(posedge clk)
+            assert (req1 || req2)
+            else begin
+              t = $time;
+            end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAssertionAction, IfNeededKeepsComment) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        assert (f) // c
+        $info("passed");
+        else
+        // d
+        $error("failed");
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            assert (f)  // c
+              $info("passed");
+            else
+              // d
+              $error("failed");
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAssertionAction, Never) {
+    auto style = getDefaultStyle();
+    style.BreakAfterAssertionAction = BodyBreakStyle::Never;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        assert (f)
+        else
+        $error("assertion failed: some_signal_name=%0d other_signal_name=%0d", some_signal_name, other);
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            assert (f)
+            else $error("assertion failed: some_signal_name=%0d other_signal_name=%0d", some_signal_name,
+                        other);
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAssertionAction, Preserve) {
+    auto style = getDefaultStyle();
+    style.BreakAfterAssertionAction = BodyBreakStyle::Preserve;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        assert (myfunc(a, b))
+        count1 = count + 1;
+        else
+        $error("failed");
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            assert (myfunc(a, b))
+                count1 = count + 1;
+            else
+                $error("failed");
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(BreakAfterAssertionLabel, Comment) {
     const auto style = getDefaultStyle();
 

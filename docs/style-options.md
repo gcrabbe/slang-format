@@ -608,6 +608,20 @@ Possible values:
 - `Preserve` Line breaks before the statement and before a timing control are
   left as-is.
 
+### BreakAfterAssertionAction
+
+Type: [BodyBreakStyle](@ref slang::format::BodyBreakStyle)
+
+Controls the line break between an immediate or concurrent assertion and its
+pass action, and between `else` and its fail action, as
+[BreakAfterIf](#breakafterif) does for `if` statements. With `Preserve`, the
+action is placed as written, and an action that starts a new line is indented
+by [ContinuationIndentWidth](#continuationindentwidth).
+
+Possible values:
+
+See [BreakAfterIf](#breakafterif) for shared possible values.
+
 ### BreakAfterAssertionLabel
 
 Type: `bool`

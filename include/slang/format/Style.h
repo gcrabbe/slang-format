@@ -204,6 +204,9 @@ struct SLANG_FORMAT_EXPORT Style {
     /// Controls the line break between an always procedure's header and its body.
     BodyBreakStyle BreakAfterAlways;
 
+    /// Controls the line break between an assertion and its pass or fail action.
+    BodyBreakStyle BreakAfterAssertionAction;
+
     /// If true, inserts a newline after assertion labels.
     bool BreakAfterAssertionLabel;
 

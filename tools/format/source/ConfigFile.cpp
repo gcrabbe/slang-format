@@ -562,6 +562,8 @@ std::string dumpConfig(const Style& style) {
     out << YAML::Key << "BinPackPortConnections" << YAML::Value << style.BinPackPortConnections;
     out << YAML::Key << "BreakAfterAlways" << YAML::Value
         << std::string{toString(style.BreakAfterAlways)};
+    out << YAML::Key << "BreakAfterAssertionAction" << YAML::Value
+        << std::string{toString(style.BreakAfterAssertionAction)};
     out << YAML::Key << "BreakAfterAssertionLabel" << YAML::Value << style.BreakAfterAssertionLabel;
     out << YAML::Key << "BreakAfterBegin" << YAML::Value << style.BreakAfterBegin;
     out << YAML::Key << "BreakAfterCaseLabel" << YAML::Value
@@ -678,6 +680,8 @@ void parseConfig(const YAML::Node& document, Style& style) {
     parseBool(node, "BinPackParameters", style.BinPackParameters);
     parseBool(node, "BinPackPortConnections", style.BinPackPortConnections);
     parseEnum(node, "BreakAfterAlways", style.BreakAfterAlways, AllBodyBreakStyles);
+    parseEnum(node, "BreakAfterAssertionAction", style.BreakAfterAssertionAction,
+              AllBodyBreakStyles);
     parseBool(node, "BreakAfterAssertionLabel", style.BreakAfterAssertionLabel);
     parseBool(node, "BreakAfterBegin", style.BreakAfterBegin);
     parseEnum(node, "BreakAfterCaseLabel", style.BreakAfterCaseLabel, AllBodyBreakStyles);
