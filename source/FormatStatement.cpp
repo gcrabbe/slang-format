@@ -422,7 +422,7 @@ void FormatPrinter::handle(const RandCaseItemSyntax& item) {
 
     normalizeSpaceBefore(item.statement->getFirstToken(), style.SpaceAfterCaseColon, false);
 
-    item.statement->visit(*this);
+    visitCaseItemClause(*item.statement);
 }
 
 void FormatPrinter::handle(const RandCaseStatementSyntax& stmt) {
@@ -519,7 +519,8 @@ void FormatPrinter::handle(const TimingControlStatementSyntax& tcs) {
                              true);
     }
 
-    placeBody(*tcs.statement, timingBodyPlacement(*tcs.statement));
+    placeBody(*tcs.statement,
+              preservingBodyPlacement(style.BreakAfterTimingControl, *tcs.statement));
     visitBody(*tcs.statement);
 }
 
@@ -535,7 +536,8 @@ void FormatPrinter::handle(const WaitStatementSyntax& stmt) {
     stmt.expr->visit(*this);
     emitToken(stmt.closeParen);
 
-    placeBody(*stmt.statement, timingBodyPlacement(*stmt.statement));
+    placeBody(*stmt.statement,
+              preservingBodyPlacement(style.BreakAfterTimingControl, *stmt.statement));
     visitBody(*stmt.statement);
 }
 
@@ -574,14 +576,15 @@ BodyPlacement FormatPrinter::controlBodyPlacement(BodyBreakStyle brkStyle, const
     return {.when = BodyBreak::Always};
 }
 
-BodyPlacement FormatPrinter::timingBodyPlacement(const SyntaxNode& body) const {
-    // With the line breaks preserved, the body of a timing control or wait statement is placed as
-    // written, without CompactControlStatements.
-    if (style.BreakAfterTimingControl == BodyBreakStyle::Preserve) {
+BodyPlacement FormatPrinter::preservingBodyPlacement(BodyBreakStyle brkStyle,
+                                                     const SyntaxNode& body) const {
+    // With the line breaks preserved, the body is placed as written, without
+    // CompactControlStatements.
+    if (brkStyle == BodyBreakStyle::Preserve) {
         return {};
     }
 
-    return controlBodyPlacement(style.BreakAfterTimingControl, body);
+    return controlBodyPlacement(brkStyle, body);
 }
 
 void FormatPrinter::visitActionStatement(const SyntaxNode& stmt) {
@@ -604,8 +607,13 @@ void FormatPrinter::visitCaseItemClause(const SyntaxNode& clause) {
         return;
     }
 
-    placeBody(clause, {});
-    const bool nextLine = clause.getFirstToken() && hasLeadingNewline(clause.getFirstToken());
+    // The clause is on the next line if a line break is inserted before it, or if the source line
+    // break before it is kept.
+    const auto firstToken = clause.getFirstToken();
+    const auto placement = preservingBodyPlacement(style.BreakAfterCaseLabel, clause);
+    const bool joined = placement.mayJoin && canJoinBefore(firstToken);
+    const bool nextLine = placeBody(clause, placement) ||
+                          (firstToken && hasLeadingNewline(firstToken) && !joined);
     if (!StatementSyntax::isKind(clause.kind) || clause.kind == SyntaxKind::EmptyStatement) {
         // A clause on its own line, such as a generate block, starts at the indentation of the case
         // item.

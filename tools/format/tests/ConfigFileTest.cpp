@@ -175,6 +175,7 @@ TEST(DumpConfig, DefaultStyle) {
         BreakAfterAlways: IfNeeded
         BreakAfterAssertionLabel: true
         BreakAfterBegin: true
+        BreakAfterCaseLabel: IfNeeded
         BreakAfterIf: IfNeeded
         BreakAfterInitial: IfNeeded
         BreakAfterLoop: IfNeeded
@@ -265,6 +266,7 @@ TEST(DumpConfig, RoundTrip) {
     original.BinPackParameters = false;
     original.BreakAfterAlways = BodyBreakStyle::Never;
     original.BreakAfterBegin = false;
+    original.BreakAfterCaseLabel = BodyBreakStyle::Always;
     original.BreakAfterIf = BodyBreakStyle::Always;
     original.BreakAfterInitial = BodyBreakStyle::Always;
     original.BreakAfterLoop = BodyBreakStyle::Preserve;
@@ -602,6 +604,22 @@ TEST(ParseConfig, BreakAfterBegin) {
     auto style = getDefaultStyle();
     parseConfig(YAML::Load("BreakAfterBegin: false"), style);
     EXPECT_FALSE(style.BreakAfterBegin);
+}
+
+TEST(ParseConfig, BreakAfterCaseLabel) {
+    Style style;
+
+    parseConfig(YAML::Load("BreakAfterCaseLabel: Always"), style);
+    EXPECT_EQ(style.BreakAfterCaseLabel, BodyBreakStyle::Always);
+
+    parseConfig(YAML::Load("BreakAfterCaseLabel: IfNeeded"), style);
+    EXPECT_EQ(style.BreakAfterCaseLabel, BodyBreakStyle::IfNeeded);
+
+    parseConfig(YAML::Load("BreakAfterCaseLabel: Never"), style);
+    EXPECT_EQ(style.BreakAfterCaseLabel, BodyBreakStyle::Never);
+
+    parseConfig(YAML::Load("BreakAfterCaseLabel: Preserve"), style);
+    EXPECT_EQ(style.BreakAfterCaseLabel, BodyBreakStyle::Preserve);
 }
 
 TEST(ParseConfig, BreakAfterIf) {

@@ -639,6 +639,20 @@ always_comb begin
 end
 ```
 
+### BreakAfterCaseLabel
+
+Type: [BodyBreakStyle](@ref slang::format::BodyBreakStyle)
+
+Controls the line break between the label of a `case`, `randcase`, or generate
+`case` item and its statement or module item, as [BreakAfterIf](#breakafterif)
+does for `if` statements. A statement that starts a new line is indented as set
+by [IndentCaseItem](#indentcaseitem). With `Preserve`, the statement is placed
+as written.
+
+Possible values:
+
+See [BreakAfterIf](#breakafterif) for shared possible values.
+
 ### BreakAfterIf
 
 Type: [BodyBreakStyle](@ref slang::format::BodyBreakStyle)

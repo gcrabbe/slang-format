@@ -267,9 +267,10 @@ private:
                                                      const slang::syntax::SyntaxNode& body,
                                                      std::size_t trailing = 0) const;
 
-    /// Returns how the body @p body of a timing control or wait statement is placed after its
-    /// header.
-    [[nodiscard]] BodyPlacement timingBodyPlacement(const slang::syntax::SyntaxNode& body) const;
+    /// Returns how the body @p body is placed after its header according to @p brkStyle, keeping
+    /// the source line break under BodyBreakStyle::Preserve.
+    [[nodiscard]] BodyPlacement preservingBodyPlacement(
+        BodyBreakStyle brkStyle, const slang::syntax::SyntaxNode& body) const;
 
     /// Returns true if @p body, printed on one line, fits on the current line after the header,
     /// followed by @p trailing columns.
@@ -310,6 +311,9 @@ private:
     /// Starts a new line before @p tok unless it already starts one, keeping comments before @p tok
     /// on the current line as trailing comments.
     void breakBefore(slang::parsing::Token tok);
+
+    /// Returns true if joinBefore() would join @p tok to the current line.
+    [[nodiscard]] bool canJoinBefore(slang::parsing::Token tok) const;
 
     /// Joins @p tok to the current line, unless formatting is disabled, @p tok comes from a macro
     /// expansion, or anything but whitespace and line breaks precedes it.

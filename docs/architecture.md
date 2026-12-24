@@ -316,20 +316,23 @@ alike in every context. Blocks are placed by `BreakBeforeBegin` instead, as
 clang-format places braces separately from short bodies.
 
 Each context derives its placement from its options. `BreakAfterAlways`,
-`BreakAfterInitial`, `BreakAfterIf`, `BreakAfterLoop`, and
-`BreakAfterTimingControl` map their values directly, with joining allowed for
-`IfNeeded` and `Never`. The procedure options also join a timing control to the
-procedure keyword, since it is part of the header, and `BreakAfterLoop` joins
-the `while` of a `do` loop to a joined body. With `Preserve`, the control
-statement options fall back to the earlier options: `OneStatementPerLine` gives
+`BreakAfterInitial`, `BreakAfterCaseLabel`, `BreakAfterIf`, `BreakAfterLoop`,
+and `BreakAfterTimingControl` map their values directly, with joining allowed
+for `IfNeeded` and `Never`. The procedure options also join a timing control to
+the procedure keyword, since it is part of the header, and `BreakAfterLoop`
+joins the `while` of a `do` loop to a joined body. With `Preserve`, the `if`
+and loop options fall back to the earlier options: `OneStatementPerLine` gives
 `Always` for a bare body, or `IfNeeded` without joining with
 `CompactControlStatements`, which keeps a body that the source places on the
-header's line if it fits. `BreakAfterAssertionLabel` gives `Always`.
+header's line if it fits; the other options keep the source line break.
+`BreakAfterAssertionLabel` gives `Always`. A case item's body that ends up on
+the next line, inserted or kept, is indented according to `IndentCaseItem`.
 
 Control statements have three options rather than one, although they share
 their handling: `if` and loop bodies are separate options in clang-format
 (`AllowShortIfStatementsOnASingleLine` and `AllowShortLoopsOnASingleLine`), so
-merging them would make a later split a breaking change.
+merging them would make a later split a breaking change. Case items have their
+own option for the same reason (`AllowShortCaseLabelsOnASingleLine`).
 
 `IfNeeded` breaks before a body unless `fitsOnHeaderLine()` holds: the body,
 printed on its own by a scratch printer (`printedWidth()`) without the line

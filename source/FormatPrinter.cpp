@@ -728,9 +728,13 @@ void FormatPrinter::breakBefore(Token tok) {
     forceNewline();
 }
 
+bool FormatPrinter::canJoinBefore(Token tok) const {
+    return formatEnabled && !atLineStart && tok && hasLeadingNewline(tok) && !isExpanded(tok) &&
+           hasOnlyBlankTrivia(tok);
+}
+
 void FormatPrinter::joinBefore(Token tok) {
-    if (!formatEnabled || atLineStart || !tok || !hasLeadingNewline(tok) || isExpanded(tok) ||
-        !hasOnlyBlankTrivia(tok)) {
+    if (!canJoinBefore(tok)) {
         return;
     }
 

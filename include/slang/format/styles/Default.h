@@ -82,6 +82,7 @@ inline Style getDefaultStyle() {
         .BreakAfterAlways = BodyBreakStyle::IfNeeded,
         .BreakAfterAssertionLabel = true,
         .BreakAfterBegin = true,
+        .BreakAfterCaseLabel = BodyBreakStyle::IfNeeded,
         .BreakAfterIf = BodyBreakStyle::IfNeeded,
         .BreakAfterInitial = BodyBreakStyle::IfNeeded,
         .BreakAfterLoop = BodyBreakStyle::IfNeeded,

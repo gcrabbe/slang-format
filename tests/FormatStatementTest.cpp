@@ -233,6 +233,342 @@ TEST(BreakAfterBegin, PreservesNewlines) {
     // clang-format on
 }
 
+TEST(BreakAfterCaseLabel, Always) {
+    auto style = getDefaultStyle();
+    style.BreakAfterCaseLabel = BodyBreakStyle::Always;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb begin
+        case (s)
+        0:
+        a = b;
+        1: a = c;
+        default:
+        a = 0;
+        endcase
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb begin
+            case (s)
+              0:
+              a = b;
+              1:
+              a = c;
+              default:
+              a = 0;
+            endcase
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterCaseLabel, IfNeeded) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb begin
+        case (s)
+        0:
+        a = b;
+        1: a = c;
+        default:
+        a = 0;
+        endcase
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb begin
+            case (s)
+              0: a = b;
+              1: a = c;
+              default: a = 0;
+            endcase
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterCaseLabel, IfNeededExceedsColumnLimit) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb begin
+        case (s)
+        0: a = some_function(argument_one, argument_two, argument_three, argument_four, argument_five, argument_six);
+        1:
+        a = b;
+        endcase
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb begin
+            case (s)
+              0:
+              a = some_function(argument_one, argument_two, argument_three, argument_four, argument_five,
+                                argument_six);
+              1: a = b;
+            endcase
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterCaseLabel, IfNeededGenerate) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        case (P)
+        0:
+        assign q = 1;
+        default: assign q = 0;
+        endcase
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          case (P)
+            0: assign q = 1;
+            default: assign q = 0;
+          endcase
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterCaseLabel, IfNeededIndentCaseItem) {
+    auto style = getDefaultStyle();
+    style.IndentCaseItem = true;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb begin
+        case (s)
+        0:
+        a = b;
+        1: // c
+        a = c;
+        endcase
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb begin
+            case (s)
+              0: a = b;
+              1:  // c
+                a = c;
+            endcase
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterCaseLabel, IfNeededKeepsBlock) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb begin
+        case (s)
+        0:
+        begin
+        a = b;
+        end
+        1: begin
+        a = c;
+        end
+        endcase
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb begin
+            case (s)
+              0:
+              begin
+                a = b;
+              end
+              1: begin
+                a = c;
+              end
+            endcase
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterCaseLabel, IfNeededKeepsComment) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb begin
+        case (s)
+        0: // c
+        a = b;
+        1:
+        // d
+        a = c;
+        endcase
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb begin
+            case (s)
+              0:  // c
+              a = b;
+              1:
+              // d
+              a = c;
+            endcase
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterCaseLabel, IfNeededKeepsDirective) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb begin
+        case (s)
+        0:
+        `ifdef A
+        a = b;
+        `endif
+        endcase
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb begin
+            case (s)
+              0:
+        `ifdef A
+              a = b;
+        `endif
+            endcase
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterCaseLabel, IfNeededRandCase) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        randcase
+        1:
+        a = b;
+        2: a = c;
+        endcase
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            randcase
+              1: a = b;
+              2: a = c;
+            endcase
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterCaseLabel, Never) {
+    auto style = getDefaultStyle();
+    style.BreakAfterCaseLabel = BodyBreakStyle::Never;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb begin
+        case (s)
+        0:
+        a = some_function(argument_one, argument_two, argument_three, argument_four, argument_five, argument_six);
+        1: a = c;
+        default:
+        a = 0;
+        endcase
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb begin
+            case (s)
+              0: a = some_function(argument_one, argument_two, argument_three, argument_four,
+                                   argument_five, argument_six);
+              1: a = c;
+              default: a = 0;
+            endcase
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterCaseLabel, Preserve) {
+    auto style = getDefaultStyle();
+    style.BreakAfterCaseLabel = BodyBreakStyle::Preserve;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb begin
+        case (s)
+        0:
+        a = b;
+        1: a = c;
+        default:
+        a = 0;
+        endcase
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb begin
+            case (s)
+              0:
+              a = b;
+              1: a = c;
+              default:
+              a = 0;
+            endcase
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(BreakAfterIf, Always) {
     auto style = getDefaultStyle();
     style.BreakAfterIf = BodyBreakStyle::Always;
@@ -2329,6 +2665,7 @@ TEST(ForLoopStatement, EmptyBodyOnNextLine) {
 
 TEST(IndentCaseItem, Disabled) {
     auto style = getDefaultStyle();
+    style.BreakAfterCaseLabel = BodyBreakStyle::Preserve;
     style.IndentCaseItem = false;
 
     // clang-format off
@@ -2356,6 +2693,7 @@ TEST(IndentCaseItem, Disabled) {
 
 TEST(IndentCaseItem, Enabled) {
     auto style = getDefaultStyle();
+    style.BreakAfterCaseLabel = BodyBreakStyle::Preserve;
     style.IndentCaseItem = true;
 
     // clang-format off
@@ -2972,6 +3310,7 @@ TEST(SpaceAfterCaseColon, Inserts) {
 
 TEST(SpaceAfterCaseColon, PreservesNewlines) {
     auto style = getDefaultStyle();
+    style.BreakAfterCaseLabel = BodyBreakStyle::Preserve;
     style.SpaceAfterCaseColon = true;
 
     // clang-format off

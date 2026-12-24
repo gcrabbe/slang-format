@@ -210,6 +210,9 @@ struct SLANG_FORMAT_EXPORT Style {
     /// If true, inserts a newline after begin statements.
     bool BreakAfterBegin;
 
+    /// Controls the line break between a case item's label and its body.
+    BodyBreakStyle BreakAfterCaseLabel;
+
     /// Controls the line break between an if or else and its body.
     BodyBreakStyle BreakAfterIf;
 
