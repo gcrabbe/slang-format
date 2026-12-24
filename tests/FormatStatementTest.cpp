@@ -599,6 +599,22 @@ TEST(CompactControlStatements, PreservesNewlines) {
     // clang-format on
 }
 
+TEST(ConcurrentAssertionStatement, EventTriggerActions) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always assert property (a) ->e; else ->f;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always assert property (a) ->e; else ->f;
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(ConcurrentAssertionStatement, Restrict) {
     const auto style = getDefaultStyle();
 
@@ -634,6 +650,58 @@ TEST(ConditionalStatement, BareBodies) {
               x = 1;
             else
               x = 0;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(ConditionalStatement, ElseEventTrigger) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial if (a) x = 1; else ->e;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial
+            if (a) x = 1;
+            else ->e;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(ConditionalStatement, ElseIncrement) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial if (a) x = 1; else ++i;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial
+            if (a) x = 1;
+            else ++i;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(DoWhileStatement, EventTriggerBody) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial do ->e; while (a);
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial do ->e; while (a);
         endmodule
     )"));
     // clang-format on
@@ -676,6 +744,38 @@ TEST(ForLoopStatement, EmptyBodyOnNextLine) {
             for (int i = 0; i < 2; i++)
               ;
           end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(ForeverStatement, EventTriggerBody) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial forever ->e;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial forever ->e;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(ImmediateAssertionStatement, EventTriggerActions) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial assert (a) ->e; else ->f;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial assert (a) ->e; else ->f;
         endmodule
     )"));
     // clang-format on
@@ -782,6 +882,22 @@ TEST(NamedBlockClause, NormalizesSpacing) {
     // clang-format on
 }
 
+TEST(NamedLabel, Assignment) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial l: x = 1;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial l : x = 1;
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(NamedLabel, BlockAfterLoopHeader) {
     const auto style = getDefaultStyle();
 
@@ -827,6 +943,22 @@ TEST(NamedLabel, BlockOnNextLine) {
               a[i] = 0;
             end
           end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(NamedLabel, EventTrigger) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial l: ->e;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial l : ->e;
         endmodule
     )"));
     // clang-format on
@@ -1372,6 +1504,31 @@ TEST(SpaceAfterCaseColon, Removes) {
             case (x)
               2'b00:y = 0;
               default:y = 1;
+            endcase
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(SpaceAfterCaseColon, RemovesBeforeEventTrigger) {
+    auto style = getDefaultStyle();
+    style.SpaceAfterCaseColon = false;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial
+        case (x)
+        1: ->e;
+        default: ->f;
+        endcase
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial
+            case (x)
+              1:->e;
+              default:->f;
             endcase
         endmodule
     )"));
@@ -1943,6 +2100,32 @@ TEST(SpaceBeforeParensControlStatements, UniqueIf) {
     // clang-format on
 }
 
+TEST(TimingControlStatement, EventTriggerBody) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        #1 ->e;
+        @e ->e;
+        @* ->e;
+        ##1 ->e;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            #1 ->e;
+            @e ->e;
+            @* ->e;
+            ##1 ->e;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(WaitStatement, BareBodyOnNextLine) {
     const auto style = getDefaultStyle();
 
@@ -2011,6 +2194,22 @@ TEST(WaitStatement, BodyOnSameLine) {
     // clang-format on
 }
 
+TEST(WaitStatement, EventTriggerBody) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial wait (a) ->e;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial wait (a) ->e;
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(WaitStatement, NoBody) {
     const auto style = getDefaultStyle();
 
@@ -2025,6 +2224,28 @@ TEST(WaitStatement, NoBody) {
         module foo;
           initial begin
             wait (a);
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(WaitStatement, TimingControlBody) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        wait (!enable) #10 a = b;
+        wait (x) @(e) y = 1;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            wait (!enable) #10 a = b;
+            wait (x) @(e) y = 1;
           end
         endmodule
     )"));

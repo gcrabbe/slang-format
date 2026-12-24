@@ -109,12 +109,14 @@ void FormatPrinter::handle(const ConcurrentAssertionStatementSyntax& stmt) {
     emitToken(stmt.closeParen);
 
     if (stmt.action->statement != nullptr) {
+        markStatementStart(*stmt.action->statement);
         stmt.action->statement->visit(*this);
     }
 
     if (stmt.action->elseClause != nullptr) {
         nextIsPrimary = true;
         emitToken(stmt.action->elseClause->elseKeyword);
+        markStatementStart(*stmt.action->elseClause->clause);
         stmt.action->elseClause->clause->visit(*this);
     }
 }
@@ -340,12 +342,14 @@ void FormatPrinter::handle(const ImmediateAssertionStatementSyntax& stmt) {
     stmt.expr->visit(*this);
 
     if (stmt.action->statement != nullptr) {
+        markStatementStart(*stmt.action->statement);
         stmt.action->statement->visit(*this);
     }
 
     if (hasElse) {
         nextIsPrimary = true;
         emitToken(stmt.action->elseClause->elseKeyword);
+        markStatementStart(*stmt.action->elseClause->clause);
         stmt.action->elseClause->clause->visit(*this);
     }
 }
@@ -386,6 +390,7 @@ void FormatPrinter::handle(const NamedLabelSyntax& label) {
     emitToken(label.name);
     ensureSpace();
     emitToken(label.colon);
+    beforeStatement = true;
 }
 
 void FormatPrinter::handle(const ProductionSyntax& prod) {

@@ -391,6 +391,7 @@ void FormatPrinter::emitRawText(std::string_view raw) {
 void FormatPrinter::emitSeparator(Token tok) {
     // A suppression applies to the next token only, even when it is already separated.
     const bool suppress = std::exchange(suppressSeparator, false);
+    const bool statement = std::exchange(beforeStatement, false);
     if (!formatEnabled || atLineStart || after.integerBase) {
         return;
     }
@@ -411,7 +412,8 @@ void FormatPrinter::emitSeparator(Token tok) {
         return;
     }
 
-    if (needsSeparator(output.back(), raw.front()) || needsSpaceBetween(lastTokenKind, tok.kind)) {
+    if (statement || needsSeparator(output.back(), raw.front()) ||
+        needsSpaceBetween(lastTokenKind, tok.kind)) {
         output += ' ';
     }
 }
@@ -422,6 +424,7 @@ void FormatPrinter::emitToken(Token tok) {
     }
 
     if (isExpanded(tok)) {
+        beforeStatement = false;
         emitExpandedToken(tok);
         return;
     }
@@ -798,6 +801,7 @@ void FormatPrinter::normalizeSpaceBefore(Token next, bool wantSpace, bool suppre
     }
     else {
         stripTrailingSpaces();
+        noSpaceBefore = next.location();
     }
 
     if (suppressNextSeparator) {
@@ -963,7 +967,13 @@ void FormatPrinter::updateAfterTokenFlags(Token tok) {
     afterUnpackedDimCloseBracket = afterCloseBracket && inUnpackedDimension;
 }
 
+void FormatPrinter::markStatementStart(const SyntaxNode& stmt) {
+    beforeStatement = stmt.kind != SyntaxKind::EmptyStatement &&
+                      stmt.getFirstToken().location() != noSpaceBefore;
+}
+
 void FormatPrinter::visitBody(const StatementSyntax& body) {
+    markStatementStart(body);
     if (BlockStatementSyntax::isKind(body.kind)) {
         nextIsPrimary = true;
         body.visit(*this);

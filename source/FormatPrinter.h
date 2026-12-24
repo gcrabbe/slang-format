@@ -19,6 +19,7 @@
 #include <slang/syntax/SyntaxNode.h>
 #include <slang/syntax/SyntaxTree.h>
 #include <slang/syntax/SyntaxVisitor.h>
+#include <slang/text/SourceLocation.h>
 #include <slang/text/SourceManager.h>
 #include <slang/util/BumpAllocator.h>
 
@@ -194,6 +195,10 @@ private:
         std::string::npos; ///< Output position of a block comment that may end the line.
     bool lineStartBlockComment = false; ///< True after a block comment that starts the line.
     bool suppressSeparator = false;
+    bool beforeStatement = false;        ///< True when the next token starts a statement, which is
+                                         ///< separated from the preceding text.
+    slang::SourceLocation noSpaceBefore; ///< Location of the last token that an option placed
+                                         ///< without a space before it.
     unsigned bracketDepth = 0;
     bool inPackedDimension = false;
     bool inUnpackedDimension = false;
@@ -475,6 +480,10 @@ private:
 
     /// Visits a statement body with appropriate indentation.
     void visitBody(const slang::syntax::StatementSyntax& body);
+
+    /// Marks the next token as the start of the statement @p stmt, which is separated from the
+    /// preceding text unless it is an empty statement or an option placed it without a space.
+    void markStatementStart(const slang::syntax::SyntaxNode& stmt);
 
     /// Visits the body of a generate construct, indenting a member that is not a generate block one
     /// level, as visitBody() does for a statement.

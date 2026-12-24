@@ -191,10 +191,12 @@ files and for `FormatPrinter.cpp`, which contains the core formatting helpers.
 The formatter strips all trivial whitespace within a line, then re-inserts
 spaces only where required. Whitespace whose removal would cause adjacent tokens
 to merge is reduced to one space. All other inter-token whitespace is suppressed
-by default. Options that need to preserve existing formatting verbatim must
-define an explicit `Preserve` value; boolean options do not offer a pass-through
-mode. Line breaks (`EndOfLine` trivia) are unaffected by whitespace
-normalization.
+by default. A statement that does not start a line is separated from the
+preceding text by one space (`else ->e;`, `l : x = 1;`), unless an option
+removes that space (`SpaceAfterCaseColon: false`). Options that need to preserve
+existing formatting verbatim must define an explicit `Preserve` value; boolean
+options do not offer a pass-through mode. Line breaks (`EndOfLine` trivia) are
+unaffected by whitespace normalization.
 
 #### Trailing Whitespace
 
