@@ -519,8 +519,7 @@ void FormatPrinter::handle(const TimingControlStatementSyntax& tcs) {
                              true);
     }
 
-    placeBody(*tcs.statement,
-              preservingBodyPlacement(style.BreakAfterTimingControl, *tcs.statement));
+    placeBody(*tcs.statement, controlBodyPlacement(style.BreakAfterTimingControl, *tcs.statement));
     visitBody(*tcs.statement);
 }
 
@@ -537,7 +536,7 @@ void FormatPrinter::handle(const WaitStatementSyntax& stmt) {
     emitToken(stmt.closeParen);
 
     placeBody(*stmt.statement,
-              preservingBodyPlacement(style.BreakAfterTimingControl, *stmt.statement));
+              controlBodyPlacement(style.BreakAfterTimingControl, *stmt.statement));
     visitBody(*stmt.statement);
 }
 
@@ -546,7 +545,7 @@ bool FormatPrinter::isBareBody(const SyntaxNode& body) {
 }
 
 BodyPlacement FormatPrinter::controlBodyPlacement(BodyBreakStyle brkStyle, const SyntaxNode& body,
-                                                  std::size_t trailing) const {
+                                                  std::size_t trailing) {
     // A block is placed by BreakBeforeBegin, and an empty statement stays on the header's line.
     if (!isBareBody(body)) {
         return {};
@@ -563,28 +562,7 @@ BodyPlacement FormatPrinter::controlBodyPlacement(BodyBreakStyle brkStyle, const
             break;
     }
 
-    // The source line break is kept; a body on the header's line stays there if
-    // CompactControlStatements allows it and it fits.
-    if (!style.OneStatementPerLine) {
-        return {};
-    }
-
-    if (style.CompactControlStatements) {
-        return {.when = BodyBreak::IfNeeded, .trailing = trailing};
-    }
-
-    return {.when = BodyBreak::Always};
-}
-
-BodyPlacement FormatPrinter::preservingBodyPlacement(BodyBreakStyle brkStyle,
-                                                     const SyntaxNode& body) const {
-    // With the line breaks preserved, the body is placed as written, without
-    // CompactControlStatements.
-    if (brkStyle == BodyBreakStyle::Preserve) {
-        return {};
-    }
-
-    return controlBodyPlacement(brkStyle, body);
+    return {};
 }
 
 void FormatPrinter::visitActionStatement(const SyntaxNode& stmt) {
@@ -601,7 +579,7 @@ void FormatPrinter::visitActionStatement(const SyntaxNode& stmt) {
         return;
     }
 
-    placeBody(stmt, preservingBodyPlacement(style.BreakAfterAssertionAction, stmt));
+    placeBody(stmt, controlBodyPlacement(style.BreakAfterAssertionAction, stmt));
     visitBody(stmt.as<StatementSyntax>());
 }
 
@@ -617,7 +595,7 @@ void FormatPrinter::visitCaseItemClause(const SyntaxNode& clause) {
     // The clause is on the next line if a line break is inserted before it, or if the source line
     // break before it is kept.
     const auto firstToken = clause.getFirstToken();
-    const auto placement = preservingBodyPlacement(style.BreakAfterCaseLabel, clause);
+    const auto placement = controlBodyPlacement(style.BreakAfterCaseLabel, clause);
     const bool joined = placement.mayJoin && canJoinBefore(firstToken);
     const bool nextLine = placeBody(clause, placement) ||
                           (firstToken && hasLeadingNewline(firstToken) && !joined);

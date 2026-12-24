@@ -1021,6 +1021,64 @@ TEST(BreakAfterIf, IfNeededNested) {
     // clang-format on
 }
 
+TEST(BreakAfterIf, IfNeededNoColumnLimit) {
+    auto style = getDefaultStyle();
+    style.ColumnLimit = 0;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb if (some_very_long_condition) some_very_long_target = some_very_long_value_that_goes_on_and_on;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb if (some_very_long_condition) some_very_long_target = some_very_long_value_that_goes_on_and_on;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, IfNeededOperatorSpaces) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        if (c) x = a + bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb;
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            if (c)
+              x = a + bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb;
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterIf, IfNeededPerBranch) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb if (a) x = 1; else y = some_function(argument_one, argument_two, argument_three, argument_four, argument_five, argument_six);
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb
+            if (a) x = 1;
+            else
+              y = some_function(argument_one, argument_two, argument_three, argument_four, argument_five,
+                                argument_six);
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(BreakAfterIf, InsertBeginEnd) {
     auto style = getDefaultStyle();
     style.InsertBeginEnd.ControlStatements = true;
@@ -1212,6 +1270,28 @@ TEST(BreakAfterLoop, IfNeededDoExceedsColumnLimit) {
     // clang-format on
 }
 
+TEST(BreakAfterLoop, IfNeededDoOperatorSpaces) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        do x = 1; while (aa + bb < cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc);
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            do
+              x = 1;
+            while (aa + bb < cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc);
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
 TEST(BreakAfterLoop, IfNeededEmptyBody) {
     const auto style = getDefaultStyle();
 
@@ -1307,6 +1387,31 @@ TEST(BreakAfterLoop, Preserve) {
             do
               x++;
             while (x < 3);
+          end
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterLoop, PreserveDo) {
+    auto style = getDefaultStyle();
+    style.BreakAfterLoop = BodyBreakStyle::Preserve;
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        initial begin
+        do x = 1; while (a);
+        do y = 1;
+        while (b);
+        end
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          initial begin
+            do x = 1; while (a);
+            do y = 1;
+            while (b);
           end
         endmodule
     )"));
@@ -2476,312 +2581,6 @@ TEST(CaseItem, GenerateBlockOnNextLine) {
     // clang-format on
 }
 
-TEST(CompactControlStatements, BlockBodies) {
-    auto style = getDefaultStyle();
-    style.CompactControlStatements = true;
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-        always_comb if (a) begin x = 1; end else begin y = 2; end
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          always_comb
-            if (a) begin
-              x = 1;
-            end else begin
-              y = 2;
-            end
-        endmodule
-    )"));
-    // clang-format on
-}
-
-TEST(CompactControlStatements, Disabled) {
-    auto style = getDefaultStyle();
-    style.CompactControlStatements = false;
-    style.BreakAfterIf = BodyBreakStyle::Preserve;
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-        always_comb if (a) x = 1; else y = 2;
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          always_comb
-            if (a)
-              x = 1;
-            else
-              y = 2;
-        endmodule
-    )"));
-    // clang-format on
-}
-
-TEST(CompactControlStatements, Do) {
-    auto style = getDefaultStyle();
-    style.CompactControlStatements = true;
-    style.BreakAfterLoop = BodyBreakStyle::Preserve;
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-        initial begin
-        do x = 1; while (a);
-        do y = 1;
-        while (b);
-        end
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          initial begin
-            do x = 1; while (a);
-            do y = 1;
-            while (b);
-          end
-        endmodule
-    )"));
-    // clang-format on
-}
-
-TEST(CompactControlStatements, DoConditionExceedsColumnLimit) {
-    auto style = getDefaultStyle();
-    style.ColumnLimit = 30; // NOLINT
-    style.CompactControlStatements = true;
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-        initial begin
-        do x = 1; while (some_long_cond);
-        end
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          initial begin
-            do
-              x = 1;
-            while (some_long_cond);
-          end
-        endmodule
-    )"));
-    // clang-format on
-}
-
-TEST(CompactControlStatements, DoConditionOperatorSpaces) {
-    auto style = getDefaultStyle();
-    style.ColumnLimit = 33; // NOLINT
-    style.CompactControlStatements = true;
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-        initial begin
-        do x = 1; while (aa + bb < cc);
-        end
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          initial begin
-            do
-              x = 1;
-            while (aa + bb < cc);
-          end
-        endmodule
-    )"));
-    // clang-format on
-}
-
-TEST(CompactControlStatements, ExceedsColumnLimit) {
-    auto style = getDefaultStyle();
-    style.BreakAfterAlways = BodyBreakStyle::Always;
-    style.ColumnLimit = 30; // NOLINT
-    style.CompactControlStatements = true;
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-        always_comb if (some_cond) some_long_target = some_long_value;
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          always_comb
-            if (some_cond)
-              some_long_target = some_long_value;
-        endmodule
-    )"));
-    // clang-format on
-}
-
-TEST(CompactControlStatements, For) {
-    auto style = getDefaultStyle();
-    style.CompactControlStatements = true;
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-        initial begin
-        for (int i = 0; i < 2; i++) x = i;
-        for (;;) y = 1;
-        end
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          initial begin
-            for (int i = 0; i < 2; i++) x = i;
-            for (;;) y = 1;
-          end
-        endmodule
-    )"));
-    // clang-format on
-}
-
-TEST(CompactControlStatements, If) {
-    auto style = getDefaultStyle();
-    style.CompactControlStatements = true;
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-        always_comb if (a) x = 1;
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          always_comb if (a) x = 1;
-        endmodule
-    )"));
-    // clang-format on
-}
-
-TEST(CompactControlStatements, IfElse) {
-    auto style = getDefaultStyle();
-    style.CompactControlStatements = true;
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-        always_comb if (a) x = 1; else y = 2;
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          always_comb
-            if (a) x = 1;
-            else y = 2;
-        endmodule
-    )"));
-    // clang-format on
-}
-
-TEST(CompactControlStatements, IfElseIfElse) {
-    auto style = getDefaultStyle();
-    style.CompactControlStatements = true;
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-        always_comb if (a) x = 1; else if (b) y = 2; else z = 3;
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          always_comb
-            if (a) x = 1;
-            else if (b) y = 2;
-            else z = 3;
-        endmodule
-    )"));
-    // clang-format on
-}
-
-TEST(CompactControlStatements, NoColumnLimit) {
-    auto style = getDefaultStyle();
-    style.ColumnLimit = 0;
-    style.CompactControlStatements = true;
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-        always_comb if (some_very_long_condition) some_very_long_target = some_very_long_value;
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          always_comb if (some_very_long_condition) some_very_long_target = some_very_long_value;
-        endmodule
-    )"));
-    // clang-format on
-}
-
-TEST(CompactControlStatements, OperatorSpaces) {
-    auto style = getDefaultStyle();
-    style.ColumnLimit = 20; // NOLINT
-    style.CompactControlStatements = true;
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-        initial begin
-        if (c) x = a + b;
-        end
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          initial begin
-            if (c)
-              x = a + b;
-          end
-        endmodule
-    )"));
-    // clang-format on
-}
-
-TEST(CompactControlStatements, PartiallyCompacts) {
-    auto style = getDefaultStyle();
-    style.ColumnLimit = 30; // NOLINT
-    style.CompactControlStatements = true;
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-        always_comb if (a) x = 1; else some_long_target = some_long_value;
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          always_comb
-            if (a) x = 1;
-            else
-              some_long_target = some_long_value;
-        endmodule
-    )"));
-    // clang-format on
-}
-
-TEST(CompactControlStatements, PreservesNewlines) {
-    auto style = getDefaultStyle();
-    style.CompactControlStatements = true;
-    style.BreakAfterIf = BodyBreakStyle::Preserve;
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-        always_comb
-          if (a)
-            x = 1;
-          else
-            y = 2;
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          always_comb
-            if (a)
-              x = 1;
-            else
-              y = 2;
-        endmodule
-    )"));
-    // clang-format on
-}
-
 TEST(ConcurrentAssertionStatement, Restrict) {
     const auto style = getDefaultStyle();
 
@@ -3146,8 +2945,7 @@ TEST(OneStatementPerLine, ElseComments) {
 }
 
 TEST(OneStatementPerLine, EmptyBodies) {
-    auto style = getDefaultStyle();
-    style.CompactControlStatements = false;
+    const auto style = getDefaultStyle();
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(

@@ -710,10 +710,7 @@ Possible values:
      else result = regb;
   ```
 
-- `Preserve` Line breaks before the statement are left as-is, except as
-  required by [CompactControlStatements](#compactcontrolstatements) and
-  [OneStatementPerLine](#onestatementperline); those options do not apply to
-  generate constructs.
+- `Preserve` Line breaks before the statement are left as-is.
 
 ### BreakAfterInitial
 
@@ -920,25 +917,6 @@ endtask
 Type: `unsigned`
 
 The column limit. A value of `0` means that no column limit is applied.
-
-### CompactControlStatements
-
-Type: `bool`
-
-If `true`, compact conditional statements onto the same line as the keyword when
-the resulting line fits within [ColumnLimit](#columnlimit). Only applies to
-simple statements (i.e. those without `begin`/`end` blocks). Requires
-[OneStatementPerLine](#onestatementperline) to be enabled. Applies to `if` and
-`else` statements when [BreakAfterIf](#breakafterif) is `Preserve`, and to loops
-when [BreakAfterLoop](#breakafterloop) is `Preserve`.
-
-Example output:
-
-```sv
-if (!clear) assign q = 0;
-else if (!preset) assign q = 1;
-else deassign q;
-```
 
 ### CompactTimeUnits
 

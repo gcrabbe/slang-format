@@ -256,9 +256,6 @@ struct SLANG_FORMAT_EXPORT Style {
     /// The column limit.
     unsigned ColumnLimit;
 
-    /// If true, compacts control statements onto the same line when possible.
-    bool CompactControlStatements;
-
     /// If true, compacts time units onto the same line when possible.
     bool CompactTimeUnits;
 

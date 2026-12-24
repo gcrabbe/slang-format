@@ -605,7 +605,7 @@ void FormatPrinter::visitGenerateBody(const SyntaxNode& body, BodyBreakStyle brk
         return;
     }
 
-    placeBody(body, preservingBodyPlacement(brkStyle, body));
+    placeBody(body, controlBodyPlacement(brkStyle, body));
     depth++;
     nextIsPrimary = true;
     body.visit(*this);

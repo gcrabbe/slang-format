@@ -588,7 +588,6 @@ std::string dumpConfig(const Style& style) {
     out << YAML::Key << "BreakBeforeSpecifyBlock" << YAML::Value << style.BreakBeforeSpecifyBlock;
     out << YAML::Key << "BreakBeforeTask" << YAML::Value << style.BreakBeforeTask;
     out << YAML::Key << "ColumnLimit" << YAML::Value << style.ColumnLimit;
-    out << YAML::Key << "CompactControlStatements" << YAML::Value << style.CompactControlStatements;
     out << YAML::Key << "CompactTimeUnits" << YAML::Value << style.CompactTimeUnits;
     out << YAML::Key << "ContinuationIndentWidth" << YAML::Value << style.ContinuationIndentWidth;
     out << YAML::Key << "EventSeparator" << YAML::Value
@@ -698,7 +697,6 @@ void parseConfig(const YAML::Node& document, Style& style) {
     parseBool(node, "BreakBeforeSpecifyBlock", style.BreakBeforeSpecifyBlock);
     parseBool(node, "BreakBeforeTask", style.BreakBeforeTask);
     parseUnsigned(node, "ColumnLimit", style.ColumnLimit);
-    parseBool(node, "CompactControlStatements", style.CompactControlStatements);
     parseBool(node, "CompactTimeUnits", style.CompactTimeUnits);
     parseEnum(node, "EventSeparator", style.EventSeparator, AllEventSeparatorStyles);
     parseBool(node, "IndentCaseItem", style.IndentCaseItem);

@@ -390,27 +390,9 @@ TEST(BreakAfterAlways, IfNeededKeepsMacro) {
     // clang-format on
 }
 
-TEST(BreakAfterAlways, IfNeededNestedControl) {
-    const auto style = getDefaultStyle();
-
-    // clang-format off
-    EXPECT_EQ(reformat(dedent(R"(
-        module foo;
-        always_comb
-        if (a) x = 1;
-        endmodule
-    )"), style), dedent(R"(
-        module foo;
-          always_comb if (a) x = 1;
-        endmodule
-    )"));
-    // clang-format on
-}
-
-TEST(BreakAfterAlways, IfNeededNestedControlNotCompacted) {
+TEST(BreakAfterAlways, IfNeededNestedBodyBroken) {
     auto style = getDefaultStyle();
-    style.CompactControlStatements = false;
-    style.BreakAfterIf = BodyBreakStyle::Preserve;
+    style.BreakAfterIf = BodyBreakStyle::Always;
 
     // clang-format off
     EXPECT_EQ(reformat(dedent(R"(
@@ -423,6 +405,23 @@ TEST(BreakAfterAlways, IfNeededNestedControlNotCompacted) {
           always_comb
             if (a)
               x = 1;
+        endmodule
+    )"));
+    // clang-format on
+}
+
+TEST(BreakAfterAlways, IfNeededNestedControl) {
+    const auto style = getDefaultStyle();
+
+    // clang-format off
+    EXPECT_EQ(reformat(dedent(R"(
+        module foo;
+        always_comb
+        if (a) x = 1;
+        endmodule
+    )"), style), dedent(R"(
+        module foo;
+          always_comb if (a) x = 1;
         endmodule
     )"));
     // clang-format on

@@ -321,13 +321,10 @@ Each context derives its placement from its options. `BreakAfterAlways`,
 directly, with joining allowed for `IfNeeded` and `Never`. The procedure options
 also join a timing control to the procedure keyword, since it is part of the
 header, and `BreakAfterLoop` joins the `while` of a `do` loop to a joined body.
-With `Preserve`, the `if` and loop options fall back to the earlier options:
-`OneStatementPerLine` gives `Always` for a bare body, or `IfNeeded` without
-joining with `CompactControlStatements`, which keeps a body that the source
-places on the header's line if it fits; the other options keep the source line
-break. `BreakAfterAssertionLabel` gives `Always`. A case item's body that ends
-up on the next line, inserted or kept, is indented according to
-`IndentCaseItem`.
+With `Preserve`, the source line break is kept. `OneStatementPerLine` does not
+apply to a header and its body, which are one statement.
+`BreakAfterAssertionLabel` gives `Always`. A case item's body that ends up on
+the next line, inserted or kept, is indented according to `IndentCaseItem`.
 
 Control statements have three options rather than one, although they share their
 handling: `if` and loop bodies are separate options in clang-format
@@ -384,7 +381,7 @@ visible to the user.
 #### Line Breaking
 
 Several features consume `ColumnLimit` for layout decisions during the
-formatting pass: compaction of control statement bodies, short constraint
+formatting pass: the placement of bodies after their headers, short constraint
 blocks and coverpoints, bin packing of function ports, and wrapping of argument
 lists.
 
@@ -396,10 +393,6 @@ the tokens alone would need a second one, and underestimated the width when it
 only counted the spaces that keep tokens apart. A node that contains a comment,
 or that the printer breaks across lines, has no width, so it is never placed on
 a single line.
-
-When `CompactControlStatements` is enabled, the formatter suppresses the
-statement break before a bare if/else body if the compacted line fits within
-`ColumnLimit`.
 
 `AlignAfterOpenParen` wraps parenthesized argument lists that exceed the column
 limit. A shared `visitArgumentList()` helper handles all `ArgumentListSyntax`

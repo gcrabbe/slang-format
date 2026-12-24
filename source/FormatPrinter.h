@@ -261,16 +261,12 @@ private:
     /// is neither a block nor an empty statement.
     [[nodiscard]] static bool isBareBody(const slang::syntax::SyntaxNode& body);
 
-    /// Returns how a control statement body @p body, followed by @p trailing columns, is placed
-    /// after its header according to @p brkStyle.
-    [[nodiscard]] BodyPlacement controlBodyPlacement(BodyBreakStyle brkStyle,
-                                                     const slang::syntax::SyntaxNode& body,
-                                                     std::size_t trailing = 0) const;
-
-    /// Returns how the body @p body is placed after its header according to @p brkStyle, keeping
-    /// the source line break under BodyBreakStyle::Preserve.
-    [[nodiscard]] BodyPlacement preservingBodyPlacement(
-        BodyBreakStyle brkStyle, const slang::syntax::SyntaxNode& body) const;
+    /// Returns how the body @p body of a header, followed by @p trailing columns, is placed after
+    /// the header according to @p brkStyle; under BodyBreakStyle::Preserve, the source line break
+    /// is kept.
+    [[nodiscard]] static BodyPlacement controlBodyPlacement(BodyBreakStyle brkStyle,
+                                                            const slang::syntax::SyntaxNode& body,
+                                                            std::size_t trailing = 0);
 
     /// Returns true if @p body, printed on one line, fits on the current line after the header,
     /// followed by @p trailing columns.

@@ -97,7 +97,6 @@ inline Style getDefaultStyle() {
         .BreakBeforeSpecifyBlock = false,
         .BreakBeforeTask = false,
         .ColumnLimit = 100, // NOLINT
-        .CompactControlStatements = true,
         .CompactTimeUnits = true,
         .ContinuationIndentWidth = 4,
         .EventSeparator = EventSeparatorStyle::Preserve,

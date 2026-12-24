@@ -190,7 +190,6 @@ TEST(DumpConfig, DefaultStyle) {
         BreakBeforeSpecifyBlock: false
         BreakBeforeTask: false
         ColumnLimit: 100
-        CompactControlStatements: true
         CompactTimeUnits: true
         ContinuationIndentWidth: 4
         EventSeparator: Preserve
@@ -281,7 +280,6 @@ TEST(DumpConfig, RoundTrip) {
     original.BreakBeforeInitial = BlockBreakStyle::Never;
     original.BreakBeforeSpecifyBlock = false;
     original.BreakBeforeTask = false;
-    original.CompactControlStatements = false;
     original.CompactTimeUnits = false;
     original.ContinuationIndentWidth = 4;
     original.EventSeparator = EventSeparatorStyle::Or;
@@ -784,12 +782,6 @@ TEST(ParseConfig, ColumnLimit) {
     auto style = getDefaultStyle();
     parseConfig(YAML::Load("ColumnLimit: 80"), style);
     EXPECT_EQ(style.ColumnLimit, 80U);
-}
-
-TEST(ParseConfig, CompactControlStatements) {
-    auto style = getDefaultStyle();
-    parseConfig(YAML::Load("CompactControlStatements: false"), style);
-    EXPECT_FALSE(style.CompactControlStatements);
 }
 
 TEST(ParseConfig, CompactTimeUnits) {
